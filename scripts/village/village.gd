@@ -5,11 +5,14 @@ extends Node3D
 ##   player_spawn  miejsca startu graczy
 ##   can_spot      miejsca, w których może leżeć puszka albo butelka
 ##   trash_bin     śmietniki do przeszukania
-##   shop_counter  okienko sklepu „Magda”
+##   shop_counter  miejsce przed ladą w sklepie „Magda”
+##   npc           postacie, skrypt npc.gd
 ##
 ## Główna droga biegnie wzdłuż osi X, boczna na północ (-Z) do kościoła.
 
 const B := preload("res://scripts/village/builder.gd")
+const Catalog := preload("res://scripts/gameplay/catalog.gd")
+const Npc := preload("res://scripts/npc/npc.gd")
 
 const SEED := 1410
 ## Połowa boku obszaru, po którym się chodzi. Dalej rośnie las.
@@ -25,6 +28,27 @@ const GLASS := Color("8fb3c4")
 const CONCRETE := Color("a3a29b")
 const WHITE := Color("ece7da")
 const MAGDA_RED := Color("b3282d")
+
+const BEER_COLORS := {
+	&"harnas": Color("d9762b"),
+	&"zubr": Color("3d6b3a"),
+	&"warka": Color("a3262a"),
+	&"tyskie": Color("d8b23c"),
+	&"okocim": Color("2f6f8f"),
+}
+
+## Postać, pozycja i obrót (0 = twarzą na południe, +Z).
+const PEOPLE: Array[Array] = [
+	[&"magda", Vector3(-12, 0, -14.4), 0.0],
+	[&"officer", Vector3(7, 0, -5), 0.0],
+	[&"priest", Vector3(5, 0, -44), 0.0],
+	[&"rival", Vector3(-18.6, 0, -5), 20.0],
+	[&"dog", Vector3(53, 0, -22), -30.0],
+	[&"halina", Vector3(-33, 0, 6.2), 180.0],
+	[&"zdzisiek", Vector3(-6, 0, 28), 160.0],
+	[&"soltys", Vector3(25, 0, -4.2), 0.0],
+	[&"jadzia", Vector3(-5.2, 0, 5.2), 200.0],
+]
 
 ## Pozycja, obrót, kolor ścian, kolor dachu.
 const HOUSES: Array[Array] = [
@@ -90,6 +114,7 @@ func _ready() -> void:
 	_build_trees()
 	_build_borders()
 	_place_markers()
+	_place_people()
 
 
 func _build_sky() -> void:
@@ -105,7 +130,7 @@ func _build_sky() -> void:
 	sky_material.sky_top_color = Color("6f9cc4")
 	sky_material.sky_horizon_color = Color("d9dccb")
 	sky_material.ground_horizon_color = Color("d9dccb")
-	sky_material.ground_bottom_color = GRASS
+	sky_material.ground_bottom_color = Color("a09c88")
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	var env := Environment.new()
@@ -158,18 +183,75 @@ func _build_house(house_name: String, data: Array) -> void:
 
 func _build_shop(pos: Vector3) -> void:
 	var shop := B.group(self, "ShopMagda", pos)
-	B.box(shop, Vector3(11, 3.6, 8), Vector3.ZERO, WHITE)
+	# Ściany z wejściem przy x = -3.5 i witryną przy x = 1.5.
+	B.box(shop, Vector3(11, 3.6, 0.2), Vector3(0, 0, -3.9), WHITE)
+	for x: float in [-5.4, 5.4]:
+		B.box(shop, Vector3(0.2, 3.6, 7.6), Vector3(x, 0, 0), WHITE)
+	B.box(shop, Vector3(1.3, 3.6, 0.2), Vector3(-4.85, 0, 3.9), WHITE)
+	B.box(shop, Vector3(1.4, 1.2, 0.2), Vector3(-3.5, 2.4, 3.9), WHITE)
+	B.box(shop, Vector3(2.7, 3.6, 0.2), Vector3(-1.45, 0, 3.9), WHITE)
+	B.box(shop, Vector3(3.2, 1.0, 0.2), Vector3(1.5, 0, 3.9), WHITE)
+	B.box(shop, Vector3(3.2, 1.0, 0.2), Vector3(1.5, 2.6, 3.9), WHITE)
+	B.box(shop, Vector3(3.2, 1.6, 0.06), Vector3(1.5, 1.0, 3.9), Color(GLASS, 0.35))
+	B.box(shop, Vector3(2.4, 3.6, 0.2), Vector3(4.3, 0, 3.9), WHITE)
 	B.box(shop, Vector3(11.6, 0.3, 8.6), Vector3(0, 3.6, 0), METAL)
 	B.box(shop, Vector3(8, 1.0, 0.15), Vector3(0, 3.75, 4.3), MAGDA_RED, false)
 	B.sign_text(shop, "SKLEP „MAGDA”", Vector3(0, 4.25, 4.4), 0.75, Color.WHITE)
-	B.box(shop, Vector3(1.3, 2.2, 0.1), Vector3(-3.5, 0, 4.03), MAGDA_RED, false)
-	# Okienko, przez które obsługuje pani Magda.
-	B.box(shop, Vector3(3.2, 1.5, 0.1), Vector3(1.5, 1.0, 4.03), GLASS, false)
-	B.box(shop, Vector3(3.4, 0.12, 0.5), Vector3(1.5, 0.95, 4.25), WOOD)
-	B.sign_text(shop, "PIWO • WINO • SKUP PUSZEK", Vector3(1.5, 2.75, 4.06), 0.26, MAGDA_RED)
+	B.sign_text(shop, "PIWO • WINO • SKUP PUSZEK", Vector3(1.5, 2.9, 4.02), 0.26, MAGDA_RED)
+	# Drzwi stoją otwarte na zewnątrz.
+	B.box(shop, Vector3(0.08, 2.35, 1.2), Vector3(-4.25, 0, 4.6), MAGDA_RED)
 	B.box(shop, Vector3(12, 0.02, 4), Vector3(0, 0, 6), CONCRETE, false)
+	B.box(shop, Vector3(10.6, 0.03, 7.8), Vector3.ZERO, Color("b8a98c"), false)
 	_build_bench(shop, Vector3(-6.8, 0, 5.2))
-	_marker(shop, "Counter", Vector3(1.5, 0, 5.3), "shop_counter")
+	_build_shop_interior(shop)
+
+
+func _build_shop_interior(shop: Node3D) -> void:
+	# Lada zamyka kąt, w którym stoi pani Magda.
+	B.box(shop, Vector3(6.3, 1.0, 0.7), Vector3(2.15, 0, -1.2), WOOD)
+	B.box(shop, Vector3(6.5, 0.06, 0.85), Vector3(2.15, 1.0, -1.2), CONCRETE)
+	B.box(shop, Vector3(0.6, 1.0, 2.3), Vector3(-0.7, 0, -2.7), WOOD)
+	B.box(shop, Vector3(0.45, 0.3, 0.4), Vector3(3.8, 1.06, -1.2), METAL)
+	B.sign_text(shop, "NA ZESZYT NIE DAJEMY", Vector3(2.0, 0.55, -0.84), 0.2, WHITE)
+	_marker(shop, "Counter", Vector3(2.0, 0, 0), "shop_counter")
+
+	# Wino i małpki za plecami pani Magdy.
+	for level in 3:
+		var y := 1.1 + level * 0.7
+		B.box(shop, Vector3(5, 0.05, 0.4), Vector3(2.4, y, -3.6), WOOD)
+		for i in 14:
+			var is_wine := level == 0
+			B.cylinder(shop, 0.06 if is_wine else 0.045, 0.36 if is_wine else 0.24, Vector3(0.15 + i * 0.345, y + 0.05, -3.6),
+				Color("5a2233") if is_wine else Color("cfdfe3"), false)
+
+	# Lodówka z piwem przy lewej ścianie, jedna półka na gatunek.
+	var fridge := B.group(shop, "BeerFridge", Vector3(-4.95, 0, -1.2), 90.0)
+	B.box(fridge, Vector3(3.6, 2.7, 0.1), Vector3(0, 0, -0.3), METAL)
+	for x: float in [-1.8, 1.8]:
+		B.box(fridge, Vector3(0.08, 2.7, 0.7), Vector3(x, 0, 0), METAL)
+	B.box(fridge, Vector3(3.68, 0.1, 0.7), Vector3(0, 2.7, 0), METAL)
+	for i in Catalog.BEERS.size():
+		var beer := Catalog.BEERS[i]
+		var y := 0.15 + i * 0.5
+		B.box(fridge, Vector3(3.55, 0.12, 0.6), Vector3(0, y, 0), WHITE)
+		var tag := "%s  %s" % [Catalog.PRODUCTS[beer]["name"], Catalog.format_money(Catalog.price_of(beer))]
+		B.sign_text(fridge, tag, Vector3(0, y + 0.06, 0.32), 0.11, Color("222222"))
+		for column in 16:
+			B.cylinder(fridge, 0.075, 0.27, Vector3(-1.65 + column * 0.22, y + 0.12, 0.12), BEER_COLORS[beer], false)
+
+	# Pieczywo pod prawą ścianą.
+	for level in 2:
+		B.box(shop, Vector3(0.6, 0.06, 2.4), Vector3(4.95, 0.6 + level * 0.6, 1.6), WOOD)
+		for i in 7:
+			B.box(shop, Vector3(0.3, 0.12, 0.2), Vector3(4.95, 0.66 + level * 0.6, 0.65 + i * 0.32), Color("c98d47"), false)
+
+	B.box(shop, Vector3(10.6, 0.04, 7.6), Vector3(0, 3.55, 0), WHITE, false)
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(0, 3.1, 0)
+	lamp.omni_range = 7.0
+	lamp.light_energy = 0.9
+	lamp.light_color = Color("fff1d0")
+	shop.add_child(lamp)
 
 
 func _build_bench(parent: Node3D, pos: Vector3) -> void:
@@ -361,3 +443,16 @@ func _marker(parent: Node3D, marker_name: String, pos: Vector3, group_name: Stri
 	marker.position = pos
 	marker.add_to_group(group_name)
 	parent.add_child(marker)
+
+
+func _place_people() -> void:
+	var people := B.group(self, "People", Vector3.ZERO)
+	for data in PEOPLE:
+		var npc := Npc.create(data[0])
+		npc.position = data[1]
+		npc.rotation_degrees.y = data[2]
+		people.add_child(npc)
+	# Buda psa.
+	B.box(self, Vector3(1.2, 0.9, 1.3), Vector3(51, 0, -23.6), WOOD)
+	B.box(self, Vector3(1.5, 0.12, 1.6), Vector3(51, 0.9, -23.6), MAGDA_RED, false)
+	B.box(self, Vector3(0.5, 0.6, 0.05), Vector3(51, 0, -22.93), Color("2b2018"), false)

@@ -9,14 +9,29 @@ const EMPTIES := {
 	&"crushed_can": 10,
 }
 
-## Towar ze sklepu „Magda”. Cena zawiera kaucję za opakowanie, które zostaje po wypiciu.
+## Towar ze sklepu „Magda”. "price" jest bez kaucji, pełną kwotę daje price_of().
 const PRODUCTS := {
-	&"beer": {"price": 399, "promile": 0.3, "food": 0.0, "empty": &"can"},
-	&"cheap_wine": {"price": 999, "promile": 0.9, "food": 0.0, "empty": &"glass_bottle"},
-	&"vodka_small": {"price": 1199, "promile": 1.1, "food": 0.0, "empty": &""},
-	&"roll": {"price": 120, "promile": 0.0, "food": 20.0, "empty": &""},
-	&"sausage": {"price": 650, "promile": 0.0, "food": 55.0, "empty": &""},
+	&"harnas": {"name": "Harnaś", "price": 279, "promile": 0.20, "food": 0.0, "empty": &"can"},
+	&"zubr": {"name": "Żubr", "price": 289, "promile": 0.21, "food": 0.0, "empty": &"can"},
+	&"warka": {"name": "Warka", "price": 369, "promile": 0.28, "food": 0.0, "empty": &"can"},
+	&"tyskie": {"name": "Tyskie", "price": 389, "promile": 0.30, "food": 0.0, "empty": &"can"},
+	&"okocim": {"name": "Okocim", "price": 429, "promile": 0.34, "food": 0.0, "empty": &"can"},
+	&"cheap_wine": {"name": "Wino marki Wino", "price": 899, "promile": 0.80, "food": 0.0, "empty": &"glass_bottle"},
+	&"vodka_small": {"name": "Małpka", "price": 1199, "promile": 1.10, "food": 0.0, "empty": &""},
+	&"roll": {"name": "Bułka", "price": 120, "promile": 0.0, "food": 20.0, "empty": &""},
+	&"sausage": {"name": "Kiełbasa", "price": 650, "promile": 0.0, "food": 55.0, "empty": &""},
 }
+
+const BEERS: Array[StringName] = [&"harnas", &"zubr", &"warka", &"tyskie", &"okocim"]
+
+
+## Kaucja wraca do gracza, gdy odda puste opakowanie.
+static func deposit_of(product: StringName) -> int:
+	return EMPTIES.get(PRODUCTS[product]["empty"], 0)
+
+
+static func price_of(product: StringName) -> int:
+	return PRODUCTS[product]["price"] + deposit_of(product)
 
 
 ## 1250 -> "12,50 zł"

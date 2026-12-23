@@ -32,6 +32,9 @@ func _run() -> void:
 	for group: String in ["player_spawn", "can_spot", "trash_bin", "shop_counter"]:
 		for node: Node3D in get_nodes_in_group(group):
 			_check(_is_near(reached, node.global_position), "%s %s is reachable" % [group, node.name])
+	# Do pani Magdy podchodzi się przez ladę, więc wystarczy zasięg rozmowy.
+	for npc: Node3D in get_nodes_in_group("npc"):
+		_check(_is_near(reached, npc.global_position, 2.2), "npc %s is reachable" % npc.name)
 	print("village: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -71,8 +74,8 @@ func _cell(pos: Vector3) -> Vector2i:
 	return Vector2i(roundi(pos.x / CELL), roundi(pos.z / CELL))
 
 
-func _is_near(reached: Dictionary, pos: Vector3) -> bool:
+func _is_near(reached: Dictionary, pos: Vector3, reach := REACH) -> bool:
 	for cell: Vector2i in reached:
-		if Vector2(cell.x * CELL - pos.x, cell.y * CELL - pos.z).length() < REACH:
+		if Vector2(cell.x * CELL - pos.x, cell.y * CELL - pos.z).length() < reach:
 			return true
 	return false
