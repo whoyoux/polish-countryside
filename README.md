@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# polish-contryside
+# polish-countryside
 
 Kooperacyjna gra typu „friends-slop” dla 2–4 osób, robiona w Godocie, z graniem przez Steam. Gotowa jest baza: menu, lobby, czat głosowy, ustawienia i testowa polana, na której razem nosi się i rzuca przedmioty. Pomysł na rozgrywkę oraz kolejne etapy i zadania dojdą wkrótce.
 
@@ -17,7 +17,7 @@ Kooperacyjna gra typu „friends-slop” dla 2–4 osób, robiona w Godocie, z g
 
 Jeśli Godot nie jest w `/Applications` ani w `PATH`, podaj ścieżkę jako argument, np. `tools/check.sh /sciezka/do/godot`.
 
-Po każdym pushu kodu na `main` GitHub sprawdza grę i buduje wersję na Windows. Plik jest w [Actions](https://github.com/whoyoux/polish-contryside/actions), przy danym buildzie, przez 3 dni. Tag `v0.1.0` (dowolny numer) tworzy wydanie na Windows i macOS.
+Po każdym pushu kodu na `main` GitHub sprawdza grę i buduje wersję na Windows. Plik jest w [Actions](https://github.com/whoyoux/polish-countryside/actions), przy danym buildzie, przez 3 dni. Tag `v0.1.0` (dowolny numer) tworzy wydanie na Windows i macOS.
 
 Na razie gra używa testowego numeru Steam 480 (Spacewar), więc znajomi widzą na Steamie nazwę „Spacewar”.
 

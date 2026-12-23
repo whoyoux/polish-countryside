@@ -15,7 +15,7 @@ if [ -z "$GODOT" ]; then
 fi
 
 # Osobne pliki ustawien, zeby kopie nie nadpisywaly sobie nawzajem.
-settings="${TMPDIR:-/tmp}/polish-contryside"
+settings="${TMPDIR:-/tmp}/polish-countryside"
 mkdir -p "$settings"
 
 "$GODOT" --path . --resolution 960x540 --position 0,40 -- \

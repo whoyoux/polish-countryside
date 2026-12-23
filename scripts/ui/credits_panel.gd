@@ -13,7 +13,7 @@ const CONTENT_HEIGHT := 440.0
 ## Sekcje: [tytul, [[nazwa, opis], ...]].
 const ENTRIES := [
 	["Gra", [
-		["Polish Contryside", "whoyoux i Wiktorioos"],
+		["Polish Countryside", "whoyoux i Wiktorioos"],
 	]],
 	["Grafika 3D", [
 		["KayKit: Adventurers, Forest Nature Pack", "Kay Lousberg, kaylousberg.com. Licencja CC0"],

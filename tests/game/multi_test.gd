@@ -20,7 +20,7 @@ func _ready() -> void:
 	port = int(main.args.get("port", Net.DEFAULT_PORT))
 	if not main.args.has("role"):
 		# Folder na logi i ustawienia pozostalych kopii. Port rozroznia testy uruchomione naraz.
-		_folder = OS.get_temp_dir().path_join("polish-contryside-test-%d" % port)
+		_folder = OS.get_temp_dir().path_join("polish-countryside-test-%d" % port)
 		DirAccess.make_dir_recursive_absolute(_folder)
 		judge()
 		return

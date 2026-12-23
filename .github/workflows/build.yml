@@ -114,9 +114,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p builds/windows
-          godot --headless --path . --export-release "Windows Desktop" builds/windows/PolishContryside.exe
-          test -s builds/windows/PolishContryside.exe
-          test -s builds/windows/PolishContryside.pck
+          godot --headless --path . --export-release "Windows Desktop" builds/windows/PolishCountryside.exe
+          test -s builds/windows/PolishCountryside.exe
+          test -s builds/windows/PolishCountryside.pck
           test -f builds/windows/steam_api64.dll
           cp addons/godotsteam/license.md builds/windows/GodotSteam-license.md
           ls -la builds/windows
@@ -125,7 +125,7 @@ jobs:
         # Uruchamia gotowa paczke bez okna i bez Steama (na Linuksie nie ma GodotSteam, wiec bledy
         # o Steamie sa oczekiwane). Brakujacy zasob konczy build bledem.
         run: |
-          godot --headless --main-pack builds/windows/PolishContryside.pck --quit-after 300 -- --no-steam > smoke.log 2>&1 || true
+          godot --headless --main-pack builds/windows/PolishCountryside.pck --quit-after 300 -- --no-steam > smoke.log 2>&1 || true
           if grep -E "Can't load dependency|Failed loading resource|Resource file not found" smoke.log; then
             echo "::error::Paczka ma brakujace zasoby"
             exit 1
@@ -135,7 +135,7 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: PolishContryside-Windows-${{ github.sha }}
+          name: PolishCountryside-Windows-${{ github.sha }}
           path: builds/windows/
           if-no-files-found: error
           retention-days: 3
@@ -145,8 +145,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p builds/macos
-          godot --headless --path . --export-release "macOS" builds/macos/PolishContryside-macOS.zip
-          test -s builds/macos/PolishContryside-macOS.zip
+          godot --headless --path . --export-release "macOS" builds/macos/PolishCountryside-macOS.zip
+          test -s builds/macos/PolishCountryside-macOS.zip
 
       - name: Opublikuj wydanie
         if: startsWith(github.ref, 'refs/tags/v')
@@ -155,16 +155,16 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          (cd builds/windows && zip -q -r ../PolishContryside-Windows.zip .)
-          cp builds/macos/PolishContryside-macOS.zip builds/PolishContryside-macOS.zip
+          (cd builds/windows && zip -q -r ../PolishCountryside-Windows.zip .)
+          cp builds/macos/PolishCountryside-macOS.zip builds/PolishCountryside-macOS.zip
           cat > notes.md <<EOF
-          Polish Contryside $TAG.
+          Polish Countryside $TAG.
 
-          **Windows:** pobierz \`PolishContryside-Windows.zip\`, rozpakuj do jednego folderu i uruchom \`PolishContryside.exe\` przy włączonym Steamie. Jeśli pojawi się SmartScreen, wybierz **Więcej informacji**, a potem **Uruchom mimo to**.
+          **Windows:** pobierz \`PolishCountryside-Windows.zip\`, rozpakuj do jednego folderu i uruchom \`PolishCountryside.exe\` przy włączonym Steamie. Jeśli pojawi się SmartScreen, wybierz **Więcej informacji**, a potem **Uruchom mimo to**.
 
-          **macOS:** pobierz \`PolishContryside-macOS.zip\`, rozpakuj i uruchom aplikację. Nie ma podpisu Apple, więc przy pierwszym uruchomieniu otwórz **Ustawienia systemowe → Prywatność i ochrona** i wybierz **Otwórz mimo to**.
+          **macOS:** pobierz \`PolishCountryside-macOS.zip\`, rozpakuj i uruchom aplikację. Nie ma podpisu Apple, więc przy pierwszym uruchomieniu otwórz **Ustawienia systemowe → Prywatność i ochrona** i wybierz **Otwórz mimo to**.
           EOF
           flags=()
           case "$TAG" in *-*) flags+=(--prerelease) ;; esac
-          gh release create "$TAG" builds/PolishContryside-Windows.zip builds/PolishContryside-macOS.zip \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Polish Contryside $TAG" --notes-file notes.md "${flags[@]}"
+          gh release create "$TAG" builds/PolishCountryside-Windows.zip builds/PolishCountryside-macOS.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Polish Countryside $TAG" --notes-file notes.md "${flags[@]}"
