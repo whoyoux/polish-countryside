@@ -62,6 +62,7 @@ func _test_shop() -> void:
 	await ask("a", "stand", [MAGDA_FRONT, MAGDA])
 	await ask("a", "tap", ["interact"])
 	check(await ask("a", "shop_open") == true, "rozmowa z pania Magda otwiera sklep")
+	check(await ask("a", "magda_looks") == true, "a pani Magda patrzy na klienta")
 	await ask("a", "ask_life", [{ "a": "sell" }])
 	await expect("20 puszek to 10 zl", func(): return zul.money == 1000 and zul.empties_count() == 0, 2.0)
 	await ask("a", "ask_life", [{ "a": "buy", "p": &"harnol" }])
@@ -132,6 +133,10 @@ func do_spots() -> Array:
 
 func do_zul() -> Dictionary:
 	return _life().local_zul().to_dict()
+
+
+func do_magda_looks() -> bool:
+	return _life().in_village("npc").any(func(npc: Node) -> bool: return npc.npc_id == &"magda" and npc._listener == main.world.local_player())
 
 
 func do_ask_life(message: Dictionary) -> void:

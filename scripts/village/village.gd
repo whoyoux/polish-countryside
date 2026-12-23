@@ -40,9 +40,12 @@ const BEER_COLORS := {
 	&"perelka": Color("2f6f8f"),
 }
 
+## Podest za ladą. Bez niego lada zasłania pani Magdzie pół twarzy.
+const COUNTER_STEP := 0.35
+
 ## Postać, pozycja i obrót (0 = twarzą na południe, +Z).
 const PEOPLE: Array[Array] = [
-	[&"magda", Vector3(-12, 0, -14.4), 0.0],
+	[&"magda", Vector3(-12, COUNTER_STEP, -14.4), 0.0],
 	[&"officer", Vector3(7, 0, -5), 0.0],
 	[&"priest", Vector3(5, 0, -44), 0.0],
 	[&"rival", Vector3(-18.6, 0, -5), 20.0],
@@ -232,6 +235,7 @@ func _build_shop_interior(shop: Node3D) -> void:
 	B.box(shop, Vector3(6.3, 1.0, 0.7), Vector3(2.15, 0, -1.2), WOOD)
 	B.box(shop, Vector3(6.5, 0.06, 0.85), Vector3(2.15, 1.0, -1.2), CONCRETE)
 	B.box(shop, Vector3(0.6, 1.0, 2.3), Vector3(-0.7, 0, -2.7), WOOD)
+	B.box(shop, Vector3(1.8, COUNTER_STEP, 1.0), Vector3(2.0, 0, -2.4), WOOD)
 	B.box(shop, Vector3(0.45, 0.3, 0.4), Vector3(3.8, 1.06, -1.2), METAL)
 	B.sign_text(shop, "NA ZESZYT NIE DAJEMY", Vector3(2.0, 0.55, -0.84), 0.2, WHITE)
 	_marker(shop, "Counter", Vector3(2.0, 0, 0), "shop_counter")

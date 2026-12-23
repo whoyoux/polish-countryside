@@ -77,7 +77,7 @@ const CHARACTERS: Array[String] = [
 	"res://assets/characters/Mage.glb",
 	"res://assets/characters/Rogue.glb",
 ]
-const CHARACTER_SCALE := 0.75
+const CHARACTER_SCALE := CharacterModel.SCALE
 ## Z modeli KayKit zostaje samo cialo. Reszta (bron, tarcze, helmy, kapelusze, peleryny) jest ukryta.
 const BODY_PARTS: Array[String] = ["_Head", "_Body", "_ArmLeft", "_ArmRight", "_LegLeft", "_LegRight"]
 

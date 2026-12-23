@@ -1,6 +1,6 @@
 """Części, z których składa się postacie. Każda funkcja dokłada coś do modelu i sama przywiązuje to do kości.
 
-Wymiary są w skali szkieletu KayKit: postać ma około 2,2 jednostki, a gra zmniejsza ją przez CHARACTER_SCALE.
+Wymiary są w skali szkieletu KayKit: postać ma około 2,2 jednostki, a gra zmniejsza ją przez CharacterModel.SCALE.
 Stawy: biodra 0,41, kręgosłup 0,60, klatka 0,97, barki (±0,21; 1,11), łokcie ±0,45, nadgarstki ±0,71,
 głowa 1,24, uda (±0,17; 0,52), kolana 0,29, kostki 0,15. W pozie wyjściowej ręce są rozłożone na boki.
 """

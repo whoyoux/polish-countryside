@@ -73,6 +73,7 @@ func _update_hints() -> void:
 		return
 	player.hints.append([Keybinds.label_of("use"), _ask_hint(id)])
 	if Input.is_action_just_pressed("use"):
+		life.target.node.talk_to(player)
 		life.request({ "a": "q_ask", "q": id })
 
 

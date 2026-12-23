@@ -1,11 +1,18 @@
 extends Node3D
-## Postać ze wsi: wygląd z prostych brył, kolizja i kwestie z npc_data.gd.
-## Przodem jest +Z. Należy do grupy "npc".
+## Postać ze wsi: wygląd, kolizja i kwestie z npc_data.gd. Przodem jest +Z. Należy do grupy "npc".
+## Wyglądem jest model assets/models/characters/<id>.glb, a dopóki go nie ma, proste bryły.
 
 const Data := preload("res://scripts/npc/npc_data.gd")
 const B := preload("res://scripts/village/builder.gd")
 
 const SKIN := Color("d9a98a")
+## Od tej prędkości (m/s) postać biegnie, a nie idzie.
+const RUN_FROM := 4.0
+## Przy tych prędkościach stopy z animacji nie ślizgają się po ziemi.
+const WALK_PACE := 1.3
+const RUN_PACE := 3.4
+## Rozmówca, który odejdzie dalej, kończy rozmowę.
+const LISTEN_DISTANCE := 4.5
 
 var npc_id: StringName
 var display_name: String
@@ -14,7 +21,12 @@ var lying := false
 
 var _next_line := {}
 var _body: Node3D
+## Odtwarzacz modelu albo null, gdy postać jest z brył.
+var _animation: AnimationPlayer
 var _time := 0.0
+var _speed := 0.0
+## Na kogo postać teraz patrzy.
+var _listener: Node3D
 ## Dokad postac plynnie dojezdza, gdy chodzi (move_to).
 var _goal := Vector3.INF
 var _goal_yaw := 0.0
@@ -30,22 +42,71 @@ static func create(id: StringName) -> Node3D:
 
 
 func _ready() -> void:
+	# Rusza się w _process, a nie w krokach fizyki.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_time = position.x
 	_body = B.group(self, "Body", Vector3.ZERO)
 	var look: Dictionary = Data.PEOPLE[npc_id]["look"]
-	if look.has("dog"):
+	var is_dog := look.has("dog")
+	if CharacterModel.exists(npc_id):
+		_add_model()
+	elif is_dog:
 		_build_dog(look)
 	else:
 		_build_person(look)
-	_build_name_tag(1.25 if look.has("dog") else 2.2)
+	_build_collider(is_dog)
+	_build_name_tag(1.25 if is_dog else 2.0 if _animation != null else 2.2)
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	var speed := _follow_goal(delta)
+	# Nowe położenia przychodzą co 0,1 s, więc surowa prędkość skacze i myliłaby chód z biegiem.
+	_speed = lerpf(_speed, _follow_goal(delta), 1.0 - exp(-8.0 * delta))
+	_face_listener(delta)
+	if _animation != null:
+		_animate()
+	else:
+		_sway()
+
+
+## Postać odwraca się do rozmówcy i patrzy na niego, dopóki ten nie odejdzie albo ona sama nie ruszy.
+func talk_to(who: Node3D) -> void:
+	_listener = who
+
+
+func _face_listener(delta: float) -> void:
+	var turn := 0.0
+	if is_instance_valid(_listener):
+		var to := _listener.global_position - global_position
+		if lying or _speed > 0.5 or to.length() > LISTEN_DISTANCE:
+			_listener = null
+		else:
+			turn = atan2(to.x, to.z) - global_rotation.y
+	# Obraca się sam wygląd. Kolizja i miejsce, z którego postać rusza dalej, zostają.
+	_body.rotation.y = lerp_angle(_body.rotation.y, turn, 1.0 - exp(-8.0 * delta))
+
+
+func _animate() -> void:
+	var wanted := &"Idle"
+	var pace := 1.0
+	if lying:
+		wanted = &"Lie_Idle"
+	elif _speed > RUN_FROM:
+		wanted = &"Running_A"
+		pace = clampf(_speed / RUN_PACE, 0.8, 1.8)
+	elif _speed > 0.3:
+		wanted = &"Walking_A"
+		pace = clampf(_speed / WALK_PACE, 0.8, 2.0)
+	_animation.speed_scale = pace
+	if _animation.current_animation != wanted and _animation.has_animation(wanted):
+		_animation.play(wanted, 0.2)
+
+
+## Ruch postaci z brył.
+func _sway() -> void:
 	_body.scale.y = 1.0 + sin(_time * 2.2) * 0.012
 	# W ruchu kolysze sie i podskakuje, bo nogi sa sztywne.
-	var walking := clampf(speed / 3.0, 0.0, 1.0)
+	var walking := clampf(_speed / 3.0, 0.0, 1.0)
 	_body.position.y = absf(sin(_time * 9.0)) * 0.07 * walking + (0.2 if lying else 0.0)
 	_body.rotation.z = lerpf(sin(_time * 0.9) * 0.015, sin(_time * 9.0) * 0.07, walking)
 	_body.rotation.x = -PI / 2.0 if lying else 0.0
@@ -53,8 +114,6 @@ func _process(delta: float) -> void:
 
 ## Nowe polozenie od gospodarza. Dalszy skok to przeniesienie, a nie chod.
 func move_to(pos: Vector3, yaw: float) -> void:
-	if _goal == Vector3.INF:
-		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	if position.distance_to(pos) > 6.0:
 		position = pos
 	_goal = pos
@@ -92,6 +151,16 @@ func say(topic := "greet") -> String:
 	var index: int = _next_line.get(topic, 0)
 	_next_line[topic] = (index + 1) % lines.size()
 	return lines[index]
+
+
+func _add_model() -> void:
+	var model := CharacterModel.make(npc_id)
+	model.scale = Vector3.ONE * CharacterModel.SCALE
+	_body.add_child(model)
+	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
+	_animate()
+	# Każdy zaczyna w innym miejscu, żeby cała wieś nie oddychała równo.
+	_animation.seek(randf() * _animation.current_animation_length)
 
 
 func _build_person(look: Dictionary) -> void:
@@ -133,14 +202,6 @@ func _build_person(look: Dictionary) -> void:
 	if look.has("bag"):
 		B.box(_body, Vector3(0.12, 0.38, 0.3), Vector3(0.34, 0.38, 0.02), Color("d8dbe0"), false)
 
-	# Goniacy nie ma kolizji, zeby nie zablokowal gracza w kacie.
-	if npc_id == &"owner":
-		return
-	var shape := CapsuleShape3D.new()
-	shape.radius = 0.3
-	shape.height = 1.8
-	B.collider(self, shape, Vector3(0, 0.9, 0))
-
 
 func _build_dog(look: Dictionary) -> void:
 	var fur: Color = look["top"]
@@ -153,9 +214,21 @@ func _build_dog(look: Dictionary) -> void:
 	B.box(_body, Vector3(0.26, 0.28, 0.28), Vector3(0, 0.62, 0.46), fur, false)
 	B.box(_body, Vector3(0.14, 0.12, 0.2), Vector3(0, 0.64, 0.68), Color("5b3d20"), false)
 	B.box(_body, Vector3(0.07, 0.3, 0.07), Vector3(0, 0.6, -0.4), fur, false)
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(0.35, 0.9, 1.1)
-	B.collider(self, shape, Vector3(0, 0.45, 0.1))
+
+
+func _build_collider(is_dog: bool) -> void:
+	# Goniacy nie ma kolizji, zeby nie zablokowal gracza w kacie.
+	if npc_id == &"owner":
+		return
+	if is_dog:
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.35, 0.9, 1.1)
+		B.collider(self, box, Vector3(0, 0.45, 0.1))
+		return
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.3
+	capsule.height = 1.8
+	B.collider(self, capsule, Vector3(0, 0.9, 0))
 
 
 func _build_name_tag(height: float) -> void:

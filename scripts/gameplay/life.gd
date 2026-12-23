@@ -273,6 +273,7 @@ func _use_target() -> void:
 				request({ "a": "search", "i": target.index })
 		"npc":
 			var npc: Npc = target.node
+			npc.talk_to(world.local_player())
 			if npc.npc_id == &"magda":
 				shop_opened.emit()
 				shop_said.emit(npc.say("too_drunk" if local_zul().promile >= TOO_DRUNK else "greet"))

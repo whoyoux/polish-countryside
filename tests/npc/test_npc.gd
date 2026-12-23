@@ -4,11 +4,17 @@ extends SceneTree
 const Npc := preload("res://scripts/npc/npc.gd")
 const Data := preload("res://scripts/npc/npc_data.gd")
 const Village := preload("res://scripts/village/village.gd")
+const FRAME := 1.0 / 60.0
 
 var _failures := 0
 
 
 func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	await process_frame
 	var placed: Array = Village.PEOPLE.map(func(data: Array) -> StringName: return data[0])
 	for id: StringName in Data.PEOPLE:
 		var expected := 0 if Data.PEOPLE[id].has("roaming") else 1
@@ -23,8 +29,92 @@ func _initialize() -> void:
 				_check(line != "" and npc.say(topic) == line, "%s: %s goes in order" % [id, topic])
 			_check(npc.say(topic) == lines[0], "%s: %s starts over" % [id, topic])
 		_check(npc.say("nope") == "", "unknown topic is silent")
+		_check_body(npc)
+		npc.free()
+	_check_moves()
+	_check_talk()
 	print("npc: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+## Postać z plikiem modelu jest modelem, a reszta zostaje bryłami. Kolizja jest w obu razach taka sama.
+func _check_body(npc: Npc) -> void:
+	var id := npc.npc_id
+	var has_model := ResourceLoader.exists("res://assets/models/characters/%s.glb" % id)
+	_check((npc._animation != null) == has_model, "%s uses the model if there is one" % id)
+	var top := 0.0
+	for node: Node in npc.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		top = maxf(top, (mesh.global_transform * mesh.get_aabb()).end.y)
+	var tag := npc.find_children("*", "Label3D", true, false)[0] as Label3D
+	_check(tag.text == npc.display_name and tag.global_position.y > top + 0.1, "%s has a name above the head (%.2f, head %.2f)" % [id, tag.global_position.y, top])
+	var bodies := npc.find_children("*", "StaticBody3D", true, false)
+	_check(bodies.size() == (0 if id == &"owner" else 1), "%s has the right number of colliders" % id)
+	if bodies.is_empty():
+		return
+	var shape := (bodies[0].get_child(0) as CollisionShape3D).shape
+	if id == &"dog":
+		_check((shape as BoxShape3D).size.is_equal_approx(Vector3(0.35, 0.9, 1.1)), "the dog keeps its collider")
+	else:
+		var capsule := shape as CapsuleShape3D
+		_check(is_equal_approx(capsule.radius, 0.3) and is_equal_approx(capsule.height, 1.8), "%s keeps the collider" % id)
+
+
+func _spawn_magda() -> Npc:
+	var npc := Npc.create(&"magda")
+	root.add_child(npc)
+	return npc
+
+
+## Położenia przychodzą co 0,1 s jak od gospodarza, a animacja mimo to się nie przełącza w kółko.
+func _check_moves() -> void:
+	var npc := _spawn_magda()
+	# Wczytane dopiero tutaj, bo przy starcie programu nie ma jeszcze autoloadów, z których korzystają.
+	load("res://scripts/world/world.gd")
+	var rival: GDScript = load("res://scripts/gameplay/rival.gd")
+	var scrap: GDScript = load("res://scripts/gameplay/scrap.gd")
+	var cases := [[rival.TIRED_SPEED, "Walking_A"], [rival.WALK_SPEED, "Walking_A"], [scrap.OWNER_SPEED, "Running_A"], [rival.FLEE_SPEED, "Running_A"], [0.0, "Idle"]]
+	var at := Vector3.ZERO
+	for case: Array in cases:
+		var seen := {}
+		for frame in 180:
+			if frame % 6 == 0:
+				at.z += float(case[0]) * 0.1
+				npc.move_to(at, 0.0)
+			npc._process(FRAME)
+			if frame >= 60:
+				seen[String(npc._animation.current_animation)] = true
+		_check(seen.keys() == [case[1]], "at %.1f m/s the animation is %s, got %s" % [case[0], case[1], seen.keys()])
+	npc.lying = true
+	npc._process(FRAME)
+	_check(npc._animation.current_animation == "Lie_Idle", "a beaten person lies down")
+	npc.free()
+
+
+func _check_talk() -> void:
+	var npc := _spawn_magda()
+	npc.rotation_degrees.y = 160.0
+	var player := Node3D.new()
+	root.add_child(player)
+	for at: Vector3 in [Vector3(2, 0, 0), Vector3(-1, 0, -2), Vector3(-2, 0, 1)]:
+		player.position = at
+		npc.talk_to(player)
+		_wait(npc)
+		_check(npc._body.global_basis.z.normalized().dot(at.normalized()) > 0.99, "looks at the player standing at %s" % at)
+	player.position = Vector3(20, 0, 0)
+	_wait(npc)
+	_check(absf(npc._body.rotation.y) < 0.02, "looks forward again when the player goes away")
+	player.position = Vector3(2, 0, 0)
+	npc.talk_to(player)
+	player.free()
+	_wait(npc)
+	_check(absf(npc._body.rotation.y) < 0.02, "looks forward again when the player leaves the game")
+	npc.free()
+
+
+func _wait(npc: Npc) -> void:
+	for frame in 90:
+		npc._process(FRAME)
 
 
 func _check(ok: bool, what: String) -> void:

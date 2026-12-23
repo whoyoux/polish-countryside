@@ -58,8 +58,10 @@ people.apron(m, "white", build="stout")
 
 - **Nowa część garderoby** to nowa funkcja w `people.py`, a nie kopia w skrypcie jednej postaci. Przekrój ciała na dowolnej wysokości daje `people.torso(build, y, out)`, a głowy `people.skull(y, out)`. Ubranie to ten sam przekrój, odsunięty o `out`.
 - **Kości:** przed klockami wywołaj `m.bone("head")` (sztywno) albo `m.chain("y", [...])` (zgina się). Dół spódnicy i fartucha przypnij do `"upperleg.*"`, wtedy idzie za obiema nogami.
-- **Skala:** postacie są w skali szkieletu KayKit (około 2,2 jednostki). Gra zmniejsza je przez `Player.CHARACTER_SCALE`.
-- **W grze:** `CharacterModel.make("magda")` zwraca model z odtwarzaczem `AnimationPlayer`. Nazwy animacji są takie jak w KayKit: `Idle`, `Walking_A`, `Running_A`, `Lie_Idle`.
+- **Skala:** postacie są w skali szkieletu KayKit (około 2,2 jednostki). Gra zmniejsza je przez `CharacterModel.SCALE`.
+- **W grze:** nazwij plik tak jak id postaci w `npc_data.gd`, na przykład `halina.glb`. `npc.gd` sam go wczyta zamiast brył, dobierze animację do prędkości i obróci postać do gracza w rozmowie. Bez zmian w kodzie.
+- **Animacje:** `npc.gd` używa `Idle`, `Walking_A`, `Running_A` i `Lie_Idle`. Ludzie biorą je ze wspólnej biblioteki. Zwierzę ma inny szkielet, więc jego plik musi mieć własne animacje pod tymi samymi nazwami.
+- **Poza `npc.gd`:** `CharacterModel.make("magda")` zwraca model z odtwarzaczem `AnimationPlayer`.
 - **Brakuje animacji?** Z paczki KayKit wyrzuciliśmy czary, strzelanie i broń. Jak przywrócić którąś z nich, opisuje `tools/models/extract_animations.py`.
 
 ## Styl
