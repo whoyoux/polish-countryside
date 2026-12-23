@@ -22,7 +22,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/player/player.gd` | Ruch, kamera, podnoszenie i rzucanie, kukiełki |
 | `scripts/items/` | Przedmioty i ich synchronizacja |
 | `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana, na której działają testy ruchu i przedmiotów |
-| `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`) |
+| `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`). Jak mają wyglądać ekrany, opisuje [interfejs.md](interfejs.md) |
 | `scripts/village/`, `scripts/npc/` | Mapa wsi i postacie. Miejsca na mapie (puszki, śmietniki, lada, start) znajduje się po grupach |
 | `scripts/characters/character_model.gd` | Składa model postaci ze wspólnymi animacjami. `npc.gd` bierze go po id postaci, a bez modelu rysuje bryły |
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |

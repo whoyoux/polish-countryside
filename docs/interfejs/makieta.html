@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Makiety interfejsu Polish Countryside</title>
+<!-- Wszystkie ekrany gazetki w wymiarach gry (1280x720). Liczby z CSS mozna przepisywac do kodu wprost.
+     makieta.html#lobby pokazuje jeden ekran. Opis: docs/interfejs.md -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:ital,wght@0,900;1,900&family=Sofia+Sans:wght@500;800&display=block');
+.stage{position:relative;width:1280px;height:720px;overflow:hidden;background:#222;line-height:1.1;text-align:left}
+.stage *{box-sizing:border-box;margin:0}
+.stage .bg{position:absolute;inset:0;width:1280px;height:720px;max-width:none;display:block}
+.stage svg{display:inline-block;vertical-align:middle;max-width:none}
+.stage kbd{font:inherit;display:inline-block}
+
+
+.gaz{font-family:'Sofia Sans',sans-serif;font-weight:800;color:#111}
+.gaz .pr{font:900 72px/.8 'Sofia Sans Extra Condensed',sans-serif;display:inline-flex;align-items:flex-start;letter-spacing:-.02em}
+.gaz .pr i{font-style:normal}.gaz .pr span{display:flex;flex-direction:column;margin-left:.05em}
+.gaz .pr u{text-decoration:none;font-size:.5em;line-height:.8;border-bottom:.08em solid;padding-bottom:.06em}
+.gaz .pr em{font-style:normal;font-size:.27em;line-height:1.15;letter-spacing:0}
+.gaz kbd{font:900 19px/1 'Sofia Sans Extra Condensed';background:#111;color:#fff;padding:5px 8px 4px;margin-right:3px}
+.a-top{position:absolute;inset:0 0 auto;height:43px;background:#ffd900;display:flex;gap:27px;align-items:center;padding:0 48px;font-size:19px;font-weight:500}
+.a-top b{font:900 27px/1 'Sofia Sans Extra Condensed'}.a-top .r{margin-left:auto}
+.a-title{position:absolute;left:35px;top:74px;transform:rotate(-3deg);transform-origin:0 50%;font:italic 900 200px/.74 'Sofia Sans Extra Condensed'}
+.a-title .a1{display:inline-block;background:#e3121d;color:#fff;padding:27px 37px 24px 24px}
+.a-title .a2{display:table;background:#ffd900;color:#111;font-size:165px;padding:22px 35px 21px 24px;margin:-11px 0 0 32px}
+.a-burst{position:absolute;right:69px;top:96px;width:264px;height:264px;background:#e3121d;color:#fff;transform:rotate(11deg);display:grid;place-items:center;text-align:center;font:900 74px/.78 'Sofia Sans Extra Condensed'}
+.a-burst small{display:block;font:800 18px/1.1 'Sofia Sans';margin-bottom:8px;color:#ffd900}
+.a-cards{position:absolute;left:48px;right:48px;bottom:38px;display:grid;grid-template-columns:528px 1fr 240px;grid-template-rows:100%;gap:18px;height:190px}
+.a-main{background:#e3121d;color:#fff;padding:27px 24px;position:relative;border:6px solid #fff}
+.a-main div{font:900 112px/.8 'Sofia Sans Extra Condensed';white-space:nowrap;letter-spacing:-.01em}.a-main p{font-size:20px;font-weight:500;margin-top:18px}
+.a-main kbd{position:absolute;right:18px;bottom:14px;background:#ffd900;color:#111}
+.a-card{background:#fff;padding:27px 27px}.a-card div{font:900 90px/.8 'Sofia Sans Extra Condensed'}.a-card p{font-size:22px;font-weight:500;margin-top:19px}
+.a-mini{display:grid;gap:6px;grid-template-rows:repeat(3,1fr)}.a-mini div{background:#fff;font:900 37px/1 'Sofia Sans Extra Condensed';padding:0 19px;display:flex;align-items:center;text-transform:uppercase}
+.a-tags{position:absolute;left:22px;top:22px;display:flex;gap:6px}.a-col{display:grid;gap:6px}
+.a-tag{background:#fff;padding:10px 14px;position:relative}.a-tag small{display:block;font-size:15px;line-height:1;margin-bottom:7px}
+.a-tag.y{background:#ffd900;padding:11px 19px 10px}.a-tag.y .pr{font-size:110px}
+.a-tag.s{display:grid;grid-template-columns:59px 123px 45px;gap:6px;align-items:center;height:63px}.a-tag.s small{margin:0}.a-tag.s>b{font:900 27px/1 'Sofia Sans Extra Condensed';text-align:right}
+.a-tag.r{background:#e3121d;color:#fff}.a-tag.r .pr{font-size:83px}
+.a-low{position:absolute;left:22px;bottom:22px;display:flex;gap:6px;align-items:stretch}
+.a-tag .big{font:900 83px/.76 'Sofia Sans Extra Condensed'}.a-tag .big i{font-style:normal;font-size:.5em;color:#666}
+.a-tag .row{display:flex;align-items:center;gap:8px;font:900 46px/1 'Sofia Sans Extra Condensed'}
+.a-day{position:absolute;right:22px;top:22px;display:flex;font:900 46px/1 'Sofia Sans Extra Condensed'}
+.a-day b{background:#111;color:#fff;padding:7px 14px 6px}.a-day span{background:#ffd900;padding:7px 14px 6px}
+.a-coupon{position:absolute;right:22px;top:93px;width:314px;background:#fff;outline:3px dashed #111;outline-offset:-10px;padding:24px 26px 21px}
+.a-coupon small{font-size:14px;color:#e3121d}.a-coupon h4{font:900 37px/.9 'Sofia Sans Extra Condensed';margin:5px 0 6px}.a-coupon p{font-size:17px;font-weight:500;width:160px}
+.a-coupon .pr{position:absolute;right:24px;top:90px;color:#e3121d;font-size:70px}.a-coupon .more{font-size:16px;font-weight:500;margin-top:14px}
+.a-eve{position:absolute;right:22px;top:282px;background:#e3121d;color:#fff;font-size:18px;font-weight:500;padding:8px 14px}
+.a-sub{position:absolute;left:50%;bottom:176px;transform:translateX(-50%);display:flex;white-space:nowrap;font-size:22px}
+.a-sub b{background:#e3121d;color:#fff;padding:11px 14px}.a-sub span{background:#fff;padding:11px 18px;font-weight:500}
+.a-hint{position:absolute;left:50%;bottom:125px;transform:translateX(-50%);background:#ffd900;padding:7px 14px;font-size:21px;white-space:nowrap}.a-hint kbd+*{}.a-hint kbd:nth-of-type(2){margin-left:21px}
+.a-alert{position:absolute;left:50%;top:320px;transform:translateX(-50%) rotate(-2deg);background:#e3121d;color:#fff;padding:24px 37px 21px;border:7px solid #ffd900;text-align:center;width:720px}
+.a-alert .t{font:italic 900 90px/.8 'Sofia Sans Extra Condensed';white-space:nowrap}.a-alert .bar{height:42px;background:#111;margin:21px 0 14px;position:relative}
+.a-alert .bar i{position:absolute;top:0;bottom:0;background:#19b34a}.a-alert .bar u{position:absolute;top:-8px;bottom:-8px;width:10px;background:#ffd900}
+.a-alert .k{font-size:22px}
+.a-leaf{position:absolute;left:56px;top:27px;width:1168px;height:666px;background:#fff}
+.a-head{height:90px;background:#e3121d;color:#fff;display:flex;align-items:center;gap:21px;padding:0 27px}
+.a-head .logo{font:italic 900 67px/1 'Sofia Sans Extra Condensed'}.a-head .of{background:#ffd900;color:#111;font:900 35px/1 'Sofia Sans Extra Condensed';padding:6px 13px 4px}.a-head .say{margin-left:auto;font-size:21px;font-weight:500}
+.a-grid{position:absolute;left:0;top:90px;width:808px;height:525px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.a-prod{border:solid #111;border-width:0 2px 2px 0;padding:13px 14px;position:relative}
+.a-prod .im{position:absolute;left:14px;bottom:11px;width:104px;height:102px;display:flex;align-items:flex-end;justify-content:center}
+.a-prod h5{font:900 32px/.9 'Sofia Sans Extra Condensed';text-transform:uppercase}.a-prod small{position:absolute;right:16px;top:46px;font-size:16px;font-weight:500}
+.a-prod .pr{position:absolute;right:14px;bottom:13px;font-size:83px;color:#e3121d}
+.a-prod.sel{background:#ffd900;outline:6px solid #111;outline-offset:-3px;z-index:2}.a-prod.off .im{opacity:.35}.a-prod.off .pr,.a-prod.off h5{color:#999}
+.a-side{position:absolute;left:808px;right:0;top:90px;padding:18px 22px;display:grid;gap:13px;align-content:start}
+.a-side small{font-size:16px;display:block}.a-side .wal{display:flex;justify-content:space-between;align-items:center}.a-side .wal .pr{font-size:70px}
+.a-side .sell{background:#ffd900;padding:14px 18px;border:5px solid #111}.a-side .sell b:not(.pr){font:900 58px/.86 'Sofia Sans Extra Condensed';display:block;margin:5px 0 6px}.a-side .sell .pr{font-size:46px;color:#e3121d;vertical-align:middle;margin-left:6px}.a-side .sell div{font-size:19px;font-weight:500}
+.a-side .hero{background:#111;color:#fff;padding:14px 18px;position:relative}.a-side .hero small{color:#ffd900}.a-side .hero h3{font:italic 900 61px/.9 'Sofia Sans Extra Condensed';margin-top:5px}.a-side .hero>.pr{position:absolute;right:18px;top:24px;font-size:74px;color:#ffd900}.a-side .hero p{font-size:18px;font-weight:500;margin-top:6px}
+.a-side .crew{font-size:18px;font-weight:500;display:flex;align-items:center;gap:6px}.a-side .crew span{margin-left:auto;border:2px solid #111;padding:6px 11px;font-weight:800}
+.a-foot{position:absolute;left:0;right:0;bottom:0;height:51px;display:flex;align-items:center;gap:8px;padding:0 19px;font-size:19px}.a-foot span{margin-left:auto;font-weight:500;color:#444}
+
+.shade{position:absolute;inset:0;background:#000b}
+.btn{font:900 32px/1 'Sofia Sans Extra Condensed';text-transform:uppercase;border:4px solid #111;background:#fff;color:#111;padding:11px 21px 9px;display:inline-block;white-space:nowrap}
+.btn.red{background:#e3121d;color:#fff;border-color:#e3121d}.btn.big{font-size:56px;padding:14px 43px 11px}.btn.sm{font-size:22px;padding:6px 11px 5px;border-width:3px}.btn.off{color:#767676;border-color:#bbb}
+.seg{display:flex;border:3px solid #111;background:#fff}.seg span{flex:1;text-align:center;font-size:18px;font-weight:500;padding:10px 11px 8px;white-space:nowrap}.seg span+span{border-left:3px solid #111}.seg .on{background:#ffd900;font-weight:800}
+.a-head .acc{margin-left:auto;font-size:21px;font-weight:500}
+.av{width:35px;height:35px;display:grid;place-items:center;font:900 24px/1 'Sofia Sans Extra Condensed';color:#fff}
+.a-top .acc{display:flex;gap:10px;align-items:center;font-weight:800}.a-top .av{width:30px;height:30px;font-size:21px}
+/* lobby */
+.a-lob{position:absolute;left:0;top:90px;width:808px;height:502px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.a-pl{border:solid #111;border-width:0 2px 2px 0;position:relative;padding:22px 22px 0 176px}.a-pl .av{position:absolute;left:22px;top:24px;width:134px;height:134px;font-size:88px}
+.a-pl h5{font:900 50px/.95 'Sofia Sans Extra Condensed';white-space:nowrap}.a-pl .st{display:inline-block;font-size:18px;padding:6px 11px;margin-top:11px;background:#eee}.a-pl .st.h{background:#111;color:#fff}.a-pl .st.g{background:#19803a;color:#fff}
+.a-pl .talk{position:absolute;left:22px;top:170px;width:134px;background:#ffd900;font-size:18px;text-align:center;padding:6px 0}.a-pl.me{background:#fff7c2}
+.a-pl.free{padding:0;display:grid;place-items:center;color:#666;font:900 37px/1 'Sofia Sans Extra Condensed'}.a-pl.free::before{content:'';position:absolute;inset:18px;border:3px dashed #999}
+.a-fr{position:absolute;left:808px;right:0;top:90px;height:502px;padding:19px 22px;overflow:hidden}.a-fr h4{font:900 37px/1 'Sofia Sans Extra Condensed'}
+.a-in{border:3px solid #111;font-size:18px;font-weight:500;color:#666;padding:10px 13px;margin:10px 0 5px}.a-fr small{display:block;font-size:14px;color:#c10f19;margin:13px 0 3px}
+.a-frow{display:flex;gap:11px;align-items:center;height:50px;border-bottom:2px solid #ddd;font-size:20px}.a-frow .btn{margin-left:auto}
+.a-bar{position:absolute;left:0;right:0;bottom:0;height:74px;border-top:2px solid #111;display:flex;align-items:center;gap:14px;padding:0 19px;font-size:18px}.a-bar .seg{width:344px}.a-bar .sp{margin-left:auto}
+.a-bar .btn.big{align-self:stretch;margin-right:-19px;border:0;display:grid;place-items:center;padding:5px 64px 0}
+/* ustawienia */
+.a-leaf.set{left:200px;width:880px}.a-tabs{display:grid;grid-template-columns:repeat(4,1fr);height:58px;border-bottom:2px solid #111}
+.a-tabs span{display:grid;place-items:center;font:900 32px/1 'Sofia Sans Extra Condensed';text-transform:uppercase;padding-top:4px}.a-tabs span+span{border-left:2px solid #111}.a-tabs .on{background:#ffd900}
+.a-set{height:73px;border-bottom:2px solid #ddd;display:grid;grid-template-columns:1fr 344px;align-items:center;padding:0 27px;gap:24px}.a-set b{font-size:22px;display:block}.a-set p{font-size:15px;font-weight:500;color:#555;margin-top:4px}
+.a-list{border:3px solid #111;font-size:18px;font-weight:500;padding:9px 13px;display:flex;justify-content:space-between}
+.a-sl{display:grid;grid-template-columns:1fr 62px;align-items:center;font:900 27px/1 'Sofia Sans Extra Condensed'}.a-sl div{height:14px;background:#111;position:relative}.a-sl i{position:absolute;left:3px;top:3px;bottom:3px;background:#ffd900}.a-sl u{position:absolute;top:-10px;width:14px;height:35px;background:#e3121d}.a-sl b{text-align:right}
+.a-scroll{position:absolute;right:6px;top:160px;width:10px;height:208px;background:#111}
+/* pauza */
+.a-pt{position:absolute;left:48px;top:67px;transform:rotate(-3deg);transform-origin:0 50%;font:italic 900 136px/.8 'Sofia Sans Extra Condensed';background:#e3121d;color:#fff;padding:21px 35px 16px 22px}
+.a-pi{position:absolute;left:67px;top:234px;background:#ffd900;font-size:22px;padding:10px 16px}
+.a-pm{position:absolute;left:48px;top:314px;width:448px;display:grid;gap:8px}.a-pm div{background:#fff;font:900 51px/1 'Sofia Sans Extra Condensed';padding:16px 22px 11px;text-transform:uppercase}.a-pm .on{background:#e3121d;color:#fff;font-size:74px;border:6px solid #fff;padding:19px 18px 13px}
+/* tab */
+.a-jobs{position:absolute;left:48px;top:48px;right:48px;bottom:48px;display:grid;grid-template-columns:1fr 1fr 320px;grid-template-rows:auto 1fr 1fr;gap:14px}
+.a-jt{grid-column:1/4;display:flex;align-items:center;gap:14px;font:900 62px/1 'Sofia Sans Extra Condensed';color:#fff}.a-jt span{margin-left:auto;font:500 21px/1 'Sofia Sans'}
+.a-cp{background:#fff;outline:3px dashed #111;outline-offset:-11px;padding:30px 32px;position:relative}.a-cp small{font-size:16px;color:#c10f19}.a-cp h4{font:900 46px/.9 'Sofia Sans Extra Condensed';margin:6px 0 10px}.a-cp p{font-size:20px;font-weight:500;width:240px;line-height:1.2}
+.a-cp .pr{position:absolute;right:34px;bottom:32px;color:#e3121d;font-size:96px}.a-cp .prz{position:absolute;right:34px;bottom:30px;text-align:center;font:900 32px/1 'Sofia Sans Extra Condensed';color:#e3121d}
+.a-cp .cnt{font:900 67px/1 'Sofia Sans Extra Condensed';position:absolute;left:32px;bottom:27px}.a-cp .cnt i{font-style:normal;color:#767676;font-size:.55em}
+.a-cp.ok{background:#ffd900}.a-cp .stamp{position:absolute;left:32px;bottom:35px;border:5px solid #e3121d;color:#e3121d;font:900 37px/1 'Sofia Sans Extra Condensed';padding:8px 13px 5px;transform:rotate(-5deg)}
+.a-poc{grid-row:2/4;grid-column:3;background:#fff;padding:21px 22px}.a-poc h4{font:900 37px/1 'Sofia Sans Extra Condensed';margin-bottom:8px}.a-prow{display:grid;grid-template-columns:56px 1fr auto auto;gap:10px;align-items:center;height:69px;border-bottom:2px solid #ddd;font-size:21px}.a-prow em{font:900 37px/1 'Sofia Sans Extra Condensed';font-style:normal}.a-prow svg{justify-self:center}
+.a-poc .fl{background:#111;color:#fff;margin:19px -22px -21px;padding:18px 22px;position:absolute;bottom:21px;width:320px;font-size:18px;font-weight:500}.a-poc{position:relative}.a-poc .fl b{display:block;font:900 42px/1 'Sofia Sans Extra Condensed';color:#ffd900}
+/* publiczne gry */
+.a-rows{padding:0 27px}.a-room{display:grid;grid-template-columns:1fr 96px 160px;align-items:center;height:78px;border-bottom:2px solid #111;font:900 40px/1 'Sofia Sans Extra Condensed'}.a-room .btn{justify-self:end}.a-room i{font-style:normal}
+.a-found{padding:16px 27px;font-size:19px;font-weight:500;border-bottom:2px solid #111}
+/* nowy dzien, film */
+.nite{background:#0c0c0c}.a-front{position:absolute;left:168px;top:74px;width:944px;height:560px;background:#fff;transform:rotate(-1.6deg)}
+.a-front .fh{background:#ffd900;height:74px;display:flex;align-items:center;gap:24px;padding:0 29px;font-size:20px;font-weight:500}.a-front .fh b{font:900 45px/1 'Sofia Sans Extra Condensed'}.a-front .fh span:last-child{margin-left:auto}
+.a-front h1{font:italic 900 189px/.8 'Sofia Sans Extra Condensed';color:#e3121d;padding:37px 29px 0;letter-spacing:-.01em;white-space:nowrap}.a-front p{font-size:30px;font-weight:500;padding:21px 32px}
+.a-front .ft{position:absolute;right:29px;bottom:29px;background:#111;color:#fff;padding:18px 24px;display:flex;gap:22px;align-items:center;font-size:24px}.a-front .ft .pr{color:#ffd900;font-size:90px}
+.a-film{position:absolute;left:0;right:0;top:240px;text-align:center;color:#fff}.a-film h1{font:italic 900 168px/.8 'Sofia Sans Extra Condensed'}.a-film span{display:inline-block;background:#ffd900;color:#111;font-size:29px;padding:11px 21px;margin-top:35px}
+/* reszta HUD */
+.a-duel{position:absolute;left:50%;top:320px;transform:translateX(-50%);background:#ffd900;padding:21px 37px 19px;border:7px solid #111;text-align:center;width:720px}
+.a-duel .sc{display:flex;justify-content:center;gap:21px;align-items:center;font:900 74px/.8 'Sofia Sans Extra Condensed'}.a-duel .sc small{font-size:37px}.a-duel .bar{height:42px;background:#111;margin:19px 0 14px;position:relative}.a-duel .bar i{position:absolute;top:0;bottom:0;background:#19b34a}.a-duel .bar u{position:absolute;top:-8px;bottom:-8px;width:10px;background:#fff;outline:3px solid #111}.a-duel .k{font-size:22px}
+.a-warn{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#e3121d;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 19px;font-size:22px;white-space:nowrap}.a-warn b{font:900 48px/1 'Sofia Sans Extra Condensed'}
+.a-mic{position:absolute;left:22px;bottom:181px;background:#19803a;color:#fff;font-size:19px;padding:8px 14px}
+.a-spr{position:absolute;left:22px;bottom:146px;background:#fff;display:flex;gap:11px;align-items:center;padding:7px 11px;font-size:15px}.a-spr div{width:240px;height:11px;background:#d8d8d8}.a-spr i{display:block;height:100%;background:#111}
+.gaz .stack{display:flex;flex-direction:column;gap:2px}.a-tag .row.t{font-size:32px;gap:6px}.a-tag .row.t kbd{font-size:16px;padding:4px 6px 3px;margin:0}.a-tag .row.t svg{width:35px}
+.a-prod.off .pr,.a-prod.off h5{color:#767676!important}
+.a-eve{top:83px}.a-coupon{top:126px}
+
+body{margin:0;background:#ddd;font-family:'Sofia Sans',sans-serif}body>h1,body>h2{margin:24px;font-size:22px}body>.stage{margin:0 24px}body>.stage:only-child{margin:0}
+</style>
+<body></body>
+<script>
+// wspolne dane i rysunki
+const P=[["Harnol","3,29","+0,20‰","can","#e8762b"],["Żuber","3,39","+0,21‰","can","#3f9a4c"],["Marka","4,19","+0,28‰","can","#d0342c"],["Tysiek","4,39","+0,30‰","can","#e9b52a"],["Perełka","4,79","+0,34‰","can","#2f74c0"],["Wino marki Wino","9,99","+0,80‰","wine","#6b1f3a"],["Małpka","11,99","+1,10‰","flask","#d9e6ea"],["Bułka","1,20","głód −20","roll","#d99a4e"],["Kiełbasa","6,50","głód −55","saus","#a8452e"]];
+const num=s=>parseFloat(s.replace(',','.'));
+function art(t,c,h=110){h=Math.round(h*.8);
+ const s={
+ can:`<svg viewBox="0 0 64 112" height="${h}"><path d="M12 6h40l5 9v84l-5 8H12l-5-8V15z" fill="#aeb6bb"/><path d="M7 20h50v74H7z" fill="${c}"/><path d="M14 20h7v74h-7z" fill="#fff" opacity=".35"/><ellipse cx="32" cy="7" rx="20" ry="4" fill="#dfe4e7"/><circle cx="35" cy="56" r="15" fill="#fff" opacity=".92"/><path d="M28 62l7-14 7 14z" fill="${c}"/></svg>`,
+ wine:`<svg viewBox="0 0 50 130" height="${h*1.12}"><path d="M19 4h12v34c0 8 11 10 11 24v58c0 5-3 7-7 7H15c-4 0-7-2-7-7V62c0-14 11-16 11-24z" fill="${c}"/><path d="M18 3h14v15H18z" fill="#c9a24a"/><path d="M8 74h34v32H8z" fill="#f5ecd2"/><path d="M13 82h24v3H13zM16 90h18v3H16z" fill="${c}"/></svg>`,
+ flask:`<svg viewBox="0 0 60 104" height="${h*.92}"><path d="M22 14h16v12c0 5 14 7 14 18v50c0 5-3 7-7 7H15c-4 0-7-2-7-7V44c0-11 14-13 14-18z" fill="${c}" stroke="#8fa8b0" stroke-width="2"/><path d="M20 3h20v13H20z" fill="#c22b2b"/><path d="M12 54h36v28H12z" fill="#fff"/><path d="M16 62h28v5H16z" fill="#c22b2b"/></svg>`,
+ roll:`<svg viewBox="0 0 120 70" height="${h*.62}"><path d="M6 44C6 18 34 6 60 6s54 12 54 38c0 16-22 20-54 20S6 60 6 44z" fill="${c}"/><path d="M26 24c12 4 18 14 20 26M54 16c10 6 15 18 15 32M82 18c6 6 10 14 10 26" stroke="#f3d3a0" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
+ saus:`<svg viewBox="0 0 130 80" height="${h*.7}"><path d="M14 22c10 44 78 52 104 12" stroke="${c}" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M20 22c12 32 66 38 90 12" stroke="#d98566" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M8 8l6 14M124 22l-4 12" stroke="#7a2f1e" stroke-width="4" stroke-linecap="round"/></svg>`};
+ return s[t];}
+function star(n,r=.8){let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n,R=i%2?50*r:50;p.push((50+R*Math.sin(a)).toFixed(1)+'% '+(50-R*Math.cos(a)).toFixed(1)+'%')}return`polygon(${p.join(',')})`}
+function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+const bg=(n,f='')=>`<img class="bg" src="tlo-${n.slice(3)}.jpg" style="${f}">`;
+
+/* ---------- A. GAZETKA ---------- */
+const pr=(s,u='zł')=>{const[a,b]=s.split(',');return`<b class="pr"><i>${a}</i><span><u>${b}</u><em>${u}</em></span></b>`};
+function barcode(v,w=120,h=27){const r=rnd(7);let x=0,o='';while(x<w){const b=2+Math.floor(r()*4);o+=`<rect x="${x}" width="${b}" height="${h}" fill="${x<w*v?'#111':'#d8d8d8'}"/>`;x+=b+2+Math.floor(r()*3)}return`<svg width="${w}" height="${h}">${o}</svg>`}
+const A={
+menu:()=>`${bg('bg_center')}
+ <div class="a-top"><b>GAZETKA WIEJSKA</b><span>nr 1</span><span>ważna od 8:00 do urwania filmu</span><span class="r">wersja dev</span></div>
+ <div class="a-title"><div class="a1">POLISH</div><div class="a2">COUNTRYSIDE</div></div>
+ <div class="a-burst" style="clip-path:${star(18,.84)}"><div><small>do każdej flaszki</small>KAC<br>GRATIS</div></div>
+ <div class="a-cards">
+  <div class="a-main"><div>STWÓRZ GRĘ</div><p>2–4 osoby. Reklamówki we własnym zakresie.</p><kbd>Enter</kbd></div>
+  <div class="a-card"><div>DOŁĄCZ</div><p>do publicznej gry</p></div>
+  <div class="a-mini"><div>Ustawienia</div><div>Twórcy</div><div>Wyjdź</div></div>
+ </div>`,
+hud:(alert)=>`${bg('bg_street')}
+ <div class="a-tags"><div class="a-tag y"><small>PROMILE</small>${pr('1,60','‰')}</div>
+  <div class="a-col"><div class="a-tag s"><small>KAC</small>${barcode(.10)}<b>10%</b></div><div class="a-tag s"><small>GŁÓD</small>${barcode(.38)}<b>38%</b></div></div></div>
+ <div class="a-day"><b>DZIEŃ 1</b><span>8:00</span></div>
+ <div class="a-coupon"><small>KUPON NA FUCHĘ</small><h4>Złap kurę Grażynę</h4><p>Za sklepem. Podejdź na kucaka.</p>${pr('10,00')}<div class="more"><kbd>Tab</kbd> jeszcze 3 fuchy</div></div>
+ <div class="a-low"><div class="a-tag r"><small>W KIESZENI</small>${pr('12,40')}</div><div class="a-tag w"><small>REKLAMÓWKA</small><b class="big">12<i>/20</i></b></div><div class="a-tag w"><small>POD RĘKĄ</small><b class="row">${art('can','#e8762b',56)}<span>×2</span><kbd>Q</kbd></b></div></div>
+ <div class="a-eve">Flaszka na wieczór: <b>brak</b></div>
+ ${alert?`<div class="a-alert"><div class="t">KTOŚ CI KITRA PUSZKI!</div><div class="bar"><i style="left:62%;width:20%"></i><u style="left:51%"></u></div><div class="k"><kbd>LPM</kbd> ŁAP, GDY NA ZIELONYM</div></div>`
+ :`<div class="a-sub"><b>Sołtys Bogdan</b><span>Dożynki idą! Powieś cztery plakaty. Płacę z funduszu.</span></div><div class="a-hint"><kbd>E</kbd> Zagadaj <kbd>LPM</kbd> Weź fuchę</div>`}`,
+shop:()=>`${bg('bg_counter','filter:blur(7px) brightness(.5);transform:scale(1.04)')}
+ <div class="a-leaf"><div class="a-head"><div class="logo">SKLEP „MAGDA”</div><div class="of">OFERTA DNIA 1</div><div class="say">„Dzień dobry. To co zwykle?”</div></div>
+ <div class="a-grid">${P.map((p,i)=>`<div class="a-prod ${num(p[1])>12.4?'off':''} ${i==4?'sel':''}"><div class="im">${art(p[3],p[4],116)}</div><h5>${p[0]}</h5><small>${p[2]}</small>${pr(p[1])}</div>`).join('')}</div>
+ <div class="a-side"><div class="wal"><small>MASZ</small>${pr('12,40')}</div>
+  <div class="sell"><small>SKUP PUSZEK</small><b>ODDAJ 12 SZT.</b><div>dostaniesz ${pr('7,50')}</div></div>
+  <div class="hero" ><small>HIT NA WIECZÓR</small><h3>FLASZKA</h3>${pr('15,00')}<p>Brakuje 2,60 zł. Oddaj puszki, starczy.</p></div>
+  <div class="crew">Wspólna kasa: <b>0,00 zł</b><span>Dołącz</span></div></div>
+ <div class="a-foot"><kbd>Esc</kbd> Wyjdź <span>W cenie piwa jest 50 groszy kaucji.</span></div></div>`
+};
+
+const leaf=(title,of,right,body,cls='')=>`<div class="a-leaf ${cls}"><div class="a-head"><div class="logo">${title}</div>${of?`<div class="of">${of}</div>`:''}<div class="acc">${right}</div></div>${body}</div>`;
+const av=(n,c)=>`<div class="av" style="background:${c}">${n[0]}</div>`;
+const back=()=>bg('bg_center','filter:blur(6px) brightness(.5);transform:scale(1.04)');
+const sl=(v,t)=>`<div class="a-sl"><div><i style="width:${v}%"></i><u style="left:${v-1}%"></u></div><b>${t}</b></div>`;
+const seg=(o,i)=>`<div class="seg">${o.map((t,k)=>`<span class="${k==i?'on':''}">${t}</span>`).join('')}</div>`;
+const set=(t,h,c)=>`<div class="a-set"><div><b>${t}</b>${h?`<p>${h}</p>`:''}</div>${c}</div>`;
+Object.assign(A,{
+lobby:()=>`${back()}${leaf('LOBBY','3 Z 4','Zaproś znajomych i zacznij, gdy wszyscy będą gotowi.',`
+ <div class="a-lob"><div class="a-pl me">${av('Zenek','#2f74c0')}<h5>Zenek</h5><span class="st h">Gospodarz</span></div>
+ <div class="a-pl">${av('Wiesiek','#3f9a4c')}<h5>Wiesiek</h5><span class="st g">Gotowy</span><div class="talk">mówi</div></div>
+ <div class="a-pl">${av('Bolo','#e8762b')}<h5>Bolo</h5><span class="st">Czeka</span></div><div class="a-pl free">WOLNE MIEJSCE</div></div>
+ <div class="a-fr"><h4>ZNAJOMI</h4><div class="a-in">Szukaj po nicku…</div><small>W GRZE</small><div class="a-frow">${av('Rysiek','#6b1f3a')}Rysiek<span class="btn sm">Zaproś</span></div><small>DOSTĘPNI</small><div class="a-frow">${av('Mirek','#a8452e')}Mirek<span class="btn sm off">Wysłano</span></div><div class="a-frow">${av('Grażyna','#d0342c')}Grażyna<span class="btn sm">Zaproś</span></div><div class="a-frow">${av('Heniek','#444')}Heniek<span class="btn sm">Zaproś</span></div></div>
+ <div class="a-bar"><span class="btn">Wyjdź</span><span class="sp">Kto może dołączyć</span>${seg(['Tylko znajomi','Publiczna'],0)}<span class="btn red big">Start</span></div>`)}`,
+gry:()=>`${back()}${leaf('PUBLICZNE GRY','','',`<div class="a-found">Znalezione gry: 4</div><div class="a-rows">${[['Zenek','2/4'],['Ekipa spod sklepu','3/4'],['Kto da na flaszkę','1/4'],['Dożynki 2026','4/4']].map(r=>`<div class="a-room"><span>${r[0]}</span><i>${r[1]}</i><span class="btn ${r[1]=='4/4'?'off':'red'}">Dołącz</span></div>`).join('')}</div><div class="a-bar"><span class="btn">Wróć</span><span class="btn sp">Odśwież</span></div>`,'set')}`,
+ustawienia:()=>`${back()}${leaf('USTAWIENIA','','',`<div class="a-tabs"><span class="on">Grafika</span><span>Dźwięk</span><span>Sterowanie</span><span>Klawisze</span></div>
+ ${set('Jakość','Cienie, wygładzanie krawędzi i efekty światła.',seg(['Niska','Średnia','Wysoka'],1))}${set('Tryb okna','',seg(['Okno','Bez ramki','Pełny'],0))}${set('Rozmiar okna','Działa tylko w trybie okna.','<div class="a-list">Bez zmian<b>▼</b></div>')}${set('Synchronizacja pionowa','Usuwa rwanie obrazu kosztem odrobiny opóźnienia.',seg(['Wł.','Wył.'],0))}${set('Rozdzielczość 3D','Ręcznie, gdy automat jest wyłączony.',sl(70,'85%'))}${set('Rozmiar interfejsu','',sl(97,'100%'))}
+ <div class="a-scroll"></div><div class="a-bar"><span class="btn">Przywróć domyślne</span><span class="btn red big sp">Gotowe</span></div>`,'set')}`,
+pauza:()=>`${bg('bg_street')}<div class="shade" style="background:#0007"></div><div class="a-pt">PAUZA</div><div class="a-pi">Gra toczy się dalej u pozostałych.</div><div class="a-pm"><div class="on">Wróć do gry</div><div>Ustawienia</div><div>Zaproś znajomych</div><div>Wyjdź do menu</div></div>`,
+fuchy:()=>`${bg('bg_street')}<div class="shade" style="background:#000a"></div><div class="a-jobs"><div class="a-jt">FUCHY I KIESZENIE<span><kbd>Tab</kbd> puść, żeby schować</span></div>
+ <div class="a-cp"><small>PAN ZDZISIEK</small><h4>Porąb drewno</h4><p>Pieniek przy stodole.</p><div class="cnt">4<i>/10</i></div><div class="prz">${art('flask','#d9e6ea',124)}<br>MAŁPKA</div></div>
+ <div class="a-cp ok"><small>PANI HALINA</small><h4>Złap kurę Grażynę</h4><p>Po zapłatę: Pani Halina</p><div class="stamp">ZROBIONE!</div>${pr('10,00')}</div>
+ <div class="a-cp"><small>BABCIA JADZIA</small><h4>Zakupy dla Babci Jadzi</h4><p>Kup u pani Magdy i przynieś: Bułka ×2, Kiełbasa ×1</p>${pr('14,00')}</div>
+ <div class="a-cp"><small>SOŁTYS BOGDAN</small><h4>Powieś plakaty na dożynki</h4><p>Zostało: kościół, stodoła</p><div class="cnt">2<i>/4</i></div>${pr('9,00')}</div>
+ <div class="a-poc"><h4>W KIESZENIACH</h4>${[['can','#e8762b','Harnol','×2','Q'],['wine','#6b1f3a','Wino marki Wino','×1',''],['roll','#d99a4e','Bułka','×1','F']].map(p=>`<div class="a-prow">${art(p[0],p[1],p[0]=='roll'?80:62)}<span>${p[2]}</span><em>${p[3]}</em>${p[4]?`<kbd>${p[4]}</kbd>`:'<span></span>'}</div>`).join('')}<div class="fl">Flaszka na wieczór<b>BRAK, 15,00 ZŁ</b></div></div></div>`,
+dzien:()=>`<div class="shade nite"></div><div class="a-front"><div class="fh"><b>GAZETKA WIEJSKA</b><span>nr 2</span><span>ważna od 8:00 do urwania filmu</span><span>Dzień 2</span></div><h1>CAŁA FLASZKA<br>POSZŁA!</h1><p>Piękny poranek!</p><div class="ft">Flaszka na dziś${pr('18,00')}</div></div>`,
+film:()=>`<div class="shade nite" style="opacity:.86"></div><div class="a-film"><h1>URWAŁ CI SIĘ FILM</h1><span>Pobudka za 12 s</span></div>`,
+bojka:()=>`${bg('bg_street')}<div class="a-tags"><div class="a-tag y"><small>PROMILE</small>${pr('0,30','‰')}</div><div class="a-col"><div class="a-tag s"><small>KAC</small>${barcode(.62)}<b>62%</b></div><div class="a-tag s"><small>GŁÓD</small>${barcode(.81)}<b>81%</b></div></div></div>
+ <div class="a-warn"><b>2:41</b>Trzeźwiejesz! Napij się.</div><div class="a-day"><b>DZIEŃ 3</b><span>17:20</span></div><div class="a-eve">Flaszka na wieczór: <b>pół</b></div>
+ <div class="a-duel"><div class="sc"><small>TY</small>2 : 1<small>MIETEK</small></div><div class="bar"><i style="left:32%;width:22%"></i><u style="left:47%"></u></div><div class="k"><kbd>LPM</kbd> BIJ, GDY NA ZIELONYM</div></div>
+ <div class="a-mic">Mówisz</div><div class="a-spr">SPRINT<div><i style="width:45%"></i></div></div>
+ <div class="a-low"><div class="a-tag r"><small>W KIESZENI</small>${pr('3,10')}</div><div class="a-tag w"><small>REKLAMÓWKA</small><b class="big">20<i>/20</i></b></div><div class="a-tag w"><small>ZŁOM</small><b class="big">14<i>/25 kg</i></b></div><div class="a-tag w"><small>POD RĘKĄ</small><div class="stack"><b class="row t">${art('can','#e8762b',40)}<span>×2</span><kbd>Q</kbd></b><b class="row t">${art('roll','#d99a4e',52)}<span>×1</span><kbd>F</kbd></b></div></div></div>`
+});
+A.menu_base=A.menu;A.menu=()=>A.menu_base().replace('<span class="r">wersja dev</span>',`<span class="r">wersja dev</span><span class="acc">${av('Zenek','#2f74c0')}Zenek</span>`);
+
+A.gra=()=>A.hud();A.kradziez=()=>A.hud(true);A.sklep=A.shop;
+const NAMES=[["menu", "Menu główne"], ["gry", "Publiczne gry"], ["lobby", "Lobby"], ["ustawienia", "Ustawienia"], ["pauza", "Pauza"], ["gra", "Gra"], ["bojka", "Bójka i ostrzeżenia"], ["kradziez", "Kradzież"], ["fuchy", "Fuchy i kieszenie (Tab)"], ["sklep", "Sklep"], ["dzien", "Nowy dzień"], ["film", "Urwany film"]];
+const one=n=>`<div class="stage gaz">${A[n]()}</div>`;
+const h=location.hash.slice(1);
+document.body.innerHTML=h?one(h):'<h1>Makiety interfejsu, 1280×720</h1>'+NAMES.map(([n,t])=>`<h2 id="${n}">${t}</h2>${one(n)}`).join('');
+</script>
+</html>
