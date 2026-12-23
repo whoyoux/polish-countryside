@@ -14,11 +14,17 @@ const DayRules := preload("res://scripts/gameplay/day_rules.gd")
 const EmptiesModel := preload("res://scripts/gameplay/empties_model.gd")
 const Npc := preload("res://scripts/npc/npc.gd")
 
+## Czesci rozgrywki w osobnych plikach. Kolejnosc nie ma znaczenia.
+const Nav := preload("res://scripts/npc/village_nav.gd")
+const MOVE_SECONDS := 0.1
+
 ## Tekst na ekranie: kto mowi (albo pusto) i co. Oba to polskie klucze tlumaczen.
 signal subtitle(who: String, text: String)
 signal shop_opened
 ## Pani Magda odpowiada na zakupy.
 signal shop_said(text: String)
+## Lokalny gracz zaplacil mandat (w groszach).
+signal fined(amount: int)
 
 const EMPTY_NAMES := {
 	&"can": "puszkę",
@@ -44,8 +50,13 @@ const TOO_DRUNK := 3.0
 
 var world: World
 var village: Node3D
-## Zmienia ja dopiero zegar dnia (E03-03).
+## Zmienia ja DayCycle.
 var day := 1
+var day_cycle: DayCycle
+var scrap: Scrap
+var rival: Rival
+## Drogi dla chodzacych postaci, tylko u gospodarza.
+var nav: Nav
 ## Rodzaj opakowania w kazdym miejscu albo &"".
 var spots: Array[StringName] = []
 ## Sekundy, po ktorych smietnik da sie znowu przeszukac.
@@ -53,45 +64,60 @@ var bins: Array[float] = []
 ## To, na co patrzy lokalny gracz: { type, index, point }. Puste, gdy nic.
 var target := {}
 
-var _zuls := {}
+var zuls := {}
 ## Stan graczy, ktorzy wyszli. Po powrocie dostaja go z powrotem.
 var _left := {}
 var _keys := {}
-var _spot_nodes: Array[Node3D] = []
+var spot_nodes: Array[Node3D] = []
 var _bin_nodes: Array[Node3D] = []
 var _models := {}
 var _respawn_in := RESPAWN_SECONDS
 var _state_in := 0.0
+var _move_in := 0.0
+var _modules: Array[LifeModule] = []
 
 
 func _ready() -> void:
 	# Po graczu, bo dopisujemy sie do podpowiedzi, ktore on co krok czysci.
 	process_physics_priority = 10
-	for node: Node in _in_village("can_spot"):
-		_spot_nodes.append(node as Node3D)
+	for node: Node in in_village("can_spot"):
+		spot_nodes.append(node as Node3D)
 		spots.append(&"")
-	for node: Node in _in_village("trash_bin"):
+	for node: Node in in_village("trash_bin"):
 		_bin_nodes.append(node as Node3D)
 		bins.append(0.0)
+	day_cycle = _add_module(DayCycle.new(), "DayCycle")
+	scrap = _add_module(Scrap.new(), "Scrap")
+	rival = _add_module(Rival.new(), "Rival")
 	Net.game_message.connect(_on_message)
+	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
 	_on_players_changed()
-	if _is_authority():
+	if is_authority():
 		for i in START_LITTER:
 			_drop_litter(false)
-		Net.send_game(_sync_message())
+		for message in _sync_messages():
+			Net.send_game(message)
 
 
-func _in_village(group: String) -> Array:
+func _add_module(module: LifeModule, module_name: String) -> LifeModule:
+	module.name = module_name
+	module.life = self
+	_modules.append(module)
+	add_child(module)
+	return module
+
+
+func in_village(group: String) -> Array:
 	return get_tree().get_nodes_in_group(group).filter(func(node: Node) -> bool: return village.is_ancestor_of(node))
 
 
-func _is_authority() -> bool:
+func is_authority() -> bool:
 	return Net.is_host() or not Net.is_online()
 
 
 func zul_of(peer: int) -> ZulState:
-	return _zuls.get(peer) as ZulState
+	return zuls.get(peer) as ZulState
 
 
 func local_zul() -> ZulState:
@@ -105,14 +131,14 @@ func litter_count() -> int:
 # --- Prosby lokalnego gracza --------------------------------------------------
 
 func request(message: Dictionary) -> void:
-	if _is_authority():
+	if is_authority():
 		_handle_request(Net.local_id(), message)
 	else:
 		Net.send_game(message, 1)
 
 
 func _physics_process(delta: float) -> void:
-	if _is_authority():
+	if is_authority():
 		_host_tick(delta)
 	target = {}
 	var player := world.local_player()
@@ -134,6 +160,11 @@ func _physics_process(delta: float) -> void:
 		_consume_first(zul, true)
 	elif Input.is_action_just_pressed("eat"):
 		_consume_first(zul, false)
+	# W pojedynku stoi i bije sie, zamiast uzywac rzeczy dookola.
+	if rival.duel != null:
+		player.speed_scale = 0.0
+		player.hints = []
+		return
 	if player.focus != null or player.items.held_by(player.peer_id) != null:
 		return
 	target = _find_target(player)
@@ -190,10 +221,16 @@ func _candidates() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for i in spots.size():
 		if spots[i] != &"":
-			found.append({ "type": "spot", "index": i, "point": _spot_nodes[i].global_position + Vector3.UP * 0.1, "reach": REACH, "size": 0.3 })
+			found.append({ "type": "spot", "index": i, "point": spot_nodes[i].global_position + Vector3.UP * 0.1, "reach": REACH, "size": 0.3 })
 	for i in bins.size():
 		found.append({ "type": "bin", "index": i, "point": _bin_nodes[i].global_position + Vector3.UP * 0.7, "reach": REACH, "size": 0.6 })
-	for npc: Node in _in_village("npc"):
+	for module in _modules:
+		for entry in module.candidates():
+			entry["module"] = module
+			found.append(entry)
+	for npc: Node in in_village("npc"):
+		if npc == rival.npc_body() and rival.can_fight():
+			continue
 		var height := 0.6 if npc.npc_id == &"dog" else 1.3
 		found.append({ "type": "npc", "node": npc, "point": (npc as Node3D).global_position + Vector3.UP * height, "reach": TALK_REACH, "size": 0.55 })
 	return found
@@ -206,6 +243,8 @@ func _sees(player: Player, eye: Vector3, point: Vector3, size: float) -> bool:
 
 
 func _hint_for(what: Dictionary) -> String:
+	if what.has("module"):
+		return what.module.hint_for(what)
 	match String(what.type):
 		"spot":
 			return tr("Podnieś %s") % tr(EMPTY_NAMES[spots[what.index]])
@@ -215,6 +254,9 @@ func _hint_for(what: Dictionary) -> String:
 
 
 func _use_target() -> void:
+	if target.has("module"):
+		target.module.use_target(target)
+		return
 	match String(target.type):
 		"spot":
 			request({ "a": "collect", "i": target.index })
@@ -233,8 +275,15 @@ func _use_target() -> void:
 # --- Gospodarz ----------------------------------------------------------------
 
 func _host_tick(delta: float) -> void:
+	if nav == null:
+		# Dopiero teraz fizyka zna wszystkie budynki.
+		nav = Nav.new()
+		nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids())
+	for module in _modules:
+		module.host_tick(delta)
+	_send_moves(delta)
 	var sobering := DayRules.sobering_multiplier(day)
-	for zul: ZulState in _zuls.values():
+	for zul: ZulState in zuls.values():
 		zul.tick(delta, sobering)
 	for i in bins.size():
 		if bins[i] > 0.0:
@@ -243,14 +292,15 @@ func _host_tick(delta: float) -> void:
 				Net.send_game({ "a": "bin", "i": i, "t": 0.0 })
 	_respawn_in -= delta
 	if _respawn_in <= 0.0:
-		_respawn_in = RESPAWN_SECONDS
+		# Im wiecej graczy, tym wiecej puszek.
+		_respawn_in = RESPAWN_SECONDS * 2.0 / (1.0 + zuls.size())
 		if litter_count() < MAX_LITTER:
 			_drop_litter(true)
 	_state_in -= delta
 	if _state_in <= 0.0:
 		_state_in = STATE_SECONDS
-		for peer: int in _zuls:
-			_send_zul(peer)
+		for peer: int in zuls:
+			send_zul(peer)
 
 
 func _handle_request(peer: int, message: Dictionary) -> void:
@@ -258,60 +308,89 @@ func _handle_request(peer: int, message: Dictionary) -> void:
 	var player := world.player_of(peer)
 	if zul == null or player == null:
 		return
+	for module in _modules:
+		if module.handle(peer, player, zul, message):
+			send_zul(peer)
+			return
 	var index := int(message.get("i", -1))
 	var product := StringName(message.get("p", ""))
 	match String(message.get("a", "")):
 		"collect":
-			if index < 0 or index >= spots.size() or spots[index] == &"" or not _near(player, _spot_nodes[index]):
+			if index < 0 or index >= spots.size() or spots[index] == &"" or not near(player, spot_nodes[index]):
 				return
 			if zul.collect(spots[index]):
-				_set_spot(index, &"")
+				set_spot(index, &"")
 				Net.send_game({ "a": "spot", "i": index, "k": &"" })
 			elif zul.can_act():
-				_tell(peer, { "a": "note", "t": "Reklamówka jest pełna. Oddaj puszki u pani Magdy." })
+				tell(peer, { "a": "note", "t": "Reklamówka jest pełna. Oddaj puszki u pani Magdy." })
 		"search":
-			if index < 0 or index >= bins.size() or bins[index] > 0.0 or not zul.can_act() or not _near(player, _bin_nodes[index]):
+			if index < 0 or index >= bins.size() or bins[index] > 0.0 or not zul.can_act() or not near(player, _bin_nodes[index]):
 				return
 			bins[index] = BIN_SECONDS
 			Net.send_game({ "a": "bin", "i": index, "t": BIN_SECONDS })
 			_search_bin(peer, zul)
 		"sell":
-			if _at_counter(player) and zul.sell_empties() > 0:
-				_magda_says(peer, "empties")
+			if at_counter(player) and zul.sell_empties() > 0:
+				magda_says(peer, "empties")
 		"buy":
-			if not _at_counter(player) or not zul.can_act() or not Catalog.PRODUCTS.has(product):
+			if not at_counter(player) or not zul.can_act() or not Catalog.PRODUCTS.has(product):
 				return
-			_magda_says(peer, "sold" if zul.buy(product) else "no_money")
+			magda_says(peer, "sold" if zul.buy(product) else "no_money")
 		"consume":
 			zul.consume(product)
 		"reset":
 			if zul.is_out():
 				zul.reset()
-				_tell(peer, { "a": "move", "p": player.spawn_point })
-	_send_zul(peer)
+				tell(peer, { "a": "move", "p": player.spawn_point })
+	send_zul(peer)
 
 
 func _search_bin(peer: int, zul: ZulState) -> void:
 	if randf() < BIN_EMPTY_CHANCE:
-		_tell(peer, { "a": "note", "t": "Same obierki." })
+		tell(peer, { "a": "note", "t": "Same obierki." })
 		return
 	var found := 0
 	for i in randi_range(1, 3):
 		if zul.collect(_random_litter()):
 			found += 1
-	_tell(peer, { "a": "note", "t": "Coś się znalazło!" if found > 0 else "Reklamówka jest pełna. Oddaj puszki u pani Magdy." })
+	tell(peer, { "a": "note", "t": "Coś się znalazło!" if found > 0 else "Reklamówka jest pełna. Oddaj puszki u pani Magdy." })
 
 
-func _near(player: Player, node: Node3D) -> bool:
+func near(player: Player, node: Node3D) -> bool:
 	return player.global_position.distance_to(node.global_position) <= HOST_REACH
 
 
-func _at_counter(player: Player) -> bool:
-	return _near(player, _in_village("shop_counter")[0])
+func at_counter(player: Player) -> bool:
+	return near(player, in_village("shop_counter")[0])
 
 
-func _magda_says(peer: int, topic: String) -> void:
-	_tell(peer, { "a": "said", "t": topic })
+## Mietek zabiera puszke z tego miejsca.
+func take_spot(index: int) -> bool:
+	if spots[index] == &"":
+		return false
+	broadcast({ "a": "spot", "i": index, "k": &"" })
+	return true
+
+
+func _send_moves(delta: float) -> void:
+	var moves := {}
+	for module in _modules:
+		moves.merge(module.movers())
+	_on_npcs_moved(moves)
+	_move_in -= delta
+	if _move_in <= 0.0:
+		_move_in = MOVE_SECONDS
+		Net.send_npcs(moves)
+
+
+func _on_npcs_moved(moves: Dictionary) -> void:
+	for key: String in moves:
+		for module in _modules:
+			module.move(key, moves[key][0], moves[key][1])
+
+
+func magda_says(peer: int, topic: String) -> void:
+	tell(peer, { "a": "said", "t": topic })
 
 
 static func _random_litter() -> StringName:
@@ -330,16 +409,16 @@ static func _random_litter() -> StringName:
 func _drop_litter(away_from_players: bool) -> void:
 	var free: Array[int] = []
 	for i in spots.size():
-		if spots[i] == &"" and not (away_from_players and _player_within(_spot_nodes[i].global_position, RESPAWN_DISTANCE)):
+		if spots[i] == &"" and not (away_from_players and player_within(spot_nodes[i].global_position, RESPAWN_DISTANCE)):
 			free.append(i)
 	if free.is_empty():
 		return
 	var index: int = free.pick_random()
-	_set_spot(index, _random_litter())
+	set_spot(index, _random_litter())
 	Net.send_game({ "a": "spot", "i": index, "k": spots[index] })
 
 
-func _player_within(point: Vector3, distance: float) -> bool:
+func player_within(point: Vector3, distance: float) -> bool:
 	for player: Player in world.players():
 		if player.global_position.distance_to(point) < distance:
 			return true
@@ -348,18 +427,24 @@ func _player_within(point: Vector3, distance: float) -> bool:
 
 ## Po urwanym filmie budzi sie w losowym miejscu wsi.
 func _on_woke_up(peer: int) -> void:
-	var spot: Node3D = _spot_nodes.pick_random()
-	_tell(peer, { "a": "move", "p": spot.global_position + Vector3.UP * 0.05 })
-	_tell(peer, { "a": "note", "t": "Gdzie ja jestem? I gdzie moje puszki?" })
-	_send_zul(peer)
+	var spot: Node3D = spot_nodes.pick_random()
+	tell(peer, { "a": "move", "p": spot.global_position + Vector3.UP * 0.05 })
+	tell(peer, { "a": "note", "t": "Gdzie ja jestem? I gdzie moje puszki?" })
+	send_zul(peer)
 
 
-func _send_zul(peer: int) -> void:
+func send_zul(peer: int) -> void:
 	Net.send_game({ "a": "zul", "o": peer, "z": zul_of(peer).to_dict() })
 
 
+## Wiadomosc dla wszystkich, takze dla gospodarza.
+func broadcast(message: Dictionary) -> void:
+	Net.send_game(message)
+	_apply(message)
+
+
 ## Wiadomosc dla jednego gracza, takze gdy to sam gospodarz.
-func _tell(peer: int, message: Dictionary) -> void:
+func tell(peer: int, message: Dictionary) -> void:
 	if peer == Net.local_id():
 		_apply(message)
 	else:
@@ -368,63 +453,72 @@ func _tell(peer: int, message: Dictionary) -> void:
 
 func _on_players_changed() -> void:
 	for id: int in Net.players:
-		if _zuls.has(id):
+		if zuls.has(id):
 			continue
 		var zul := ZulState.new()
-		_zuls[id] = zul
+		zuls[id] = zul
 		_keys[id] = NetSession.slot_key(Net.players[id].name, Net.players[id].steam_id)
-		if _is_authority():
+		if is_authority():
 			if _left.has(_keys[id]):
-				zul.from_dict(_left[_keys[id]])
+				zul.from_dict(_left[_keys[id]].zul)
+				if _left[_keys[id]].crew:
+					day_cycle.crew.join(id)
 				_left.erase(_keys[id])
 			zul.woke_up.connect(_on_woke_up.bind(id))
 			if id != Net.local_id():
 				# Odroczone, zeby nowy gracz najpierw dostal start gry i zbudowal swiat.
 				_send_sync.call_deferred(id)
-	for id: int in _zuls.keys():
+	for id: int in zuls.keys():
 		if not Net.players.has(id):
-			_left[_keys[id]] = zul_of(id).to_dict()
-			_zuls.erase(id)
+			_left[_keys[id]] = { "zul": zul_of(id).to_dict(), "crew": day_cycle.crew.members.has(id) }
+			day_cycle.crew.leave(id)
+			zuls.erase(id)
 			_keys.erase(id)
 
 
 func _send_sync(peer: int) -> void:
 	if Net.players.has(peer):
-		Net.send_game(_sync_message(), peer)
+		for message in _sync_messages():
+			Net.send_game(message, peer)
 
 
-func _sync_message() -> Dictionary:
+func _sync_messages() -> Array[Dictionary]:
 	var all := {}
-	for peer: int in _zuls:
+	for peer: int in zuls:
 		all[peer] = zul_of(peer).to_dict()
-	return { "a": "sync", "s": Array(spots), "b": Array(bins), "z": all }
+	var messages: Array[Dictionary] = [{ "a": "sync", "s": Array(spots), "b": Array(bins), "z": all }]
+	for module in _modules:
+		messages.append_array(module.sync_messages())
+	return messages
 
 
 # --- Wiadomosci -----------------------------------------------------------------
 
 func _on_message(sender: int, message: Dictionary) -> void:
-	if _is_authority():
+	if is_authority():
 		_handle_request(sender, message)
 	elif sender == 1:
 		_apply(message)
 
 
 func _apply(message: Dictionary) -> void:
+	for module in _modules:
+		module.apply(message)
 	match String(message.get("a", "")):
 		"sync":
 			for i in mini(spots.size(), message.s.size()):
-				_set_spot(i, message.s[i])
+				set_spot(i, message.s[i])
 			for i in mini(bins.size(), message.b.size()):
 				bins[i] = message.b[i]
 			for peer: int in message.z:
-				if _zuls.has(peer):
+				if zuls.has(peer):
 					zul_of(peer).from_dict(message.z[peer])
 		"spot":
-			_set_spot(int(message.i), message.k)
+			set_spot(int(message.i), message.k)
 		"bin":
 			bins[int(message.i)] = float(message.t)
 		"zul":
-			if _zuls.has(int(message.o)):
+			if zuls.has(int(message.o)):
 				zul_of(int(message.o)).from_dict(message.z)
 		"move":
 			var player := world.local_player()
@@ -432,13 +526,15 @@ func _apply(message: Dictionary) -> void:
 				player.teleport(message.p)
 		"note":
 			subtitle.emit("", String(message.t))
+		"line":
+			subtitle.emit(String(message.w), String(message.t))
 		"said":
-			for npc: Node in _in_village("npc"):
+			for npc: Node in in_village("npc"):
 				if npc.npc_id == &"magda":
 					shop_said.emit(npc.say(String(message.t)))
 
 
-func _set_spot(index: int, kind: StringName) -> void:
+func set_spot(index: int, kind: StringName) -> void:
 	if spots[index] == kind:
 		return
 	spots[index] = kind
@@ -449,4 +545,4 @@ func _set_spot(index: int, kind: StringName) -> void:
 		var model := EmptiesModel.make(kind, index)
 		_models[index] = model
 		add_child(model)
-		model.global_position = _spot_nodes[index].global_position
+		model.global_position = spot_nodes[index].global_position

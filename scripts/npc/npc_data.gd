@@ -12,7 +12,7 @@ const PEOPLE := {
 			"greet": [
 				"No, słucham, co podać? Tylko nie chuchaj na bułki.",
 				"O, stały klient. Wycieraj buty.",
-				"Harnaś w promocji. Znaczy w normalnej cenie, ale z uśmiechem.",
+				"Harnol w promocji. Znaczy w normalnej cenie, ale z uśmiechem.",
 				"Bułki świeże. Jak na wczorajsze.",
 				"Polecam to, co zwykle. Czyli wyjść przed zamknięciem.",
 				"Reklamówka płatna. Rada darmowa: idź się umyj.",
@@ -136,11 +136,43 @@ const PEOPLE := {
 				"Ja się dopiero schylałem! To trwa, kolano mam zabytkowe.",
 				"Falstart! Ja jeszcze myślałem!",
 			],
+			"duel_won": [
+				"Dobra, dobra! Bierz te puszki, tylko czapkę zostaw!",
+				"Au! To był cios poniżej pasa. A ja nawet paska nie mam.",
+				"Wygrałeś, bo mi słońce świeciło. Od środka.",
+			],
+			"duel_lost": [
+				"Trenowałem na sąsiadach! Puszki poproszę.",
+				"I co, kozaku? Mietek trzy, świat zero.",
+				"Z takim refleksem to tylko w szachy.",
+			],
 			"robbed": [
 				"Gdzie moje puszki?! Tu stały!",
 				"Złodziej na wsi! Znaczy, konkurencja!",
 				"Spałem na jedno oko! Tylko nie na to, co trzeba.",
 				"Dzwonię na policję! Niech mi ktoś pożyczy telefon!",
+			],
+		},
+	},
+	# Wychodzi z domu, gdy ktos kradnie zlom z posesji.
+	&"owner": {
+		"name": "Właściciel",
+		"roaming": true,
+		"look": {"top": Color("e8e4da"), "legs": Color("49607a"), "hair": Color("5a4634"), "mustache": true},
+		"lines": {
+			"greet": ["Czego tu?"],
+			"caught": [
+				"Te! Zostaw to! To jest pamiątka po teściu!",
+				"Złodziej! Stój, bo psem poszczuję! Psa nie mam, ale stój!",
+				"Ja wszystko widzę! Firanka też ma oczy!",
+			],
+			"fined": [
+				"Mam cię! Oddawaj, a dzielnicowy już wypisuje.",
+				"Daleko nie uciekłeś. Mandacik i do widzenia.",
+			],
+			"lost": [
+				"Uciekaj, uciekaj! Ja i tak miałem to wyrzucić!",
+				"Uff... Kolana już nie te. Następnym razem!",
 			],
 		},
 	},

@@ -32,7 +32,12 @@ const BLACKOUT_SECONDS := 15.0
 const WAKE_UP_PROMILE := 1.0
 const BLACKOUT_HANGOVER := 40.0
 
-const MORNING_PROMILE := 1.5
+## Ranek po pustej nocy, po polowie i po calej flaszce: [promile co najmniej, kac].
+const MORNINGS: Array[Array] = [[0.0, 100.0], [0.7, 40.0], [1.5, 0.0]]
+
+## Tyle kilogramow zlomu uniesie. Pelny ladunek spowalnia o SCRAP_SLOWDOWN.
+const SCRAP_CAPACITY := 25
+const SCRAP_SLOWDOWN := 0.3
 
 var promile := START_PROMILE
 var hangover := 0.0
@@ -47,6 +52,10 @@ var robbed := false
 var empties := {}
 ## Kupiony towar: rodzaj -> liczba.
 var products := {}
+## Flaszka na wieczor w polowkach: 0, 1 albo 2 (cala).
+var flask_halves := 0
+## Zlom na plecach: rodzaj -> liczba.
+var scrap := {}
 
 
 func reset() -> void:
@@ -59,6 +68,8 @@ func reset() -> void:
 	robbed = false
 	empties = {}
 	products = {}
+	flask_halves = 0
+	scrap = {}
 	changed.emit()
 
 
@@ -208,13 +219,65 @@ func consume(product: StringName) -> bool:
 	return true
 
 
-## Z flaszką rano jest dobrze. Bez niej budzi się trzeźwy, skacowany i z tykającym zegarem.
-func sleep_through_night(had_flask: bool) -> void:
+## Wypija to, co ma na wieczor. Bez flaszki budzi sie trzezwy, skacowany i z tykajacym zegarem.
+func sleep_through_night() -> void:
+	var morning := MORNINGS[flask_halves]
 	blackout_left = 0.0
 	sober_seconds = 0.0
-	promile = maxf(promile, MORNING_PROMILE) if had_flask else 0.0
-	hangover = 0.0 if had_flask else MAX_STAT
+	promile = maxf(promile, morning[0]) if flask_halves > 0 else 0.0
+	hangover = morning[1]
+	flask_halves = 0
 	changed.emit()
+
+
+## Oddaje polowe flaszki komus, kto nie ma calej.
+func give_flask_half(friend: RefCounted) -> bool:
+	if friend == self or not can_act() or not friend.can_act() or flask_halves < 1 or friend.flask_halves >= 2:
+		return false
+	flask_halves -= 1
+	friend.flask_halves += 1
+	changed.emit()
+	friend.changed.emit()
+	return true
+
+
+func scrap_weight() -> int:
+	var total := 0
+	for kind: StringName in scrap:
+		total += Catalog.SCRAP[kind]["kg"] * scrap[kind]
+	return total
+
+
+func scrap_value() -> int:
+	var total := 0
+	for kind: StringName in scrap:
+		total += Catalog.SCRAP[kind]["price"] * scrap[kind]
+	return total
+
+
+func add_scrap(kind: StringName) -> bool:
+	if not can_act() or not Catalog.SCRAP.has(kind) or scrap_weight() + Catalog.SCRAP[kind]["kg"] > SCRAP_CAPACITY:
+		return false
+	scrap[kind] = scrap.get(kind, 0) + 1
+	changed.emit()
+	return true
+
+
+func remove_scrap(kind: StringName) -> void:
+	if scrap.get(kind, 0) > 0:
+		scrap[kind] -= 1
+		if scrap[kind] == 0:
+			scrap.erase(kind)
+		changed.emit()
+
+
+func sell_scrap() -> int:
+	if not can_act():
+		return 0
+	var earned := scrap_value()
+	scrap.clear()
+	add_money(earned)
+	return earned
 
 
 ## 0 = idzie prosto, 1 = ledwo stoi.
@@ -226,7 +289,7 @@ func sway() -> float:
 func speed_multiplier() -> float:
 	if not can_act():
 		return 0.0
-	return 1.0 - 0.25 * hangover / MAX_STAT - 0.25 * hunger / MAX_STAT
+	return 1.0 - 0.25 * hangover / MAX_STAT - 0.25 * hunger / MAX_STAT - SCRAP_SLOWDOWN * scrap_weight() / SCRAP_CAPACITY
 
 
 func to_dict() -> Dictionary:
@@ -240,6 +303,8 @@ func to_dict() -> Dictionary:
 		"robbed": robbed,
 		"empties": empties.duplicate(),
 		"products": products.duplicate(),
+		"flask_halves": flask_halves,
+		"scrap": scrap.duplicate(),
 	}
 
 
@@ -253,6 +318,8 @@ func from_dict(data: Dictionary) -> void:
 	robbed = data["robbed"]
 	empties = data["empties"].duplicate()
 	products = data["products"].duplicate()
+	flask_halves = data["flask_halves"]
+	scrap = data["scrap"].duplicate()
 	changed.emit()
 
 

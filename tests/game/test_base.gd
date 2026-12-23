@@ -70,4 +70,8 @@ func look_at_point(player: Player, point: Vector3) -> void:
 
 func finish() -> void:
 	print("%s [%s] bledow: %d" % ["KONIEC" if failures == 0 else "NIEUDANY", label, failures])
+	# Godot potrafi pasc przy zamykaniu w srodku trwajacej gry, wiec najpierw z niej wychodzimy.
+	if Net.is_online():
+		Net._end("")
+		await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if failures == 0 else 1)

@@ -2,6 +2,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/gameplay/test_zul_state.gd
 
 const ZulState := preload("res://scripts/gameplay/zul_state.gd")
+const Duel := preload("res://scripts/gameplay/duel.gd")
 const Crew := preload("res://scripts/gameplay/crew.gd")
 const DayRules := preload("res://scripts/gameplay/day_rules.gd")
 const Catalog := preload("res://scripts/gameplay/catalog.gd")
@@ -21,6 +22,8 @@ func _init() -> void:
 	_test_theft()
 	_test_crew()
 	_test_evening()
+	_test_scrap()
+	_test_duel()
 	print("zul_state: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -42,10 +45,10 @@ func _test_loop() -> void:
 		_check(zul.collect(&"can"), "collects a can")
 	_check(zul.sell_empties() == 400, "8 cans are worth 4 zl")
 	_check(zul.empties_count() == 0 and zul.sell_empties() == 0, "empties sell only once")
-	_check(zul.buy(&"harnas") and zul.money == 71, "Harnas costs 2.79 + 0.50 deposit")
-	_check(zul.consume(&"harnas") and is_equal_approx(zul.promile, 1.2), "beer adds promile")
+	_check(zul.buy(&"harnol") and zul.money == 71, "Harnol costs 2.79 + 0.50 deposit")
+	_check(zul.consume(&"harnol") and is_equal_approx(zul.promile, 1.2), "beer adds promile")
 	_check(zul.empties.get(&"can", 0) == 1, "beer leaves a can")
-	_check(not zul.consume(&"harnas"), "the same beer cannot be drunk twice")
+	_check(not zul.consume(&"harnol"), "the same beer cannot be drunk twice")
 	zul.money = 120
 	zul.hunger = 50.0
 	_check(zul.buy(&"roll") and zul.consume(&"roll") and is_equal_approx(zul.hunger, 30.0), "food helps")
@@ -55,7 +58,7 @@ func _test_loop() -> void:
 func _test_no_money() -> void:
 	var zul := ZulState.new()
 	zul.money = 328
-	_check(not zul.buy(&"harnas") and zul.money == 328 and zul.products.is_empty(), "no credit")
+	_check(not zul.buy(&"harnol") and zul.money == 328 and zul.products.is_empty(), "no credit")
 	_check(not zul.buy(&"nope") and not zul.collect(&"nope"), "unknown kinds are refused")
 
 
@@ -108,8 +111,8 @@ func _test_copy() -> void:
 func _test_beers() -> void:
 	for beer in Catalog.BEERS:
 		_check(Catalog.deposit_of(beer) == 50, "%s has a deposit" % beer)
-		if beer != &"harnas" and beer != &"zubr":
-			for cheap: StringName in [&"harnas", &"zubr"]:
+		if beer != &"harnol" and beer != &"zuber":
+			for cheap: StringName in [&"harnol", &"zuber"]:
 				_check(Catalog.price_of(cheap) < Catalog.price_of(beer), "%s is cheaper than %s" % [cheap, beer])
 				_check(Catalog.PRODUCTS[cheap]["promile"] < Catalog.PRODUCTS[beer]["promile"], "%s is weaker than %s" % [cheap, beer])
 
@@ -121,8 +124,8 @@ func _test_sober_ends_game() -> void:
 	zul.promile = 0.0
 	_run(zul, 290)
 	_check(not zul.is_out(), "still in the game before 5 minutes")
-	zul.products = {&"zubr": 1}
-	zul.consume(&"zubr")
+	zul.products = {&"zuber": 1}
+	zul.consume(&"zuber")
 	_check(zul.sober_seconds == 0.0, "a beer resets the timer")
 	zul.promile = 0.0
 	_run(zul, 310)
@@ -166,7 +169,46 @@ func _test_evening() -> void:
 	var crew := Crew.new()
 	zul.money = 1000
 	crew.fund = 600
-	_check(not DayRules.settle_evening(1, zul, crew, 1) and zul.promile == 0.0 and zul.money == 1000, "dry night outside the crew")
+	_check(not DayRules.buy_flask(1, zul, crew, 1) and zul.money == 1000, "no flask outside the crew")
 	crew.join(1)
-	_check(DayRules.settle_evening(1, zul, crew, 1) and crew.fund == 100 and zul.money == 0, "crew covers the rest")
-	_check(zul.promile >= 1.5 and zul.hangover == 0.0, "good morning")
+	_check(DayRules.buy_flask(1, zul, crew, 1) and crew.fund == 100 and zul.money == 0, "crew covers the rest")
+	zul.money = 5000
+	_check(not DayRules.buy_flask(1, zul, crew, 1), "one flask is enough")
+	var friend := ZulState.new()
+	_check(zul.give_flask_half(friend) and zul.flask_halves == 1 and friend.flask_halves == 1, "flask can be split")
+	var dry := ZulState.new()
+	_check(not dry.give_flask_half(friend), "nothing to share")
+	zul.promile = 0.1
+	zul.sleep_through_night()
+	dry.sleep_through_night()
+	_check(zul.promile == 0.7 and zul.hangover == 40.0 and zul.flask_halves == 0, "half a flask, so-so morning")
+	_check(dry.promile == 0.0 and dry.hangover == 100.0, "dry night")
+	zul.flask_halves = 2
+	zul.sleep_through_night()
+	_check(zul.promile == 1.5 and zul.hangover == 0.0, "whole flask, good morning")
+
+
+func _test_scrap() -> void:
+	var zul := ZulState.new()
+	_check(zul.add_scrap(&"radiator") and zul.add_scrap(&"battery") and zul.scrap_weight() == 24, "carries 24 kg")
+	_check(not zul.add_scrap(&"pot"), "too heavy")
+	_check(zul.speed_multiplier() < 0.75, "scrap slows down")
+	zul.remove_scrap(&"battery")
+	_check(zul.sell_scrap() == 1000 and zul.money == 1000 and zul.scrap_weight() == 0, "sells scrap")
+
+
+func _test_duel() -> void:
+	var duel := Duel.new()
+	for i in Duel.WIN_HITS:
+		for step in 600:
+			if duel.in_zone():
+				duel.press()
+				break
+			duel.tick(0.01)
+		for step in 60:
+			duel.tick(0.01)
+	_check(duel.is_won() and duel.his_hits == 0, "good timing wins")
+	duel = Duel.new()
+	for step in 1300:
+		duel.tick(0.01)
+	_check(duel.is_over() and not duel.is_won(), "waiting loses")

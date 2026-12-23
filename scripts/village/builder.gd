@@ -35,6 +35,16 @@ static func box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, solid
 		collider(parent, shape, center)
 
 
+## Swiecaca bryla bez kolizji, np. okno, w ktorym pali sie swiatlo.
+static func glow(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mesh(parent, mesh, pos + Vector3.UP * size.y * 0.5, color).material_override = mat
+
+
 static func cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, color: Color, solid := true) -> void:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius

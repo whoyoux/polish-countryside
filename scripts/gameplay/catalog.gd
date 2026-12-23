@@ -11,18 +11,28 @@ const EMPTIES := {
 
 ## Towar ze sklepu „Magda”. "price" jest bez kaucji, pełną kwotę daje price_of().
 const PRODUCTS := {
-	&"harnas": {"name": "Harnaś", "price": 279, "promile": 0.20, "food": 0.0, "empty": &"can"},
-	&"zubr": {"name": "Żubr", "price": 289, "promile": 0.21, "food": 0.0, "empty": &"can"},
-	&"warka": {"name": "Warka", "price": 369, "promile": 0.28, "food": 0.0, "empty": &"can"},
-	&"tyskie": {"name": "Tyskie", "price": 389, "promile": 0.30, "food": 0.0, "empty": &"can"},
-	&"okocim": {"name": "Okocim", "price": 429, "promile": 0.34, "food": 0.0, "empty": &"can"},
+	&"harnol": {"name": "Harnol", "price": 279, "promile": 0.20, "food": 0.0, "empty": &"can"},
+	&"zuber": {"name": "Żuber", "price": 289, "promile": 0.21, "food": 0.0, "empty": &"can"},
+	&"marka": {"name": "Marka", "price": 369, "promile": 0.28, "food": 0.0, "empty": &"can"},
+	&"tysiek": {"name": "Tysiek", "price": 389, "promile": 0.30, "food": 0.0, "empty": &"can"},
+	&"perelka": {"name": "Perełka", "price": 429, "promile": 0.34, "food": 0.0, "empty": &"can"},
 	&"cheap_wine": {"name": "Wino marki Wino", "price": 899, "promile": 0.80, "food": 0.0, "empty": &"glass_bottle"},
 	&"vodka_small": {"name": "Małpka", "price": 1199, "promile": 1.10, "food": 0.0, "empty": &""},
 	&"roll": {"name": "Bułka", "price": 120, "promile": 0.0, "food": 20.0, "empty": &""},
 	&"sausage": {"name": "Kiełbasa", "price": 650, "promile": 0.0, "food": 55.0, "empty": &""},
 }
 
-const BEERS: Array[StringName] = [&"harnas", &"zubr", &"warka", &"tyskie", &"okocim"]
+## Zlom: waga w kilogramach i cena w skupie przy stodole.
+const SCRAP := {
+	&"pot": {"kg": 2, "price": 200},
+	&"pipe": {"kg": 4, "price": 350},
+	&"cable": {"kg": 2, "price": 600},
+	&"gutter": {"kg": 5, "price": 500},
+	&"battery": {"kg": 10, "price": 1200},
+	&"radiator": {"kg": 14, "price": 1000},
+}
+
+const BEERS: Array[StringName] = [&"harnol", &"zuber", &"marka", &"tysiek", &"perelka"]
 
 
 ## Kaucja wraca do gracza, gdy odda puste opakowanie.

@@ -5,7 +5,9 @@ extends CanvasLayer
 
 const ZulState := preload("res://scripts/gameplay/zul_state.gd")
 const Catalog := preload("res://scripts/gameplay/catalog.gd")
+const DayRules := preload("res://scripts/gameplay/day_rules.gd")
 const SUBTITLE_SECONDS := 4.5
+const NIGHT_SECONDS := 5.0
 
 var life: Life
 
@@ -19,6 +21,13 @@ var _warning: Label
 var _shade: ColorRect
 var _big: Label
 var _subtitle_left := 0.0
+var _load: Label
+var _day: Label
+var _flask: Label
+var _night_left := 0.0
+var _night_text := ""
+var _fine_text := ""
+var _fine_left := 0.0
 
 
 func _ready() -> void:
@@ -45,13 +54,50 @@ func _ready() -> void:
 	_add_bar(box, "hunger", "Głód", Color("b07a3c"), ZulState.MAX_STAT)
 	_money = _text(box, 20, UiKit.AMBER)
 	_bag = _text(box, 16, UiKit.CREAM)
+	_load = _text(box, 16, UiKit.CREAM)
 	_pockets = _text(box, 16, UiKit.CREAM)
+	_build_day()
 
 	_subtitle = _floating(20, Control.PRESET_CENTER_BOTTOM, -170)
 	_warning = _floating(24, Control.PRESET_CENTER_TOP, 24)
 	_warning.add_theme_color_override("font_color", Color("ff9c7a"))
 	_big = _floating(34, Control.PRESET_CENTER, -80)
 	life.subtitle.connect(show_subtitle)
+	life.fined.connect(_on_fined)
+	life.day_cycle.night_passed.connect(_on_night_passed)
+
+
+## Prawy gorny rog: dzien, godzina i flaszka na wieczor.
+func _build_day() -> void:
+	var plank := PanelContainer.new()
+	plank.add_theme_stylebox_override("panel", UiKit.plank(12))
+	plank.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	plank.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	plank.offset_left = -20
+	plank.offset_right = -20
+	plank.offset_top = 20
+	plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(plank)
+	var box := UiKit.vbox(3)
+	plank.add_child(box)
+	_day = _text(box, 22, UiKit.CREAM)
+	_flask = _text(box, 16, UiKit.AMBER)
+
+
+func _on_fined(amount: int) -> void:
+	_fine_text = tr("Mandat: %s") % Catalog.format_money(amount)
+	_fine_left = SUBTITLE_SECONDS
+
+
+func _on_night_passed(new_day: int, halves: int) -> void:
+	var results: Array[String] = [
+		tr("Noc na sucho. Budzisz się trzeźwy, masz 5 minut na ratunek!"),
+		tr("Poszło pół flaszki. Poranek jest taki sobie."),
+		tr("Cała flaszka poszła. Piękny poranek!"),
+	]
+	_night_text = "%s\n%s\n%s" % [tr("Dzień %d") % new_day, results[halves], tr("Flaszka na dziś: %s") % Catalog.format_money(DayRules.flask_price(new_day))]
+	_night_left = NIGHT_SECONDS
+	_shade.color.a = 1.0
 
 
 func show_subtitle(who: String, text: String) -> void:
@@ -110,6 +156,16 @@ func _process(delta: float) -> void:
 	_show_bar("hunger", zul.hunger, "%d%%" % roundi(zul.hunger))
 	_money.text = Catalog.format_money(zul.money)
 	_bag.text = tr("Reklamówka: %d/%d") % [zul.empties_count(), ZulState.BAG_CAPACITY]
+	_load.text = tr("Złom: %d/%d kg") % [zul.scrap_weight(), ZulState.SCRAP_CAPACITY]
+	_load.visible = zul.scrap_weight() > 0
+	_day.text = "%s  %s" % [tr("Dzień %d") % life.day, life.day_cycle.clock_text()]
+	match zul.flask_halves:
+		0:
+			_flask.text = tr("Na wieczór: brak flaszki (%s)") % Catalog.format_money(DayRules.flask_price(life.day))
+		1:
+			_flask.text = tr("Na wieczór: pół flaszki")
+		_:
+			_flask.text = tr("Na wieczór: cała flaszka")
 	_pockets.text = _pockets_text(zul)
 	_pockets.visible = not _pockets.text.is_empty()
 
@@ -119,9 +175,17 @@ func _process(delta: float) -> void:
 	if _warning.visible:
 		var left := ceili(ZulState.SOBER_LIMIT - zul.sober_seconds)
 		_warning.text = tr("Trzeźwiejesz! Napij się w ciągu %d:%02d") % [int(left / 60.0), left % 60]
-	_shade.color.a = move_toward(_shade.color.a, 0.0 if zul.can_act() else 0.85, delta * 1.5)
-	_big.visible = not zul.can_act()
-	if zul.is_out():
+	_fine_left -= delta
+	if _fine_left > 0.0:
+		_warning.visible = true
+		_warning.text = _fine_text
+	_night_left -= delta
+	var night := _night_left > 0.0
+	_shade.color.a = move_toward(_shade.color.a, 0.95 if night else (0.0 if zul.can_act() else 0.85), delta * 1.5)
+	_big.visible = night or not zul.can_act()
+	if night:
+		_big.text = _night_text
+	elif zul.is_out():
 		_big.text = tr("Wytrzeźwiałeś na dobre. Koniec z tym życiem.")
 	elif zul.is_passed_out():
 		_big.text = tr("Urwał ci się film... Pobudka za %d s") % ceili(zul.blackout_left)

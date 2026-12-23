@@ -631,11 +631,11 @@ msgid "Pokaż pełne teksty licencji komponentów"
 msgstr "Show full component license texts"
 
 # --- Sklep „Magda”
-msgid "Harnaś"
-msgstr "Harnaś"
+msgid "Żuber"
+msgstr "Żuber"
 
-msgid "Żubr"
-msgstr "Żubr"
+msgid "Perełka"
+msgstr "Perełka"
 
 msgid "Małpka"
 msgstr "Pocket vodka"
@@ -669,8 +669,8 @@ msgstr "Yes, what'll it be? Just don't breathe on the rolls."
 msgid "O, stały klient. Wycieraj buty."
 msgstr "Oh, a regular. Wipe your shoes."
 
-msgid "Harnaś w promocji. Znaczy w normalnej cenie, ale z uśmiechem."
-msgstr "Harnaś is on sale. I mean, regular price, but with a smile."
+msgid "Harnol w promocji. Znaczy w normalnej cenie, ale z uśmiechem."
+msgstr "Harnol is on sale. I mean, regular price, but with a smile."
 
 msgid "Na zeszyt nie daję. Zeszyt się skończył w dziewięćdziesiątym ósmym."
 msgstr "No tabs. The tab book ran out in ninety-eight."
@@ -1152,3 +1152,160 @@ msgstr "You're sober for good. This life is over."
 
 msgid "Urwał ci się film... Pobudka za %d s"
 msgstr "You blacked out... Waking up in %d s"
+
+# --- Dzień, złom i Mietek
+msgid "Zaraz wieczór, a ty bez flaszki. Leć do pani Magdy!"
+msgstr "It's almost evening and you have no bottle. Run to Mrs. Magda!"
+
+msgid "Daj pół flaszki"
+msgstr "Give half a bottle"
+
+msgid "Dostałeś pół flaszki na wieczór. Swój chłop!"
+msgstr "You got half a bottle for tonight. What a mate!"
+
+msgid "Poszło na pół."
+msgstr "Split in half."
+
+msgid "stary garnek"
+msgstr "an old pot"
+
+msgid "rurę"
+msgstr "a pipe"
+
+msgid "kabel"
+msgstr "a cable"
+
+msgid "rynnę"
+msgstr "a gutter"
+
+msgid "akumulator"
+msgstr "a car battery"
+
+msgid "kaloryfer"
+msgstr "a radiator"
+
+msgid "Sprzedaj złom za %s"
+msgstr "Sell scrap for %s"
+
+msgid "Ukradnij %s. Właściciel patrzy!"
+msgstr "Steal %s. The owner is watching!"
+
+msgid "Ukradnij %s"
+msgstr "Steal %s"
+
+msgid "Więcej nie uniesiesz. Zanieś to do skupu przy stodole."
+msgstr "You can't carry more. Sell the scrap by the barn."
+
+msgid "Złom sprzedany. Nikt nie pyta skąd."
+msgstr "Scrap sold. Nobody asks where from."
+
+msgid "SKUP ZŁOMU"
+msgstr "SCRAP YARD"
+
+msgid "Pobij Mietka i zabierz puszki (%d)"
+msgstr "Beat up Mietek and take his cans (%d)"
+
+msgid "Ty %d : %d Mietek"
+msgstr "You %d : %d Mietek"
+
+msgid "[%s] Bij, gdy znacznik jest na zielonym"
+msgstr "[%s] Hit when the marker is on green"
+
+msgid "Dobra, dobra! Bierz te puszki, tylko czapkę zostaw!"
+msgstr "All right, all right! Take the cans, just leave the hat!"
+
+msgid "Au! To był cios poniżej pasa. A ja nawet paska nie mam."
+msgstr "Ow! That was below the belt. And I don't even own a belt."
+
+msgid "Wygrałeś, bo mi słońce świeciło. Od środka."
+msgstr "You only won because the sun was in my eyes. From the inside."
+
+msgid "Trenowałem na sąsiadach! Puszki poproszę."
+msgstr "I trained on the neighbours! Cans, please."
+
+msgid "I co, kozaku? Mietek trzy, świat zero."
+msgstr "How about that, tough guy? Mietek three, world nil."
+
+msgid "Z takim refleksem to tylko w szachy."
+msgstr "With reflexes like that, stick to chess."
+
+msgid "Właściciel"
+msgstr "Owner"
+
+msgid "Czego tu?"
+msgstr "What do you want?"
+
+msgid "Te! Zostaw to! To jest pamiątka po teściu!"
+msgstr "Hey! Leave it! That's a keepsake from my father-in-law!"
+
+msgid "Złodziej! Stój, bo psem poszczuję! Psa nie mam, ale stój!"
+msgstr "Thief! Stop or I'll set the dog on you! I have no dog, but stop!"
+
+msgid "Ja wszystko widzę! Firanka też ma oczy!"
+msgstr "I see everything! Even the curtain has eyes!"
+
+msgid "Mam cię! Oddawaj, a dzielnicowy już wypisuje."
+msgstr "Got you! Hand it over, the constable is already writing."
+
+msgid "Daleko nie uciekłeś. Mandacik i do widzenia."
+msgstr "You didn't get far. Here's your fine, goodbye."
+
+msgid "Uciekaj, uciekaj! Ja i tak miałem to wyrzucić!"
+msgstr "Run, run! I was going to throw it out anyway!"
+
+msgid "Uff... Kolana już nie te. Następnym razem!"
+msgstr "Phew... My knees aren't what they were. Next time!"
+
+msgid "Wpłać 5 zł"
+msgstr "Pay in 5 zł"
+
+msgid "Wypłać 5 zł"
+msgstr "Take out 5 zł"
+
+msgid "Wpłać 5"
+msgstr "Pay in 5"
+
+msgid "Wypłać 5"
+msgstr "Take out 5"
+
+msgid "Wspólna kasa: %s (osób: %d)"
+msgstr "Shared fund: %s (people: %d)"
+
+msgid "Wyjdź z kasy"
+msgstr "Leave the fund"
+
+msgid "Dołącz do kasy"
+msgstr "Join the fund"
+
+msgid "Flaszka na wieczór  %s"
+msgstr "Bottle for tonight  %s"
+
+msgid "Mandat: %s"
+msgstr "Fine: %s"
+
+msgid "Noc na sucho. Budzisz się trzeźwy, masz 5 minut na ratunek!"
+msgstr "A dry night. You wake up sober, you have 5 minutes to save yourself!"
+
+msgid "Poszło pół flaszki. Poranek jest taki sobie."
+msgstr "Half a bottle gone. The morning is so-so."
+
+msgid "Cała flaszka poszła. Piękny poranek!"
+msgstr "The whole bottle is gone. A beautiful morning!"
+
+msgid "Dzień %d"
+msgstr "Day %d"
+
+msgid "Flaszka na dziś: %s"
+msgstr "Tonight's bottle: %s"
+
+msgid "Złom: %d/%d kg"
+msgstr "Scrap: %d/%d kg"
+
+msgid "Na wieczór: brak flaszki (%s)"
+msgstr "Tonight: no bottle (%s)"
+
+msgid "Na wieczór: pół flaszki"
+msgstr "Tonight: half a bottle"
+
+msgid "Na wieczór: cała flaszka"
+msgstr "Tonight: a whole bottle"

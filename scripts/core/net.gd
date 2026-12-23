@@ -25,6 +25,8 @@ signal item_message(peer_id: int, message: Dictionary)
 signal item_state(peer_id: int, item_id: int, state: Dictionary)
 ## Wiadomosc o puszkach, sklepie i stanie graczy. Odbiera ja Life.
 signal game_message(peer_id: int, message: Dictionary)
+## Polozenia postaci sterowanych przez gre: klucz -> [pozycja, obrot]. Wysyla je tylko gospodarz.
+signal npcs_moved(moves: Dictionary)
 
 enum Mode { NONE, STEAM, ENET }
 
@@ -36,6 +38,7 @@ const MOTION_CHANNEL := 1
 const VOICE_CHANNEL := 2
 ## Polozenia lecacych przedmiotow, osobno od ruchu graczy.
 const ITEM_CHANNEL := 3
+const NPC_CHANNEL := 4
 ## Tyle sekund ma odrzucony gracz na odebranie powodu, zanim gospodarz sam go rozlaczy.
 const KICK_SECONDS := 1.0
 
@@ -398,6 +401,16 @@ func _game(message: Dictionary) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if players.has(id):
 		game_message.emit(id, message)
+
+
+func send_npcs(moves: Dictionary) -> void:
+	if is_host() and not multiplayer.get_peers().is_empty() and not moves.is_empty():
+		_npcs.rpc(moves)
+
+
+@rpc("authority", "unreliable_ordered", "call_remote", NPC_CHANNEL)
+func _npcs(moves: Dictionary) -> void:
+	npcs_moved.emit(moves)
 
 
 ## Zwykle zawodnie i czesto; ostatni stan (przedmiot sie zatrzymal) pewnie.

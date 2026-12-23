@@ -26,7 +26,7 @@ func _test_cans() -> void:
 	check(_life().litter_count() >= Life.START_LITTER, "po wsi leza puszki")
 	check((await ask("a", "spots")) == Array(_life().spots), "gosc widzi te same puszki")
 	var index := _full_spot()
-	var spot: Vector3 = _life()._spot_nodes[index].global_position
+	var spot: Vector3 = _life().spot_nodes[index].global_position
 	var a := peer_named("a")
 	await ask("b", "ask_life", [{ "a": "collect", "i": index }])
 	await wait(0.3)
@@ -39,7 +39,7 @@ func _test_cans() -> void:
 	check((await ask("a", "zul")).empties.size() == 1, "gosc ma ja w reklamowce")
 	_life().zul_of(a).empties = { &"can": 20 }
 	index = _full_spot()
-	spot = _life()._spot_nodes[index].global_position
+	spot = _life().spot_nodes[index].global_position
 	await ask("a", "stand", [spot + Vector3(0, 0.05, 1.0), spot + Vector3.UP * 0.1])
 	await ask("a", "tap", ["interact"])
 	await wait(0.3)
@@ -64,8 +64,8 @@ func _test_shop() -> void:
 	check(await ask("a", "shop_open") == true, "rozmowa z pania Magda otwiera sklep")
 	await ask("a", "ask_life", [{ "a": "sell" }])
 	await expect("20 puszek to 10 zl", func(): return zul.money == 1000 and zul.empties_count() == 0, 2.0)
-	await ask("a", "ask_life", [{ "a": "buy", "p": &"harnas" }])
-	await expect("harnas kosztuje 3,29 z kaucja", func(): return zul.money == 671 and zul.products.get(&"harnas", 0) == 1, 2.0)
+	await ask("a", "ask_life", [{ "a": "buy", "p": &"harnol" }])
+	await expect("harnol kosztuje 3,29 z kaucja", func(): return zul.money == 671 and zul.products.get(&"harnol", 0) == 1, 2.0)
 	await ask("a", "ask_life", [{ "a": "buy", "p": &"vodka_small" }])
 	await wait(0.6)
 	check(zul.money == 671 and int((await ask("a", "zul")).money) == 671, "bez pieniedzy nie ma malpki, a kasa zgadza sie u goscia")
@@ -79,9 +79,9 @@ func _test_blackout() -> void:
 	var a := peer_named("a")
 	var zul := _life().zul_of(a)
 	zul.empties = { &"can": 10 }
-	zul.products = { &"okocim": 1 }
+	zul.products = { &"perelka": 1 }
 	zul.promile = 3.9
-	await ask("a", "ask_life", [{ "a": "consume", "p": &"okocim" }])
+	await ask("a", "ask_life", [{ "a": "consume", "p": &"perelka" }])
 	await expect("po przesadzie urywa sie film", func(): return zul.is_passed_out(), 2.0)
 	await wait(0.8)
 	var at: Vector3 = main.world.player_of(a).global_position

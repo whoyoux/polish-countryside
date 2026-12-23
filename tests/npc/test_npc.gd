@@ -11,7 +11,8 @@ var _failures := 0
 func _initialize() -> void:
 	var placed: Array = Village.PEOPLE.map(func(data: Array) -> StringName: return data[0])
 	for id: StringName in Data.PEOPLE:
-		_check(placed.count(id) == 1, "%s stands in the village once" % id)
+		var expected := 0 if Data.PEOPLE[id].has("roaming") else 1
+		_check(placed.count(id) == expected, "%s stands in the village once" % id)
 		var npc := Npc.create(id)
 		root.add_child(npc)
 		_check(npc.display_name != "" and npc.has_topic("greet"), "%s has a name and a greeting" % id)

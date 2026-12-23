@@ -9,10 +9,15 @@ const SKIN := Color("d9a98a")
 
 var npc_id: StringName
 var display_name: String
+## Lezy pobity.
+var lying := false
 
 var _next_line := {}
 var _body: Node3D
 var _time := 0.0
+## Dokad postac plynnie dojezdza, gdy chodzi (move_to).
+var _goal := Vector3.INF
+var _goal_yaw := 0.0
 
 
 static func create(id: StringName) -> Node3D:
@@ -37,8 +42,42 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var speed := _follow_goal(delta)
 	_body.scale.y = 1.0 + sin(_time * 2.2) * 0.012
-	_body.rotation.z = sin(_time * 0.9) * 0.015
+	# W ruchu kolysze sie i podskakuje, bo nogi sa sztywne.
+	var walking := clampf(speed / 3.0, 0.0, 1.0)
+	_body.position.y = absf(sin(_time * 9.0)) * 0.07 * walking + (0.2 if lying else 0.0)
+	_body.rotation.z = lerpf(sin(_time * 0.9) * 0.015, sin(_time * 9.0) * 0.07, walking)
+	_body.rotation.x = -PI / 2.0 if lying else 0.0
+
+
+## Nowe polozenie od gospodarza. Dalszy skok to przeniesienie, a nie chod.
+func move_to(pos: Vector3, yaw: float) -> void:
+	if _goal == Vector3.INF:
+		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if position.distance_to(pos) > 6.0:
+		position = pos
+	_goal = pos
+	_goal_yaw = yaw
+
+
+## Zwraca predkosc w metrach na sekunde.
+func _follow_goal(delta: float) -> float:
+	if _goal == Vector3.INF or delta <= 0.0:
+		return 0.0
+	var before := position
+	var weight := 1.0 - exp(-10.0 * delta)
+	position = position.lerp(_goal, weight)
+	rotation.y = lerp_angle(rotation.y, _goal_yaw, weight)
+	return position.distance_to(before) / delta
+
+
+## Kolizje tej postaci, do pominiecia przy szukaniu drogi.
+func body_rids() -> Array[RID]:
+	var rids: Array[RID] = []
+	for body: Node in find_children("*", "StaticBody3D", true, false):
+		rids.append((body as StaticBody3D).get_rid())
+	return rids
 
 
 func has_topic(topic: String) -> bool:
@@ -94,6 +133,9 @@ func _build_person(look: Dictionary) -> void:
 	if look.has("bag"):
 		B.box(_body, Vector3(0.12, 0.38, 0.3), Vector3(0.34, 0.38, 0.02), Color("d8dbe0"), false)
 
+	# Goniacy nie ma kolizji, zeby nie zablokowal gracza w kacie.
+	if npc_id == &"owner":
+		return
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.3
 	shape.height = 1.8

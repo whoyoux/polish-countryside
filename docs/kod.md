@@ -25,6 +25,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`) |
 | `scripts/village/`, `scripts/npc/` | Mapa wsi i postacie. Miejsca na mapie (puszki, śmietniki, lada, start) znajduje się po grupach |
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
+| `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek. Nowa część to klasa dziedzicząca po `LifeModule` |
+| `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
 | `scripts/gameplay/` (reszta) | Same zasady i ceny, bez scen i sieci |
 | `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry |
 

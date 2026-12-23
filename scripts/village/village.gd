@@ -6,6 +6,9 @@ extends Node3D
 ##   can_spot      miejsca, w których może leżeć puszka albo butelka
 ##   trash_bin     śmietniki do przeszukania
 ##   shop_counter  miejsce przed ladą w sklepie „Magda”
+##   scrap_spot    miejsca na zlom; meta "house" to numer domu albo -1, gdy zlom jest niczyj
+##   scrap_buyer   waga w skupie zlomu przy stodole
+##   house_light   swiatlo w oknach domu, w kolejnosci HOUSES
 ##   npc           postacie, skrypt npc.gd
 ##
 ## Główna droga biegnie wzdłuż osi X, boczna na północ (-Z) do kościoła.
@@ -30,11 +33,11 @@ const WHITE := Color("ece7da")
 const MAGDA_RED := Color("b3282d")
 
 const BEER_COLORS := {
-	&"harnas": Color("d9762b"),
-	&"zubr": Color("3d6b3a"),
-	&"warka": Color("a3262a"),
-	&"tyskie": Color("d8b23c"),
-	&"okocim": Color("2f6f8f"),
+	&"harnol": Color("d9762b"),
+	&"zuber": Color("3d6b3a"),
+	&"marka": Color("a3262a"),
+	&"tysiek": Color("d8b23c"),
+	&"perelka": Color("2f6f8f"),
 }
 
 ## Postać, pozycja i obrót (0 = twarzą na południe, +Z).
@@ -90,6 +93,14 @@ const CAN_SPOTS: Array[Vector2] = [
 	Vector2(-58, -50), Vector2(-35, -45), Vector2(35, -45), Vector2(58, -56), Vector2(-59, 59),
 ]
 
+## Zlom, ktory do nikogo nie nalezy.
+const LOOSE_SCRAP: Array[Vector2] = [
+	Vector2(9, 32), Vector2(-58, 32), Vector2(-20, -50), Vector2(28, -54), Vector2(59, -34), Vector2(-59, -30), Vector2(12, 58), Vector2(-14, 50),
+]
+## Zlom na kazdej posesji: za domem i z boku (wzgledem domu).
+const YARD_SCRAP: Array[Vector3] = [Vector3(-3, 0, -5.2), Vector3(5.6, 0, -1)]
+const SCALE := Vector3(7.5, 0, 30)
+
 const POND := Vector3(-38, 0, 42)
 const POND_RADIUS := 12.0
 const FIELD := Rect2(20, 27, 40, 32)
@@ -102,11 +113,12 @@ func _ready() -> void:
 	_build_sky()
 	_build_ground()
 	for i in HOUSES.size():
-		_build_house("House%d" % (i + 1), HOUSES[i])
+		_build_house(i)
 	_build_shop(Vector3(-14, 0, -12))
 	_build_bus_stop(Vector3(10, 0, 6.5))
 	_build_church(Vector3(2, 0, -56))
 	_build_barn(Vector3(0, 0, 34))
+	_build_scrap_yard(SCALE)
 	_build_shrine(Vector3(-7, 0, 7))
 	_build_power_line()
 	_build_field()
@@ -145,6 +157,7 @@ func _build_sky() -> void:
 	env.fog_density = 0.0025
 	env.fog_sky_affect = 0.0
 	var world := WorldEnvironment.new()
+	world.name = "Sky"
 	world.environment = env
 	add_child(world)
 
@@ -161,8 +174,14 @@ func _build_ground() -> void:
 	B.cylinder(ground, POND_RADIUS, 0.04, POND, Color("4c7280"), false)
 
 
-func _build_house(house_name: String, data: Array) -> void:
-	var house := B.group(self, house_name, data[0], data[1])
+func _build_house(index: int) -> void:
+	var data := HOUSES[index]
+	var house := B.group(self, "House%d" % (index + 1), data[0], data[1])
+	var light := B.group(house, "Light", Vector3.ZERO)
+	light.add_to_group("house_light")
+	light.visible = false
+	for spot in YARD_SCRAP:
+		_marker(house, "Scrap", spot, "scrap_spot").set_meta("house", index)
 	var walls: Color = data[2]
 	B.box(house, Vector3(9, 3.2, 8), Vector3.ZERO, walls)
 	B.roof(house, Vector3(9.8, 2.8, 9), Vector3(0, 3.2, 0), data[3])
@@ -172,6 +191,7 @@ func _build_house(house_name: String, data: Array) -> void:
 		for z: float in [4.02, -4.02]:
 			B.box(house, Vector3(1.5, 1.4, 0.06), Vector3(x, 0.95, z), WHITE, false)
 			B.box(house, Vector3(1.2, 1.1, 0.1), Vector3(x, 1.1, z), GLASS, false)
+			B.glow(light, Vector3(1.22, 1.12, 0.14), Vector3(x, 1.1, z), Color("ffd46b"))
 	# Płot z furtką na wprost drzwi.
 	for x: float in [-4.25, 4.25]:
 		B.box(house, Vector3(6.0, 0.12, 0.08), Vector3(x, 0.75, 8), WOOD, false)
@@ -296,6 +316,18 @@ func _build_barn(pos: Vector3) -> void:
 	B.box(barn, Vector3(3.6, 3.2, 0.1), Vector3(0, 0, 6.03), Color("4a3423"), false)
 
 
+func _build_scrap_yard(pos: Vector3) -> void:
+	var yard := B.group(self, "ScrapYard", pos, 90.0)
+	B.box(yard, Vector3(1.6, 0.25, 1.1), Vector3.ZERO, METAL)
+	B.box(yard, Vector3(0.12, 1.3, 0.12), Vector3(0, 0, -0.45), METAL)
+	B.box(yard, Vector3(0.6, 0.4, 0.1), Vector3(0, 1.25, -0.4), WHITE, false)
+	for x: float in [-1.6, 1.6]:
+		B.box(yard, Vector3(0.1, 2.6, 0.1), Vector3(x, 0, -0.9), WOOD)
+	B.box(yard, Vector3(3.5, 0.6, 0.08), Vector3(0, 2.1, -0.9), WHITE, false)
+	B.sign_text(yard, "SKUP ZŁOMU", Vector3(0, 2.4, -0.84), 0.4, Color("2b2b2b"))
+	_marker(yard, "Scale", Vector3.ZERO, "scrap_buyer")
+
+
 func _build_shrine(pos: Vector3) -> void:
 	var shrine := B.group(self, "Shrine", pos, 180.0)
 	B.box(shrine, Vector3(1.1, 1.0, 1.1), Vector3.ZERO, CONCRETE)
@@ -412,6 +444,9 @@ func _is_free_for_tree(spot: Vector2, taken: Array[Vector2]) -> bool:
 	for bin in BINS:
 		if spot.distance_to(Vector2(bin.x, bin.z)) < 2.0:
 			return false
+	for scrap in LOOSE_SCRAP:
+		if spot.distance_to(scrap) < 1.8:
+			return false
 	for can in CAN_SPOTS:
 		if spot.distance_to(can) < 1.5:
 			return false
@@ -433,17 +468,20 @@ func _place_markers() -> void:
 	var cans := B.group(self, "CanSpots", Vector3.ZERO)
 	for i in CAN_SPOTS.size():
 		_marker(cans, "Can%d" % (i + 1), Vector3(CAN_SPOTS[i].x, 0, CAN_SPOTS[i].y), "can_spot")
+	for spot in LOOSE_SCRAP:
+		_marker(cans, "Scrap", Vector3(spot.x, 0, spot.y), "scrap_spot").set_meta("house", -1)
 	var spawns := B.group(self, "Spawns", Vector3.ZERO)
 	for i in 8:
 		_marker(spawns, "Spawn%d" % (i + 1), Vector3(-3.5 + i * 1.5, 0, 1.5), "player_spawn")
 
 
-func _marker(parent: Node3D, marker_name: String, pos: Vector3, group_name: String) -> void:
+func _marker(parent: Node3D, marker_name: String, pos: Vector3, group_name: String) -> Marker3D:
 	var marker := Marker3D.new()
 	marker.name = marker_name
 	marker.position = pos
 	marker.add_to_group(group_name)
-	parent.add_child(marker)
+	parent.add_child(marker, true)
+	return marker
 
 
 func _place_people() -> void:
