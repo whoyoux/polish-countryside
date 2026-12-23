@@ -61,6 +61,7 @@ var station: Station
 var cart: Cart
 var dog: GuardDog
 var vow: Vow
+var officer: Officer
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 ## Rodzaj opakowania w kazdym miejscu albo &"".
@@ -101,6 +102,7 @@ func _ready() -> void:
 	cart = _add_module(Cart.new(), "Cart")
 	dog = _add_module(GuardDog.new(), "GuardDog")
 	vow = _add_module(Vow.new(), "Vow")
+	officer = _add_module(Officer.new(), "Officer")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -245,7 +247,7 @@ func _candidates() -> Array[Dictionary]:
 			entry["module"] = module
 			found.append(entry)
 	for npc: Node in in_village("npc"):
-		if npc == rival.npc_body() and rival.can_fight():
+		if (npc == rival.npc_body() and rival.can_fight()) or (npc == officer.npc_body() and officer.is_on_duty()):
 			continue
 		var height := 0.6 if npc.npc_id == &"dog" else 1.3
 		found.append({ "type": "npc", "node": npc, "point": (npc as Node3D).global_position + Vector3.UP * height, "reach": TALK_REACH, "size": 0.55 })
@@ -295,7 +297,7 @@ func _host_tick(delta: float) -> void:
 	if nav == null:
 		# Dopiero teraz fizyka zna wszystkie budynki.
 		nav = Nav.new()
-		nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids() + dog.npc_body().body_rids())
+		nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids() + dog.npc_body().body_rids() + officer.npc_body().body_rids())
 	for module in _modules:
 		module.host_tick(delta)
 	_send_moves(delta)
@@ -450,6 +452,17 @@ func _on_woke_up(peer: int) -> void:
 	send_zul(peer)
 
 
+## Zabiera graczowi mandat, najwyzej tyle, ile ma przy sobie, i zwraca te kwote.
+func charge_fine(peer: int) -> int:
+	var zul := zul_of(peer)
+	var amount := mini(DayRules.fine(day), zul.money)
+	if amount > 0:
+		zul.add_money(-amount)
+		send_zul(peer)
+		tell(peer, { "a": "fined", "n": amount })
+	return amount
+
+
 func send_zul(peer: int) -> void:
 	Net.send_game({ "a": "zul", "o": peer, "z": zul_of(peer).to_dict() })
 
@@ -541,6 +554,8 @@ func _apply(message: Dictionary) -> void:
 			var player := world.local_player()
 			if player != null:
 				player.teleport(message.p)
+		"fined":
+			fined.emit(int(message.n))
 		"note":
 			subtitle.emit("", String(message.t))
 		"line":

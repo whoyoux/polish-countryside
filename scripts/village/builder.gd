@@ -106,8 +106,8 @@ static func collider(parent: Node3D, shape: Shape3D, center: Vector3) -> void:
 	parent.add_child(body)
 
 
-## Wiele kopii jednej siatki w jednym wywołaniu rysowania.
-static func many(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], color: Color) -> void:
+## Wiele kopii jednej siatki w jednym wywołaniu rysowania. Bez koloru zostaje materiał siatki.
+static func many(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], color := Color.TRANSPARENT) -> void:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = mesh
@@ -116,7 +116,8 @@ static func many(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], col
 		multi.set_instance_transform(i, transforms[i])
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multi
-	node.material_override = material(color)
+	if color != Color.TRANSPARENT:
+		node.material_override = material(color)
 	parent.add_child(node)
 
 

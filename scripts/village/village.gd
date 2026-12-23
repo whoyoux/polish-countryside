@@ -14,6 +14,7 @@ extends Node3D
 ##   station_desk  miejsce przed biurkiem na komisariacie
 ##   station_exit  przed drzwiami komisariatu
 ##   npc           postacie, skrypt npc.gd
+##   cover         krzaki, zboże i wnętrze sklepu, które zasłaniają przed dzielnicowym; meta "size" to rozmiar
 ##
 ## Główna droga biegnie wzdłuż osi X, boczna na północ (-Z) do kościoła.
 
@@ -119,6 +120,14 @@ const POND := Vector3(-38, 0, 42)
 const POND_RADIUS := 12.0
 const FIELD := Rect2(20, 27, 40, 32)
 
+## Kępy krzaków. Da się w nie wejść i kucnąć, żeby zniknąć dzielnicowemu z oczu.
+const BUSHES: Array[Vector2] = [
+	Vector2(-43, -13), Vector2(-25.5, -12), Vector2(12.5, -9), Vector2(31, -13), Vector2(48, -12),
+	Vector2(-45, 12), Vector2(-27.5, 12), Vector2(-9.5, 14), Vector2(17, 10), Vector2(39.5, 12),
+	Vector2(-8, -48), Vector2(11, -52), Vector2(9.5, 28), Vector2(-9.5, 40), Vector2(-23, 34), Vector2(-51, 31),
+]
+const BUSH_SIZE := Vector3(3.2, 1.1, 2.8)
+
 var _rng := RandomNumberGenerator.new()
 
 
@@ -140,6 +149,7 @@ func _ready() -> void:
 	_build_field()
 	_build_bins()
 	_build_trees()
+	_build_bushes()
 	_build_borders()
 	_place_markers()
 	_place_people()
@@ -241,6 +251,7 @@ func _build_shop(pos: Vector3) -> void:
 	B.box(shop, Vector3(10.6, 0.03, 7.8), Vector3.ZERO, Color("b8a98c"), false)
 	_build_bench(shop, Vector3(-6.8, 0, 5.2))
 	_build_shop_interior(shop)
+	_cover(shop, "ShopCover", Vector3.ZERO, Vector3(10.8, 3.6, 7.8))
 
 
 func _build_shop_interior(shop: Node3D) -> void:
@@ -464,6 +475,7 @@ func _build_field() -> void:
 			var turn := Basis(Vector3.UP, _rng.randf_range(-0.6, 0.6))
 			stalks.append(Transform3D(turn.scaled(Vector3(1, _rng.randf_range(0.8, 1.1), 1)), pos))
 	B.many(field, stalk, stalks, Color("d3b257"))
+	_cover(self, "FieldCover", Vector3(center.x, 0, center.y), Vector3(FIELD.size.x, 1.0, FIELD.size.y))
 
 
 func _build_bins() -> void:
@@ -527,6 +539,30 @@ func _build_trees() -> void:
 	B.many(trees, cone, needles, Color("3c5f3a"))
 	B.many(trees, trunk, birch_trunks, Color("dddacf"))
 	B.many(trees, crown, leaves, Color("86a34a"))
+
+
+## Bez kolizji, bo w krzaki się wchodzi.
+func _build_bushes() -> void:
+	var bushes := B.group(self, "Bushes", Vector3.ZERO)
+	var source := (load("res://assets/forest/Bush_1_A_Color1.gltf") as PackedScene).instantiate()
+	var mesh := (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	source.free()
+	var transforms: Array[Transform3D] = []
+	for i in BUSHES.size():
+		var center := Vector3(BUSHES[i].x, 0, BUSHES[i].y)
+		# Pierścień z pustym środkiem: kucający ma oczy tuż nad liśćmi, więc widzi, kto idzie.
+		# Kąty zależą od numeru kępy, żeby każda była inna.
+		for k in 7:
+			var angle := k * TAU / 7.0 + i
+			var offset := Vector3(cos(angle) * 1.15, 0, sin(angle) * 0.95)
+			var size := 3.9 + fposmod(i * 0.37 + k * 0.61, 1.0) * 0.8
+			transforms.append(Transform3D(Basis(Vector3.UP, i * 1.7 + k * 2.1).scaled(Vector3.ONE * size), center + offset))
+		_cover(bushes, "Bush%d" % (i + 1), center, BUSH_SIZE)
+	B.many(bushes, mesh, transforms)
+
+
+func _cover(parent: Node3D, cover_name: String, pos: Vector3, size: Vector3) -> void:
+	_marker(parent, cover_name, pos, "cover").set_meta("size", size)
 
 
 func _is_free_for_tree(spot: Vector2, taken: Array[Vector2]) -> bool:

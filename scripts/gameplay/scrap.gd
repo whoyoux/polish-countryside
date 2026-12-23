@@ -162,11 +162,9 @@ func _tick_chase(house: int, delta: float) -> void:
 	walker.step(delta, OWNER_SPEED)
 	if walker.position.distance_to(player.global_position) < CATCH_DISTANCE:
 		zul.remove_scrap(chase.kind)
-		var fine := mini(DayRules.fine(life.day), zul.money)
-		zul.add_money(-fine)
 		life.send_zul(chase.thief)
+		life.charge_fine(chase.thief)
 		_owner_says(chase.thief, "fined")
-		life.tell(chase.thief, { "a": "fined", "n": fine })
 		_end_chase(house)
 
 
@@ -206,8 +204,6 @@ func apply(message: Dictionary) -> void:
 			_set_spot(int(message.i), message.k)
 		"light":
 			_set_light(int(message.h), bool(message.on))
-		"fined":
-			life.fined.emit(int(message.n))
 		"owner":
 			var house := int(message.h)
 			if not _owners.has(house):

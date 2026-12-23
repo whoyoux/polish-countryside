@@ -1757,3 +1757,33 @@ msgstr "BAD DOG"
 
 msgid "WŁAŚCICIEL GORSZY"
 msgstr "OWNER IS WORSE"
+
+msgid "Dzielnicowy się na ciebie gapi. Znikaj, póki czas!"
+msgstr "The constable is staring at you. Make yourself scarce!"
+
+msgid "Halo! Z tym piwem! Stać!"
+msgstr "Hey! You with the beer! Halt!"
+
+msgid "Ej, co pijemy? Stój, sprawdzę etykietę!"
+msgstr "Oi, what are we drinking? Stop, let me check the label!"
+
+msgid "Stój, policja! Puszka na ziemię, ręce na widoku!"
+msgstr "Stop, police! Can on the ground, hands where I can see them!"
+
+msgid "Te, wężyk! Stój prosto! Albo chociaż stój!"
+msgstr "Oi, wobbly! Stand straight! Or just stand!"
+
+msgid "Stać! Obaj! A, to jeden."
+msgstr "Halt! Both of you! Oh, it's just the one."
+
+msgid "Proszę się zatrzymać! Domek też niech się zatrzyma!"
+msgstr "Please stop! And tell that house to stop too!"
+
+msgid "Uff... Sekunda... Buty służbowe obcierają."
+msgstr "Phew... One second... These service boots chafe."
+
+msgid "Wsiąkł. W notesie napiszę, że to był dzik."
+msgstr "Vanished. I'll put it down as a wild boar."
+
+msgid "I gdzie on polazł? Nieważne, i tak kończę o czwartej."
+msgstr "Where did that one go? Never mind, I'm off at four anyway."

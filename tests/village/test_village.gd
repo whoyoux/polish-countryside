@@ -5,6 +5,8 @@ extends SceneTree
 const QuestData := preload("res://scripts/quests/quest_data.gd")
 const QuestProps := preload("res://scripts/quests/quest_props.gd")
 
+const Village := preload("res://scripts/village/village.gd")
+
 const CELL := 0.5
 const REACH := 1.2
 
@@ -48,6 +50,12 @@ func _run() -> void:
 		_check(_is_near(reached, poster[0], 1.5), "poster spot %s is reachable" % poster[2])
 	for place: Array in QuestData.HEN_PLACES:
 		_check(_is_near(reached, place[0], CELL), "hen place %s is reachable" % place[1])
+	# W kazde krzaki da sie wejsc, a puszka w nich nie ginie.
+	for bush: Vector2 in Village.BUSHES:
+		_check(_is_near(reached, Vector3(bush.x, 0, bush.y), CELL), "bush at %s can be entered" % bush)
+		for spot: Node3D in get_nodes_in_group("can_spot") + get_nodes_in_group("scrap_spot") + get_nodes_in_group("trash_bin"):
+			var away := Vector2(spot.global_position.x, spot.global_position.z).distance_to(bush)
+			_check(away > 2.2, "bush at %s does not hide %s (%.1f m)" % [bush, spot.name, away])
 	print("village: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 

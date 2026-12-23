@@ -71,6 +71,21 @@ const PEOPLE := {
 				"Mandat jest jak chodnik od sołtysa. Tyle że prawdziwy.",
 				"Tłumacz się, tłumacz. Zapiszę: „bełkot, dwie strony”.",
 			],
+			"shout_drinking": [
+				"Halo! Z tym piwem! Stać!",
+				"Ej, co pijemy? Stój, sprawdzę etykietę!",
+				"Stój, policja! Puszka na ziemię, ręce na widoku!",
+			],
+			"shout_drunk": [
+				"Te, wężyk! Stój prosto! Albo chociaż stój!",
+				"Stać! Obaj! A, to jeden.",
+				"Proszę się zatrzymać! Domek też niech się zatrzyma!",
+			],
+			"lost": [
+				"Uff... Sekunda... Buty służbowe obcierają.",
+				"Wsiąkł. W notesie napiszę, że to był dzik.",
+				"I gdzie on polazł? Nieważne, i tak kończę o czwartej.",
+			],
 			"no_money": [
 				"Pusto w kieszeni? To pouczenie. Długie.",
 				"Zapiszę. Ja mam dobrą pamięć i słaby długopis.",

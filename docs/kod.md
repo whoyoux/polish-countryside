@@ -28,6 +28,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
 | `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd`, `station.gd`, `cart.gd`, `guard_dog.gd`, `vow.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek (też złodziej), komisariat z izbą wytrzeźwień, wózek, pies, umowa z księdzem. Nowa część to klasa dziedzicząca po `LifeModule` |
 | `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
+| `scripts/npc/officer.gd`, `officer_rules.gd` | Dzielnicowy: obchód, pościg i mandat (`LifeModule`) oraz same zasady tego, co widzi |
 | `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |
 | `scripts/theft/` | Podkradanie puszek graczom: zasady klikania (`grab.gd`), gra i sieć (`theft.gd`, też `LifeModule`). Ostrzeżenie rysuje `scripts/ui/theft_hud.gd` |
 | `scripts/gameplay/` (reszta) | Same zasady i ceny, bez scen i sieci |
@@ -42,6 +43,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Fucha:** wpis w `QUESTS` w `quest_data.gd`, tematy `job_offer`, `job_wait`, `job_done` i `job_rest` u zleceniodawcy w `npc_data.gd`, opis w `Quests.describe()`. Jeden zleceniodawca ma jedną fuchę. Robota, która polega na nowej czynności, potrzebuje jeszcze wpisu w `candidates()`, `hint_for()`, `use_target()` i `handle()` w `quests.gd`.
 - **Czynność, przy której gracz stoi** (pojedynek, kradzież): moduł zwraca `true` z `is_busy(peer)`, a `Life` zatrzymuje gracza i chowa mu inne podpowiedzi. Zanim zaczniesz taką czynność, sprawdź u gospodarza `life.is_busy(peer)` dla obu stron. Pasek na wyczucie rysuje `TimingBar`.
 - **Kara od dzielnicowego:** u gospodarza `life.station.warn(peer, &"zigzag")` daje pouczenie, a trzecie jednego dnia samo zamyka gracza w izbie na 5 minut. `life.station.lock_up(peer)` zamyka od razu. Gracz w izbie ma `zul.is_jailed()`, więc `can_act()` zwraca `false`.
+- **Kryjówka przed dzielnicowym:** `_cover()` w `village.gd` z rozmiarem. Kto kucnie w środku albo za nią, tego nie widać z daleka, o ile kryjówka jest wyższa niż oczy kucającego (0,95 m). Krzaki dopisuje się w `BUSHES`.
 - **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
 - **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.
