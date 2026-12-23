@@ -1,13 +1,21 @@
 extends SceneTree
-## Zrzut modelu z czterech stron, w świetle wsi. Na ostatnim obrazku obok stoi postać, żeby było widać skalę.
-## Uruchamia go tools/models/preview.sh.
+## Zrzut modelu z kilku stron, w świetle wsi. Przedmiot ma na ostatnim obrazku obok siebie postać, żeby było widać
+## skalę. Postać jest pokazana w pozach z gry. Uruchamia go tools/models/preview.sh.
 
 const B := preload("res://scripts/village/builder.gd")
 const PERSON := "res://assets/characters/Barbarian.glb"
 
-const PANEL := Vector2i(800, 600)
-## Skąd patrzy kamera (stopnie: obrót, wysokość) na kolejnych obrazkach. Obrót 0 to widok z przodu.
-const ANGLES: Array[Vector2] = [Vector2(30, 18), Vector2(-60, 12), Vector2(205, 20), Vector2(15, 10)]
+const PANEL := Vector2i(640, 640)
+const COLUMNS := 3
+## Skąd patrzy kamera (stopnie: obrót, wysokość), animacja postaci i jej sekunda. Obrót 0 to widok z przodu.
+const THING_VIEWS: Array[Array] = [
+	[Vector2(30, 18)], [Vector2(-60, 12)], [Vector2(205, 20)], [Vector2(0, 5)], [Vector2(20, 55)], [Vector2(15, 10)],
+]
+const PERSON_VIEWS: Array[Array] = [
+	[Vector2(20, 8), "Idle", 0.3], [Vector2(90, 5), "Idle", 0.3], [Vector2(200, 12), "Idle", 0.3],
+	[Vector2(35, 8), "Walking_A", 0.25], [Vector2(-40, 8), "Running_A", 0.15], [Vector2(65, 25), "Lie_Idle", 0.0],
+	[Vector2(30, 10), "Sit_Chair_Idle", 0.0], [Vector2(-50, 10), "2H_Melee_Idle", 0.0], [Vector2(150, 12), "Walking_A", 0.7],
+]
 
 
 func _initialize() -> void:
@@ -17,25 +25,24 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var args := OS.get_cmdline_user_args()
-	var scene := load("res://assets/models/%s.glb" % args[0]) as PackedScene
-	if scene == null:
-		quit(1)
-		return
-	var sheet := Image.create_empty(PANEL.x * 2, PANEL.y * 2, false, Image.FORMAT_RGB8)
-	for i in ANGLES.size():
-		var view := _stage(scene, ANGLES[i], i == ANGLES.size() - 1)
-		for frame in 4:
-			await process_frame
-		await RenderingServer.frame_post_draw
-		var picture := view.get_texture().get_image()
+	var views := PERSON_VIEWS if args[0].begins_with("characters/") else THING_VIEWS
+	@warning_ignore("integer_division")
+	var sheet := Image.create_empty(PANEL.x * COLUMNS, PANEL.y * (views.size() / COLUMNS), false, Image.FORMAT_RGB8)
+	var stages: Array[SubViewport] = []
+	for i in views.size():
+		stages.append(_stage(args[0], views[i], i == views.size() - 1))
+	for frame in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	for i in views.size():
+		var picture := stages[i].get_texture().get_image()
 		picture.convert(Image.FORMAT_RGB8)
 		@warning_ignore("integer_division")
-		sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, PANEL), Vector2i(i % 2, i / 2) * PANEL)
-		view.queue_free()
+		sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, PANEL), Vector2i(i % COLUMNS, i / COLUMNS) * PANEL)
 	quit(sheet.save_png(args[1]))
 
 
-func _stage(scene: PackedScene, angle: Vector2, with_person: bool) -> SubViewport:
+func _stage(path: String, shot: Array, last: bool) -> SubViewport:
 	var view := SubViewport.new()
 	view.size = PANEL
 	view.own_world_3d = true
@@ -54,27 +61,48 @@ func _stage(scene: PackedScene, angle: Vector2, with_person: bool) -> SubViewpor
 	view.add_child(ground)
 	B.box(ground, Vector3(80, 1, 80), Vector3(0, -1, 0), Color("6f8f45"), false)
 
-	var model := scene.instantiate() as Node3D
-	view.add_child(model)
-	var seen := bounds(model)
-	if with_person:
-		# Świat i gracz odwołują się do siebie nawzajem. Bez świata wczytanego najpierw Godot zgłasza błąd.
-		load("res://scripts/world/world.gd")
-		var player: GDScript = load("res://scripts/player/player.gd")
-		var person := (load(PERSON) as PackedScene).instantiate() as Node3D
-		player.hide_gear(person)
-		person.scale = Vector3.ONE * player.CHARACTER_SCALE
-		person.position.x = seen.position.x - 0.8
+	var seen: AABB
+	if shot.size() > 1:
+		var person: Node3D = load("res://scripts/characters/character_model.gd").make(path.get_file())
 		view.add_child(person)
-		(person.find_child("AnimationPlayer") as AnimationPlayer).play("Idle")
-		seen = seen.merge(AABB(person.position - Vector3(0.5, 0, 0.4), Vector3(1.0, 1.8, 0.8)))
+		_pose(person, shot[1], shot[2])
+		seen = AABB(Vector3(-0.75, 0, -0.75), Vector3(1.5, 2.3, 1.5))
+		if shot[1] == "Lie_Idle":
+			seen = AABB(Vector3(-0.9, 0, -1.9), Vector3(1.8, 0.8, 2.4))
+	else:
+		var model := (load("res://assets/models/%s.glb" % path) as PackedScene).instantiate() as Node3D
+		view.add_child(model)
+		seen = bounds(model)
+		if last:
+			seen = seen.merge(_add_kaykit(view, seen.position.x - 0.8))
 
 	var camera := Camera3D.new()
 	camera.fov = 30
 	view.add_child(camera)
+	var angle: Vector2 = shot[0]
 	var from := Vector3.BACK.rotated(Vector3.RIGHT, -deg_to_rad(angle.y)).rotated(Vector3.UP, deg_to_rad(angle.x))
-	camera.look_at_from_position(seen.get_center() + from * seen.size.length() * 1.8, seen.get_center())
+	camera.look_at_from_position(seen.get_center() + from * seen.size.length() * 1.75, seen.get_center())
 	return view
+
+
+func _add_kaykit(view: SubViewport, x: float) -> AABB:
+	# Świat i gracz odwołują się do siebie nawzajem. Bez świata wczytanego najpierw Godot zgłasza błąd.
+	load("res://scripts/world/world.gd")
+	var player: GDScript = load("res://scripts/player/player.gd")
+	var person := (load(PERSON) as PackedScene).instantiate() as Node3D
+	player.hide_gear(person)
+	person.scale = Vector3.ONE * player.CHARACTER_SCALE
+	person.position.x = x
+	view.add_child(person)
+	_pose(person, "Idle", 0.0)
+	return AABB(person.position - Vector3(0.5, 0, 0.4), Vector3(1.0, 1.8, 0.8))
+
+
+func _pose(person: Node3D, animation: String, second: float) -> void:
+	var player := person.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	player.play(animation)
+	player.seek(second, true)
+	player.pause()
 
 
 ## Wymiary modelu, który stoi już w scenie.

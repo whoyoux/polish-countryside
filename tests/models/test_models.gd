@@ -1,6 +1,6 @@
 extends SceneTree
 ## Sprawdza każdy model z assets/models: czy się wczytuje, stoi na ziemi, mieści się w limicie trójkątów
-## i bierze kolory ze wspólnej palety.
+## i bierze kolory ze wspólnej palety. Ludzie muszą też mieć wszystkie kości, którymi ruszają wspólne animacje.
 ## godot --headless --path . --script res://tests/models/test_models.gd
 
 const ROOT := "res://assets/models"
@@ -52,7 +52,29 @@ func _check_model(path: String, limit: int) -> void:
 			_check_material(path, mesh.surface_get_material(surface) as BaseMaterial3D)
 	_check(triangles > 0 and triangles <= limit, "%s has %d triangles, the limit is %d" % [path, triangles, limit])
 	_check(absf(lowest) < 0.02, "%s stands on the ground (lowest point %.3f)" % [path, lowest])
+	if path.begins_with("characters/"):
+		_check_character(path, model)
 	model.free()
+
+
+func _check_character(path: String, model: Node3D) -> void:
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	_check(skeletons.size() == 1, "%s has one skeleton" % path)
+	if skeletons.is_empty() or (skeletons[0] as Skeleton3D).find_bone("upperarm.l") < 0:
+		return
+	var person := CharacterModel.make(path.get_file())
+	var player := person.get_node("AnimationPlayer") as AnimationPlayer
+	var skeleton := person.get_node_or_null("Rig/Skeleton3D") as Skeleton3D
+	_check(skeleton != null, "%s has Rig/Skeleton3D" % path)
+	if skeleton != null:
+		for animation in player.get_animation_list():
+			var tracks := player.get_animation(animation)
+			for track in tracks.get_track_count():
+				var target := tracks.track_get_path(track)
+				_check(String(target).begins_with("Rig/Skeleton3D:") and skeleton.find_bone(target.get_concatenated_subnames()) >= 0,
+					"%s: %s moves %s" % [path, animation, target])
+		_check(CarryPose.attach(person) != null, "%s can carry things" % path)
+	person.free()
 
 
 func _check_material(path: String, material: BaseMaterial3D) -> void:

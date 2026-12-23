@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zrzut modelu z czterech stron, w swietle takim jak w grze. Na chwile otwiera okno.
+# Zrzut modelu z kilku stron, a postaci w pozach z gry, w swietle takim jak w grze. Na chwile otwiera okno.
 # Uzycie: tools/models/preview.sh props/bench plik.png
 set -euo pipefail
 if [ $# -ne 2 ]; then

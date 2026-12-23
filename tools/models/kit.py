@@ -2,9 +2,9 @@
 X w prawo, Y w górę, Z do przodu, metry, a pozycja klocka to środek jego podstawy.
 """
 
-import json
 import math
 import os
+import pathlib
 import random
 import struct
 
@@ -12,12 +12,21 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
+import glb
 import palette
 
+# Szkielet wszystkich postaci. Robi go extract_animations.py.
+RIG = pathlib.Path(__file__).resolve().parents[2] / "assets" / "animations" / "people.glb"
 # Gra -> Blender: przód modelu (+Z) to w Blenderze -Y, a eksport glTF odwraca to z powrotem.
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 # Krawędzie ostrzejsze niż ten kąt zostają twarde.
 SHARP = math.radians(50)
+# Dane o kościach w drodze przez eksporter Blendera (patrz _attach_rig).
+MAX_BONES = 4
+JOINTS = [f"_JOINT_{i}" for i in range(MAX_BONES)]
+WEIGHTS = [f"_WEIGHT_{i}" for i in range(MAX_BONES)]
+# Na jakiej szerokości wokół środka ciała ubranie dzieli się między lewą i prawą nogę.
+SPLIT = 0.22
 
 
 class Model:
@@ -32,6 +41,25 @@ class Model:
         self.part = "Body"
         self.random = random.Random(seed)
         self._parts = {}
+        self._bones = None
+        self._axis = 1
+        self._boneless = False
+
+    # --- kości (tylko postacie) ---
+
+    def bone(self, name):
+        """Kolejne klocki ruszają się sztywno z tą kością."""
+        self._bones = [(0.0, name)]
+
+    def chain(self, axis, stops):
+        """Kolejne klocki gną się między kośćmi. `stops` to rosnące pary (współrzędna na osi, kość).
+
+        Między dwoma punktami wpływ płynnie przechodzi z jednej kości na drugą. Nazwa z gwiazdką, np. "upperleg.*",
+        to lewa i prawa kość naraz, każda po swojej stronie. Tak dół spódnicy idzie za obiema nogami.
+        """
+        assert [at for at, _ in stops] == sorted(at for at, _ in stops), stops
+        self._axis = "xyz".index(axis)
+        self._bones = list(stops)
 
     # --- klocki ---
 
@@ -50,14 +78,42 @@ class Model:
         """Walec albo ścięty stożek, gdy podasz promień góry `top` (0 daje szpic)."""
         self.lathe([(radius, 0), (radius if top is None else top, height)], pos, color, sides, bevel, turn)
 
+    def rod(self, start, end, radius, color, sides=6, bevel=0.0, top=None):
+        """Pręt od punktu do punktu: drut, ołówek, kij."""
+        along = Vector(end) - Vector(start)
+        turn = Vector((0, 1, 0)).rotation_difference(along).to_euler("XYZ")
+        self.cylinder(radius, along.length, start, color, top, sides, bevel, [math.degrees(a) for a in turn])
+
     def lathe(self, profile, pos, color, sides=12, bevel=0.0, turn=(0, 0, 0)):
         """Bryła obrotowa, np. butelka. `profile` to punkty (promień, wysokość) od dołu do góry."""
-        self._add(_revolve(profile, sides), pos, turn, color, bevel, 1)
+        self.loft([(height, radius, radius, 0) for radius, height in profile], pos, color, sides, bevel, turn)
 
-    def ball(self, size, pos, color, sides=8, rings=5, turn=(0, 0, 0), wobble=0.0):
-        """Elipsoida o wymiarach `size`. `wobble` rozrzuca wierzchołki, np. dla worka albo korony drzewa."""
-        steps = [i / rings * math.pi for i in range(rings + 1)]
-        mesh = _revolve([(math.sin(a) * 0.5, 0.5 - math.cos(a) * 0.5) for a in steps], sides)
+    def loft(self, rings, pos, color, sides=12, bevel=0.0, turn=(0, 0, 0), square=0.0):
+        """Bryła z owalnych przekrojów od dołu do góry: (wysokość, promień X, promień Z, przesunięcie Z).
+
+        `square` od 0 do 1 zmienia owal w zaokrąglony prostokąt.
+        """
+        self._add(_loft(rings, sides, square), pos, turn, color, bevel, 1)
+
+    def shell(self, rings, pos, color, arc, sides=8, depth=0.05, square=0.0, turn=(0, 0, 0)):
+        """Wycinek takiej bryły, np. fartuch na brzuchu. `arc` to kąty (od, do) w stopniach, 0 to przód, 90 prawa strona,
+        albo lista takich par, osobna dla każdego przekroju, np. dla linii włosów.
+
+        Brzegi zawijają się do środka na głębokość `depth`, więc płat nałożony na ciało wygląda na gruby.
+        """
+        arcs = arc if isinstance(arc, list) else [arc] * len(rings)
+        self._add(_shell(rings, sides, square, arcs, depth), pos, turn, color, 0.0, 1, closed=False)
+
+    def ball(self, size, pos, color, sides=8, rings=5, turn=(0, 0, 0), wobble=0.0, square=0.0):
+        """Elipsoida o wymiarach `size`. `wobble` rozrzuca wierzchołki, np. dla worka albo korony drzewa,
+        a `square` od 0 do 1 zmienia ją w pudełko o miękkich rogach, np. głowę.
+        """
+        profile = []
+        for i in range(rings + 1):
+            angle = i / rings * math.pi
+            radius = _bulge(math.sin(angle), square) * 0.5
+            profile.append((0.5 - _bulge(math.cos(angle), square) * 0.5, radius, radius, 0))
+        mesh = _loft(profile, sides, square)
         for vert in mesh.verts:
             shift = 1.0 + self.random.uniform(-wobble, wobble)
             vert.co = Vector((vert.co.x * size[0] * shift, ((vert.co.y - 0.5) * shift + 0.5) * size[1], vert.co.z * size[2] * shift))
@@ -65,8 +121,9 @@ class Model:
 
     # --- składanie i zapis ---
 
-    def _add(self, mesh, pos, turn, color, bevel, segments):
-        bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
+    def _add(self, mesh, pos, turn, color, bevel, segments, closed=True):
+        if closed:
+            bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
         edges = set()
         if bevel > 0:
             sharp = [e for e in mesh.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > SHARP]
@@ -87,6 +144,15 @@ class Model:
         bmesh.ops.triangulate(mesh, faces=mesh.faces, quad_method="FIXED", ngon_method="EAR_CLIP")
         for edge in mesh.edges:
             edge.smooth = len(edge.link_faces) == 2 and edge.calc_face_angle(0) < SHARP
+        if not self._bones:
+            self._boneless = True
+        else:
+            layers = [mesh.verts.layers.float.new(name) for name in JOINTS + WEIGHTS]
+            for vert in mesh.verts:
+                shares = _shares(self._bones, vert.co[self._axis], vert.co.x)
+                shares += [(0, 0.0)] * (MAX_BONES - len(shares))
+                for layer, value in zip(layers, [joint for joint, _ in shares] + [share for _, share in shares]):
+                    vert[layer] = value
 
         mesh.transform(TO_BLENDER)
         normals = _weighted_normals(mesh)
@@ -98,6 +164,8 @@ class Model:
 
     def save(self, path, palette_path):
         """Zapisuje model. Paleta zostaje osobnym plikiem, do którego model tylko się odwołuje."""
+        if self._bones and self._boneless:
+            raise ValueError("część klocków postaci nie ma kości: użyj m.bone() albo m.chain() przed pierwszym klockiem")
         materials = {False: _palette_material(palette_path), True: _glass_material()}
         for name, pieces in self._parts.items():
             for piece in pieces:
@@ -106,32 +174,94 @@ class Model:
             with bpy.context.temp_override(active_object=pieces[0], selected_editable_objects=pieces):
                 bpy.ops.object.join()
             pieces[0].name = pieces[0].data.name = name
-        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=False)
-        _link_palette(path, os.path.relpath(palette_path, os.path.dirname(path)).replace(os.sep, "/"))
+        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=False, export_attributes=True)
+        _finish(path, os.path.relpath(palette_path, os.path.dirname(path)).replace(os.sep, "/"), bool(self._bones))
 
 
-def _revolve(profile, sides):
-    """Obraca punkty (promień, wysokość) wokół osi Y."""
+def _bulge(value, square):
+    """Wypycha sinus albo cosinus w stronę rogów: 0 zostawia koło, 1 daje prawie prostokąt."""
+    return math.copysign(abs(value) ** (1.0 - 0.65 * square), value)
+
+
+def _loft(rings, sides, square):
     mesh = bmesh.new()
-    rings = []
-    for radius, height in profile:
-        if radius <= 1e-5:
-            rings.append([mesh.verts.new((0, height, 0))])
+    made = []
+    # Pół kroku obrotu: płaska ścianka, a nie krawędź, jest z przodu.
+    angles = [(i + 0.5) / sides * math.tau for i in range(sides)]
+    for height, wide, deep, shift in rings:
+        if wide <= 1e-5:
+            made.append([mesh.verts.new((0, height, shift))])
             continue
-        # Pół kroku obrotu: płaska ścianka, a nie krawędź, jest z przodu.
-        angles = [(i + 0.5) / sides * math.tau for i in range(sides)]
-        rings.append([mesh.verts.new((math.sin(a) * radius, height, math.cos(a) * radius)) for a in angles])
-    for low, high in zip(rings, rings[1:]):
+        made.append([mesh.verts.new((_bulge(math.sin(a), square) * wide, height, _bulge(math.cos(a), square) * deep + shift)) for a in angles])
+    for low, high in zip(made, made[1:]):
         for i in range(sides):
             j = (i + 1) % sides
             corners = [low[i % len(low)], low[j % len(low)], high[j % len(high)], high[i % len(high)]]
             unique = list(dict.fromkeys(corners))
             if len(unique) > 2:
                 mesh.faces.new(unique)
-    for ring in (rings[0], rings[-1]):
+    for ring in (made[0], made[-1]):
         if len(ring) > 2:
             mesh.faces.new(ring)
     return mesh
+
+
+def _shell(rings, sides, square, arcs, depth):
+    mesh = bmesh.new()
+    start, end = min(arc[0] for arc in arcs), max(arc[1] for arc in arcs)
+
+    def row(height, wide, deep, shift, arc):
+        # Pionowe linie siatki są wspólne dla wszystkich przekrojów, a te spoza wycinka zbiegają się na jego brzegu.
+        angles = [math.radians(min(max(start + (end - start) * i / sides, arc[0]), arc[1])) for i in range(sides + 1)]
+        return [mesh.verts.new((_bulge(math.sin(a), square) * wide, height, _bulge(math.cos(a), square) * deep + shift)) for a in angles]
+
+    outer = [row(*ring, arc) for ring, arc in zip(rings, arcs)]
+    # Od spodu płat jest pusty, bo leży na ciele. Zostaje tylko zawinięty brzeg.
+    inner = [row(height, max(wide - depth, 0.001), max(deep - depth, 0.001), shift, arc) for (height, wide, deep, shift), arc in zip(rings, arcs)]
+    for low, high in zip(outer, outer[1:]):
+        for i in range(sides):
+            mesh.faces.new([low[i], low[i + 1], high[i + 1], high[i]])
+    for i in range(sides):
+        mesh.faces.new([inner[0][i], inner[0][i + 1], outer[0][i + 1], outer[0][i]])
+        mesh.faces.new([outer[-1][i], outer[-1][i + 1], inner[-1][i + 1], inner[-1][i]])
+    for i in range(len(rings) - 1):
+        if all(arc[1] - arc[0] >= 360 for arc in arcs[i:i + 2]):
+            continue
+        mesh.faces.new([inner[i][0], outer[i][0], outer[i + 1][0], inner[i + 1][0]])
+        mesh.faces.new([outer[i][-1], inner[i][-1], inner[i + 1][-1], outer[i + 1][-1]])
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+    return mesh
+
+
+def _shares(stops, at, x):
+    """Pary (numer kości, udział) dla punktu o współrzędnej `at` na osi łańcucha."""
+    named = [(stops[-1][1], 1.0)]
+    if at <= stops[0][0]:
+        named = [(stops[0][1], 1.0)]
+    else:
+        for (low, first), (high, second) in zip(stops, stops[1:]):
+            if at <= high:
+                blend = (at - low) / max(high - low, 1e-6)
+                named = [(first, 1.0 - blend), (second, blend)]
+                break
+    result = []
+    for name, share in named:
+        if name.endswith("*"):
+            left = min(max(x / SPLIT + 0.5, 0.0), 1.0)
+            result += [(_joint(name[:-1] + "l"), share * left), (_joint(name[:-1] + "r"), share * (1.0 - left))]
+        else:
+            result.append((_joint(name), share))
+    return [(joint, share) for joint, share in result if share > 1e-4]
+
+
+_joints = {}
+
+
+def _joint(name):
+    if not _joints:
+        gltf, _ = glb.read(RIG)
+        _joints.update({gltf["nodes"][node]["name"]: i for i, node in enumerate(gltf["skins"][0]["joints"])})
+    return _joints[name]
 
 
 def _weighted_normals(mesh):
@@ -179,36 +309,49 @@ def _glass_material():
     return material
 
 
-def _link_palette(path, uri):
-    """Eksporter wkleja obrazek do każdego .glb. Wyrzuca go i zostawia adres wspólnego pliku."""
-    with open(path, "rb") as file:
-        data = file.read()
-    length = struct.unpack_from("<I", data, 12)[0]
-    gltf = json.loads(data[20:20 + length])
-    binary = data[20 + length + 8:]
-    kept = bytearray()
-    image_views = {image.pop("bufferView") for image in gltf.get("images", [])}
-    views = []
-    renumber = {}
-    for i, view in enumerate(gltf["bufferViews"]):
-        if i in image_views:
-            continue
-        start = view.get("byteOffset", 0)
-        renumber[i] = len(views)
-        view["byteOffset"] = len(kept)
-        kept += binary[start:start + view["byteLength"]]
-        kept += b"\0" * (-len(kept) % 4)
-        views.append(view)
-    gltf["bufferViews"] = views
-    gltf["buffers"][0]["byteLength"] = len(kept)
-    for accessor in gltf["accessors"]:
-        accessor["bufferView"] = renumber[accessor["bufferView"]]
+def _finish(path, palette_uri, with_rig):
+    """Poprawia plik po eksporterze: paleta zostaje wspólnym plikiem, a postać dostaje szkielet."""
+    gltf, binary = glb.read(path)
+    writer = glb.Writer()
+    for mesh in gltf["meshes"]:
+        for primitive in mesh["primitives"]:
+            attributes = primitive["attributes"]
+            bones = [struct.unpack(f"<{gltf['accessors'][attributes[name]]['count']}f", glb.view_bytes(gltf, binary, attributes.pop(name)))
+                     for name in JOINTS + WEIGHTS] if with_rig else []
+            for name in sorted(attributes):
+                attributes[name] = writer.copy(gltf, binary, attributes[name])
+            primitive["indices"] = writer.copy(gltf, binary, primitive["indices"])
+            if bones:
+                attributes["JOINTS_0"], attributes["WEIGHTS_0"] = _skin_accessors(writer, bones)
+    # Eksporter wkleja obrazek do każdego pliku.
     for image in gltf.get("images", []):
-        image.pop("mimeType", None)
-        image["uri"] = uri
-    text = json.dumps(gltf, separators=(",", ":"), sort_keys=True).encode()
-    text += b" " * (-len(text) % 4)
-    with open(path, "wb") as file:
-        file.write(struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(text) + 8 + len(kept)))
-        file.write(struct.pack("<I4s", len(text), b"JSON") + text)
-        file.write(struct.pack("<I4s", len(kept), b"BIN\0") + kept)
+        image.pop("bufferView")
+        image.pop("mimeType")
+        image["uri"] = palette_uri
+    if with_rig:
+        _attach_rig(gltf, writer)
+    writer.save(path, gltf)
+
+
+def _skin_accessors(writer, columns):
+    count = len(columns[0])
+    joints = b"".join(struct.pack("<4B", *(round(c) for c in row)) for row in zip(*columns[:MAX_BONES]))
+    weights = b"".join(struct.pack("<4f", *(c / sum(row) for c in row)) for row in zip(*columns[MAX_BONES:]))
+    return (writer.add(joints, {"componentType": 5121, "count": count, "type": "VEC4"}, 34962),
+            writer.add(weights, {"componentType": 5126, "count": count, "type": "VEC4"}, 34962))
+
+
+def _attach_rig(gltf, writer):
+    """Kopiuje szkielet co do liczby. Przepuszczony przez Blendera miałby inaczej obrócone kości i animacje by nie pasowały."""
+    rig, binary = glb.read(RIG)
+    skin = dict(rig["skins"][0])
+    skin["inverseBindMatrices"] = writer.copy(rig, binary, skin["inverseBindMatrices"])
+    first = len(rig["nodes"])
+    bodies = gltf["nodes"]
+    for body in bodies:
+        body["skin"] = 0
+    nodes = rig["nodes"] + bodies
+    nodes[0]["children"] = nodes[0]["children"] + list(range(first, len(nodes)))
+    gltf["nodes"] = nodes
+    gltf["skins"] = [skin]
+    gltf["scenes"][0]["nodes"] = [0]

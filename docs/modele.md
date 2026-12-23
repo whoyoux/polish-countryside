@@ -8,6 +8,8 @@ Każdy model powstaje ze skryptu, a w repo leży też gotowy plik. Do grania, te
 | Gotowy model | `assets/models/<folder>/<nazwa>.glb` |
 | Kolory | `tools/models/palette.py`, a gotowy obrazek to `assets/models/palette.png` |
 | Klocki do budowania | `tools/models/kit.py` |
+| Części postaci | `tools/models/people.py` |
+| Szkielet i animacje ludzi | `assets/animations/people.glb` |
 
 ## Polecenia
 
@@ -16,10 +18,10 @@ Blender na macOS: `brew install --cask blender`. Dotychczasowe modele powstały 
 ```bash
 tools/models/build.sh                              # wszystkie modele
 tools/models/build.sh props/bench                  # tylko wybrane
-tools/models/preview.sh props/bench /tmp/lawka.png # zrzut z czterech stron, w świetle gry
+tools/models/preview.sh props/bench /tmp/lawka.png # zrzut z kilku stron, w świetle gry
 ```
 
-Podgląd stawia obok modelu postać gracza, żeby było widać skalę. Ten sam skrypt daje zawsze identyczny plik, więc git pokazuje tylko modele, które naprawdę się zmieniły.
+Podgląd stawia obok przedmiotu postać gracza, żeby było widać skalę, a postacie pokazuje w pozach z gry: stoi, idzie, biegnie, leży, siedzi i niesie. Ten sam skrypt daje zawsze identyczny plik, więc git pokazuje tylko modele, które naprawdę się zmieniły.
 
 ## Nowy model
 
@@ -36,9 +38,29 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 | `m.box(size, pos, color, bevel, turn, top)` | Deski, ściany, pudła. `top` zwęża górę, na przykład `(0, 1)` daje dach |
 | `m.cylinder(radius, height, pos, color, top, sides)` | Rury, koła, słupy. `top=0` daje szpic |
 | `m.lathe(profile, pos, color, sides)` | Butelki, puszki, wazony |
-| `m.ball(size, pos, color, wobble)` | Worki, korony drzew, głowy |
+| `m.rod(start, end, radius, color)` | Pręt od punktu do punktu: drut, kij, ołówek |
+| `m.ball(size, pos, color, wobble, square)` | Worki, korony drzew, głowy. `square` robi z kuli pudełko o miękkich rogach |
+| `m.loft(rings, pos, color, square)` | Bryły o owalnym przekroju, który zmienia się z wysokością: tułów, czapka |
+| `m.shell(rings, pos, color, arc)` | Płat leżący na takiej bryle: fartuch, włosy, klapa kurtki |
 | `m.part = "Door"` | Kolejne klocki trafią do osobnego węzła o tej nazwie, którym gra może ruszać |
 | `m.part = "Glass"` | Przezroczysta szyba. Działa każda nazwa zaczynająca się na `Glass` |
+
+## Postacie
+
+Człowieka składa się z gotowych części z `people.py`. Wzorem jest `characters/magda.py`:
+
+```python
+people.body(m, top="red", legs="navy", shoes="white", build="stout")   # albo build="slim"
+people.head(m, brows="hair_red")
+people.hair(m, "hair_red")
+people.apron(m, "white", build="stout")
+```
+
+- **Nowa część garderoby** to nowa funkcja w `people.py`, a nie kopia w skrypcie jednej postaci. Przekrój ciała na dowolnej wysokości daje `people.torso(build, y, out)`, a głowy `people.skull(y, out)`. Ubranie to ten sam przekrój, odsunięty o `out`.
+- **Kości:** przed klockami wywołaj `m.bone("head")` (sztywno) albo `m.chain("y", [...])` (zgina się). Dół spódnicy i fartucha przypnij do `"upperleg.*"`, wtedy idzie za obiema nogami.
+- **Skala:** postacie są w skali szkieletu KayKit (około 2,2 jednostki). Gra zmniejsza je przez `Player.CHARACTER_SCALE`.
+- **W grze:** `CharacterModel.make("magda")` zwraca model z odtwarzaczem `AnimationPlayer`. Nazwy animacji są takie jak w KayKit: `Idle`, `Walking_A`, `Running_A`, `Lie_Idle`.
+- **Brakuje animacji?** Z paczki KayKit wyrzuciliśmy czary, strzelanie i broń. Jak przywrócić którąś z nich, opisuje `tools/models/extract_animations.py`.
 
 ## Styl
 
