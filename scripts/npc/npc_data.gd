@@ -49,9 +49,9 @@ const PEOPLE := {
 		"name": "Mietek Szybki",
 		"look": {"top": Color("5f6b45"), "legs": Color("5a4a3a"), "hair": Color("6b6660"), "hat": Color("7d3b34"), "beard": true, "bag": true},
 		"lines": {
-			"greet": ["Ta puszka przy ławce? Moja. Ja ją wczoraj widziałem.", "Północ wsi jest moja, południe też. Reszta do dogadania.", "Kierowniku, masz pożyczyć dwa złote?"],
+			"greet": ["Ta puszka przy ławce? Moja. Ja ją wczoraj widziałem.", "Północ wsi jest moja, południe też. Reszta do dogadania.", "Kierowniku, masz pożyczyć dwójkę?"],
 			"beaten": ["Eee, ja ją pierwszy zauważyłem!", "Młode to, szybkie, bez szacunku."],
-			"robbed": ["Gdzie moje puszki?! Tu stały!", "Złodziej na wsi! Znaczy, drugi złodziej!"],
+			"robbed": ["Gdzie moje puszki?! Tu stały!", "Złodziej na wsi! Znaczy, konkurencja!"],
 		},
 	},
 	&"dog": {

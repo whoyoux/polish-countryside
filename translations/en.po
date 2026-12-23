@@ -632,3 +632,210 @@ msgstr "License: %s"
 
 msgid "Pokaż pełne teksty licencji komponentów"
 msgstr "Show full component license texts"
+
+# --- Sklep „Magda”
+msgid "Harnaś"
+msgstr "Harnaś"
+
+msgid "Żubr"
+msgstr "Żubr"
+
+msgid "Małpka"
+msgstr "Pocket vodka"
+
+msgid "Bułka"
+msgstr "Bread roll"
+
+msgid "Kiełbasa"
+msgstr "Sausage"
+
+msgid "Wino marki Wino"
+msgstr "Wine-brand Wine"
+
+msgid "SKLEP „MAGDA”"
+msgstr "MAGDA'S SHOP"
+
+msgid "PIWO • WINO • SKUP PUSZEK"
+msgstr "BEER • WINE • CANS BOUGHT"
+
+msgid "NA ZESZYT NIE DAJEMY"
+msgstr "NO TABS, NO CREDIT"
+
+
+# --- Mieszkańcy
+msgid "Pani Magda"
+msgstr "Mrs. Magda"
+
+msgid "No, słucham, co podać? Tylko nie chuchaj na bułki."
+msgstr "Yes, what'll it be? Just don't breathe on the rolls."
+
+msgid "O, stały klient. Wycieraj buty."
+msgstr "Oh, a regular. Wipe your shoes."
+
+msgid "Harnaś w promocji. Znaczy w normalnej cenie, ale z uśmiechem."
+msgstr "Harnaś is on sale. I mean, regular price, but with a smile."
+
+msgid "Na zeszyt nie daję. Zeszyt się skończył w dziewięćdziesiątym ósmym."
+msgstr "No tabs. The tab book ran out in ninety-eight."
+
+msgid "Brakuje ci. Idź pozbieraj puszki, rower też ma kosz."
+msgstr "You're short. Go pick up some cans."
+
+msgid "Ty już masz dość. Usiądź na ławce, policz do dziesięciu, jak umiesz."
+msgstr "You've had enough. Sit on the bench and count to ten, if you can."
+
+msgid "Lada jest tutaj. Tam to jest lodówka."
+msgstr "The counter is over here. That's the fridge."
+
+msgid "Proszę. Puszkę przynieś, kaucja czeka."
+msgstr "There you go. Bring the can back, the deposit is waiting."
+
+msgid "Na zdrowie. I nie pod sklepem, bo dzielnicowy łazi."
+msgstr "Cheers. And not in front of the shop, the constable's about."
+
+msgid "Pięćdziesiąt groszy sztuka, zgniecione po dychu. Licz ze mną."
+msgstr "Fifty groszy each, ten for crushed ones. Count with me."
+
+msgid "Ty to pół wsi wysprzątałeś."
+msgstr "You've cleaned up half the village."
+
+msgid "Dzielnicowy Pałka"
+msgstr "Constable Pałka"
+
+msgid "Dokumenty są? Domyślałem się."
+msgstr "Got any ID? Thought not."
+
+msgid "Ja tu tylko patroluję. Ale patrzę."
+msgstr "I'm only on patrol. But I'm watching."
+
+msgid "Co w tej reklamówce tak brzęczy?"
+msgstr "What's rattling in that bag?"
+
+msgid "Spożywanie w miejscu publicznym. Mandacik."
+msgstr "Drinking in public. That's a fine."
+
+msgid "Slalom na prostej drodze? To będzie mandat."
+msgstr "Zigzagging on a straight road? That'll be a fine."
+
+msgid "Pusto w kieszeni? To pouczenie. Długie."
+msgstr "Empty pockets? Then a lecture. A long one."
+
+msgid "Zapiszę. Ja mam dobrą pamięć i słaby długopis."
+msgstr "I'll write it down. I have a good memory and a bad pen."
+
+msgid "Ksiądz Marian"
+msgstr "Father Marian"
+
+msgid "Szczęść Boże. Dawno cię na mszy nie było. Tak ze dwadzieścia lat."
+msgstr "God bless. Haven't seen you at Mass in a while. Twenty years or so."
+
+msgid "Puszki z tacy proszę zostawić."
+msgstr "Please leave the collection plate alone."
+
+msgid "Wytrzymasz trochę na trzeźwo, dam ci parę groszy. Co ty na to?"
+msgstr "Stay sober for a while and I'll give you some money. How about it?"
+
+msgid "Parafia dołoży, tylko odstaw butelkę."
+msgstr "The parish will chip in, just put the bottle down."
+
+msgid "Dotrzymałeś słowa! Proszę, zasłużyłeś."
+msgstr "You kept your word! Here, you've earned it."
+
+msgid "A jednak cuda się zdarzają."
+msgstr "So miracles do happen."
+
+msgid "Czuję chmiel, synu. Umowa była inna."
+msgstr "I smell hops, my child. That wasn't the deal."
+
+msgid "No cóż. Spróbujemy znowu jutro."
+msgstr "Oh well. We'll try again tomorrow."
+
+msgid "Mietek Szybki"
+msgstr "Quick Mietek"
+
+msgid "Ta puszka przy ławce? Moja. Ja ją wczoraj widziałem."
+msgstr "That can by the bench? Mine. I saw it yesterday."
+
+msgid "Północ wsi jest moja, południe też. Reszta do dogadania."
+msgstr "The north of the village is mine, and so is the south. The rest is negotiable."
+
+msgid "Kierowniku, masz pożyczyć dwójkę?"
+msgstr "Hey boss, can you lend me a couple of zlotys?"
+
+msgid "Eee, ja ją pierwszy zauważyłem!"
+msgstr "Hey, I spotted it first!"
+
+msgid "Młode to, szybkie, bez szacunku."
+msgstr "Young, fast, no respect."
+
+msgid "Gdzie moje puszki?! Tu stały!"
+msgstr "Where are my cans?! They were right here!"
+
+msgid "Złodziej na wsi! Znaczy, konkurencja!"
+msgstr "A thief in the village! I mean, competition!"
+
+msgid "Burek"
+msgstr "Burek"
+
+msgid "Hau!"
+msgstr "Woof!"
+
+msgid "Wrrr..."
+msgstr "Grrr..."
+
+msgid "HAU HAU HAU!"
+msgstr "WOOF WOOF WOOF!"
+
+msgid "WRRRAU!"
+msgstr "GRRRAWR!"
+
+msgid "Hau... (wraca do budy)"
+msgstr "Woof... (goes back to the kennel)"
+
+msgid "Pani Halina"
+msgstr "Mrs. Halina"
+
+msgid "Ja nic nie mówię, ale Kowalska znowu nową firankę ma."
+msgstr "I'm not saying anything, but Kowalska has new curtains again."
+
+msgid "Widziałam cię wczoraj za przystankiem. Wszystko widziałam."
+msgstr "I saw you behind the bus stop yesterday. I saw everything."
+
+msgid "Kury mi nie widziałeś? Ruda taka, z charakterem."
+msgstr "Have you seen my hen? Ginger, with an attitude."
+
+msgid "Pan Zdzisiek"
+msgstr "Mr. Zdzisiek"
+
+msgid "Drewno samo się nie porąbie. Ja próbowałem czekać."
+msgstr "Firewood won't chop itself. I tried waiting."
+
+msgid "Ciągnik stoi od marca. Ale jak ruszy, to zobaczysz."
+msgstr "The tractor hasn't moved since March. But once it does, you'll see."
+
+msgid "Za stodołą leży trochę butelek. Nie moje, bo puste."
+msgstr "There are some bottles behind the barn. Not mine, they're empty."
+
+msgid "Sołtys Bogdan"
+msgstr "Mayor Bogdan"
+
+msgid "Będzie nowy chodnik. Mówię to od trzech kadencji."
+msgstr "There will be a new pavement. I've been saying so for three terms."
+
+msgid "Puszki zbierasz? Bardzo ekologicznie. Wpiszę do sprawozdania."
+msgstr "Collecting cans? Very green. I'll put it in the report."
+
+msgid "W tym roku dożynki bez incydentów. Patrzę na ciebie."
+msgstr "No incidents at this year's harvest festival. I'm looking at you."
+
+msgid "Babcia Jadzia"
+msgstr "Granny Jadzia"
+
+msgid "Chudy taki. Zjadłbyś coś, a nie tylko pił."
+msgstr "So skinny. You should eat something, not just drink."
+
+msgid "Mój świętej pamięci Staszek też tak chodził. Zygzakiem."
+msgstr "My late Staszek used to walk like that too. In zigzags."
+
+msgid "Pomodlę się za ciebie. Za tamtego Mietka też, ale krócej."
+msgstr "I'll pray for you. For that Mietek too, but shorter."
