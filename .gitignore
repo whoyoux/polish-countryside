@@ -1,0 +1,19 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+
+# Buildy
+builds/
+
+# GodotSteam: pobierany skryptem tools/fetch_godotsteam.sh
+addons/godotsteam/
+
+# Mono
+.mono/
+data_*/
+mono_crash.*.json
+
+# System
+.DS_Store
+Thumbs.db

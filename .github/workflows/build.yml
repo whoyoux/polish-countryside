@@ -1,0 +1,170 @@
+# Buduje gre na runnerze Linux (najtanszy, mnoznik minut 1x). Linux eksportuje wersje na Windows i macOS.
+# - push do main: testy (tools/check.sh) i wersja na Windows jako artefakt na 3 dni,
+# - tag v*: Windows i macOS jako wydanie na GitHubie (tag z myslnikiem to wersja probna).
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Nowy push przerywa poprzedni, jeszcze trwajacy build tej samej galezi.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+  # SHA-512 pliku SHA512-SUMS.txt z wydania 4.7.2-stable.
+  GODOT_SUMS_SHA512: e5a0b2214c7409871add5171b0d1f91a5018b3ea7eabacdae1c608a1381e5f2542b26fc4f6d3aecac02281802a258d412741277ec113fba4b6634a62773482b1
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache Godota i szablonow
+        id: godot-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-win-mac
+
+      - name: Pobierz Godota i szablony eksportu
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          editor="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          echo "$GODOT_SUMS_SHA512  SHA512-SUMS.txt" | sha512sum -c -
+          curl -fsSL --retry 3 -o "$editor.zip" "$base/$editor.zip"
+          curl -fsSL --retry 3 -o "$templates" "$base/$templates"
+          grep -E "^[0-9a-f]{128}  ($editor\.zip|$templates)\$" SHA512-SUMS.txt > wanted.txt
+          test "$(wc -l < wanted.txt)" -eq 2
+          sha512sum -c wanted.txt
+          unzip -q "$editor.zip"
+          install -D -m 755 "$editor" "$HOME/.local/bin/godot"
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          # Tylko szablony Windows i macOS, reszta paczki to setki MB niepotrzebnych plikow.
+          unzip -q -j "$templates" 'templates/windows_*_x86_64*' templates/macos.zip templates/version.txt -d "$dest"
+
+      - name: Cache zaimportowanych zasobow
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .godot/imported
+          # project.godot tez, bo zmienia import (np. kompresja tekstur dla macOS).
+          # Tylko dokladne trafienie: stary cache po zmianie ustawien importu zostawial w paczce
+          # modele wskazujace na usuniete tekstury i gra padala przy starcie.
+          key: import-v2-${{ env.GODOT_VERSION }}-${{ hashFiles('assets/**', '**/*.import', 'project.godot') }}
+
+      - name: Sprawdz gre
+        # Celowo przed pobraniem GodotSteam: projekt ma dzialac po IP takze bez niego.
+        run: bash tools/check.sh godot
+
+      - name: Cache GodotSteam
+        id: steam-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: addons/godotsteam
+          key: godotsteam-${{ hashFiles('tools/fetch_godotsteam.sh') }}
+
+      - name: Pobierz GodotSteam
+        if: steps.steam-cache.outputs.cache-hit != 'true'
+        run: bash tools/fetch_godotsteam.sh
+
+      - name: Wpisz wersje z tagu
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          sed -i "s|^config/version=.*|config/version=\"${TAG#v}\"|" project.godot
+          grep -Fx "config/version=\"${TAG#v}\"" project.godot
+          # Wersja tez w plikach wykonywalnych: Windows chce x.y.z.w, macOS x.y.z i numer kompilacji.
+          V="${TAG#v}"
+          sed -i "s|^application/file_version=.*|application/file_version=\"${V}.0\"|; s|^application/product_version=.*|application/product_version=\"${V}.0\"|" export_presets.cfg
+          sed -i "s|^application/short_version=.*|application/short_version=\"${V}\"|; s|^application/version=.*|application/version=\"${GITHUB_RUN_NUMBER}\"|" export_presets.cfg
+          grep -E "file_version|short_version" export_presets.cfg
+
+      - name: Zaimportuj zasoby
+        # Import w trybie headless moze zwrocic blad mimo poprawnego wyniku, wiec liczy sie plik z cache.
+        run: |
+          godot --headless --path . --import || true
+          test -f .godot/global_script_class_cache.cfg
+
+      - name: Zbuduj wersje na Windows
+        run: |
+          set -euo pipefail
+          mkdir -p builds/windows
+          godot --headless --path . --export-release "Windows Desktop" builds/windows/PolishContryside.exe
+          test -s builds/windows/PolishContryside.exe
+          test -s builds/windows/PolishContryside.pck
+          test -f builds/windows/steam_api64.dll
+          cp addons/godotsteam/license.md builds/windows/GodotSteam-license.md
+          ls -la builds/windows
+
+      - name: Sprawdz, czy paczka sie laduje
+        # Uruchamia gotowa paczke bez okna i bez Steama (na Linuksie nie ma GodotSteam, wiec bledy
+        # o Steamie sa oczekiwane). Brakujacy zasob konczy build bledem.
+        run: |
+          godot --headless --main-pack builds/windows/PolishContryside.pck --quit-after 300 -- --no-steam > smoke.log 2>&1 || true
+          if grep -E "Can't load dependency|Failed loading resource|Resource file not found" smoke.log; then
+            echo "::error::Paczka ma brakujace zasoby"
+            exit 1
+          fi
+
+      - name: Przekaz build na Windows
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PolishContryside-Windows-${{ github.sha }}
+          path: builds/windows/
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Zbuduj wersje na macOS
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          mkdir -p builds/macos
+          godot --headless --path . --export-release "macOS" builds/macos/PolishContryside-macOS.zip
+          test -s builds/macos/PolishContryside-macOS.zip
+
+      - name: Opublikuj wydanie
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          (cd builds/windows && zip -q -r ../PolishContryside-Windows.zip .)
+          cp builds/macos/PolishContryside-macOS.zip builds/PolishContryside-macOS.zip
+          cat > notes.md <<EOF
+          Polish Contryside $TAG.
+
+          **Windows:** pobierz \`PolishContryside-Windows.zip\`, rozpakuj do jednego folderu i uruchom \`PolishContryside.exe\` przy włączonym Steamie. Jeśli pojawi się SmartScreen, wybierz **Więcej informacji**, a potem **Uruchom mimo to**.
+
+          **macOS:** pobierz \`PolishContryside-macOS.zip\`, rozpakuj i uruchom aplikację. Nie ma podpisu Apple, więc przy pierwszym uruchomieniu otwórz **Ustawienia systemowe → Prywatność i ochrona** i wybierz **Otwórz mimo to**.
+          EOF
+          flags=()
+          case "$TAG" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" builds/PolishContryside-Windows.zip builds/PolishContryside-macOS.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Polish Contryside $TAG" --notes-file notes.md "${flags[@]}"

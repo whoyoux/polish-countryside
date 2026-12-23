@@ -83,9 +83,10 @@ Kod też idzie prosto na `main`, bez pull requestów. Wypychaj często i małymi
    git rebase origin/main
    ```
 
-2. Sprawdź, że gra się uruchamia, i wypchnij:
+2. Sprawdź grę i wypchnij, tylko jeśli wszystko przeszło:
 
    ```bash
+   tools/check.sh
    git push origin HEAD:main
    ```
 

@@ -1,0 +1,7 @@
+# Te same konce linii na Windowsie, macOS i Linuksie. Bez tego skrypty .sh psuja sie na Windowsie.
+* text=auto eol=lf
+*.glb binary
+*.bin binary
+*.png binary
+*.ogg binary
+*.ttf binary

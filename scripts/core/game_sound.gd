@@ -1,0 +1,112 @@
+class_name GameSound
+extends RefCounted
+## Dzwieki w swiecie gry (Kenney "Impact Sounds", CC0). Kazdy rodzaj to kilka nagran losowanych
+## z lekko inna wysokoscia, zeby kroki nie brzmialy jak automat. Dzwiek gra w miejscu zdarzenia.
+
+enum Kind { STEP_WOOD, STEP_GRASS, LAND, ITEM_PICK, ITEM_KNOCK, ITEM_BUMP, HIT }
+
+## Nazwy plikow w assets/sounds/game bez numeru (np. footstep_wood_000.ogg).
+const FILES := {
+	Kind.STEP_WOOD: "footstep_wood",
+	Kind.STEP_GRASS: "footstep_grass",
+	Kind.LAND: "impact_soft_medium",
+	Kind.ITEM_PICK: "impact_wood_light",
+	Kind.ITEM_KNOCK: "impact_wood_medium",
+	Kind.ITEM_BUMP: "impact_wood_light",
+	Kind.HIT: "impact_punch_medium",
+}
+const LEVELS_DB := {
+	Kind.STEP_WOOD: -10.0, Kind.STEP_GRASS: -8.0, Kind.LAND: -8.0, Kind.ITEM_PICK: -8.0,
+	Kind.ITEM_KNOCK: -4.0, Kind.ITEM_BUMP: -6.0, Kind.HIT: -2.0,
+}
+const VARIANTS := 5
+const PITCH_RANGE := 1.1
+## Dalej niz tyle metrow dzwieku nie slychac.
+const MAX_DISTANCE := 30.0
+
+static var _streams := {}
+
+
+static func _stream(kind: Kind) -> AudioStream:
+	if not _streams.has(kind):
+		var randomizer := AudioStreamRandomizer.new()
+		randomizer.random_pitch = PITCH_RANGE
+		for i in VARIANTS:
+			var path := "res://assets/sounds/game/%s_%03d.ogg" % [FILES[kind], i]
+			if ResourceLoader.exists(path):
+				randomizer.add_stream(-1, load(path))
+		_streams[kind] = randomizer
+	return _streams[kind]
+
+
+static func preload_all() -> void:
+	for kind: Kind in FILES:
+		_stream(kind)
+
+
+## Pula odtwarzaczy: dzwieki nie tworza nowych wezlow. Gdy wszystkie graja, nowy dzwiek zabiera
+## najstarszy glos, a kroki (najmniej wazne) wtedy po prostu nie graja.
+const VOICES := 32
+## Kroki dalej niz tyle metrow od kamery nie graja wcale (duzo postaci naraz).
+const STEP_HEAR_DISTANCE := 16.0
+
+static var _pool: Array[AudioStreamPlayer3D] = []
+static var _next := 0
+
+
+static func _ensure_pool(tree: SceneTree) -> bool:
+	if not _pool.is_empty() and is_instance_valid(_pool[0]):
+		return true
+	var parent := tree.current_scene if tree.current_scene != null else tree.root
+	if parent == null:
+		return false
+	_pool.clear()
+	var holder := Node.new()
+	holder.name = "GameSoundPool"
+	holder.process_mode = Node.PROCESS_MODE_ALWAYS
+	parent.add_child(holder)
+	for i in VOICES:
+		var voice := AudioStreamPlayer3D.new()
+		voice.unit_size = 4.0
+		voice.max_distance = MAX_DISTANCE
+		voice.attenuation_filter_cutoff_hz = 20500.0
+		voice.bus = SettingsOptions.BUS_SFX
+		holder.add_child(voice)
+		_pool.append(voice)
+	return true
+
+
+static func _is_step(kind: Kind) -> bool:
+	return kind == Kind.STEP_WOOD or kind == Kind.STEP_GRASS
+
+
+## `gain_db` dodaje sie do poziomu rodzaju, np. cichszy krok wlasnej postaci albo slabsze uderzenie.
+## `pitch` obniza albo podnosi caly dzwiek.
+static func play(kind: Kind, where: Node3D, position: Vector3, gain_db := 0.0, pitch := 1.0) -> void:
+	if where == null or not where.is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	if not _ensure_pool(where.get_tree()):
+		return
+	var step := _is_step(kind)
+	if step:
+		var camera := where.get_viewport().get_camera_3d()
+		if camera != null and camera.global_position.distance_to(position) > STEP_HEAR_DISTANCE:
+			return
+	var voice: AudioStreamPlayer3D = null
+	for i in VOICES:
+		var candidate := _pool[(_next + i) % VOICES]
+		if not candidate.playing:
+			voice = candidate
+			_next = (_next + i + 1) % VOICES
+			break
+	if voice == null:
+		if step:
+			return
+		voice = _pool[_next]
+		_next = (_next + 1) % VOICES
+	voice.stop()
+	voice.stream = _stream(kind)
+	voice.volume_db = LEVELS_DB[kind] + gain_db
+	voice.pitch_scale = pitch
+	voice.global_position = position
+	voice.play()

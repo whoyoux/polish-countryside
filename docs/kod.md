@@ -1,0 +1,40 @@
+# Jak zbudowany jest kod
+
+## Zasada działania sieci
+
+Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer buduje ten sam świat sam, a przez sieć idą tylko zmiany.
+
+- **Ruch:** każdy gracz liczy swoją postać i wysyła jej stan. Pozostałe postaci na ekranie to kukiełki, które płynnie podążają za odebranym stanem.
+- **Przedmioty:** o tym, kto trzyma przedmiot, decyduje gospodarz. Lot i upadek liczy ten, kto ostatnio go trzymał, a reszta to odtwarza.
+- **Wspólny stan gry** (punkty, czas, zadania): ma go trzymać gospodarz. Goście wysyłają prośby, gospodarz rozsyła wynik.
+- **Dołączanie w trakcie gry:** nowy gracz musi dostać aktualny stan. Każda nowa rzecz w świecie potrzebuje więc wiadomości ze stanem początkowym, tak jak `sync` w `items.gd`.
+- Wiadomości przechodzą przez `Net`, a nie przez węzły świata, bo dołączający gracz nie ma jeszcze świata.
+
+## Gdzie co jest
+
+| Pliki | Co robią |
+|---|---|
+| `scripts/core/main.gd` | Przełącza menu i świat, obsługuje parametry uruchomienia (lista na górze pliku) |
+| `scripts/core/net.gd` | Sesja, lista graczy, wiadomości |
+| `scripts/core/steam_service.gd` | Konto Steam, lobby, zaproszenia |
+| `scripts/core/voice.gd` | Czat głosowy |
+| `scripts/core/settings.gd`, `settings_options.gd` | Ustawienia i ich zapis |
+| `scripts/player/player.gd` | Ruch, kamera, podnoszenie i rzucanie, kukiełki |
+| `scripts/items/` | Przedmioty i ich synchronizacja |
+| `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana |
+| `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`) |
+| `scripts/village/`, `scripts/gameplay/` | Mapa wsi i zasady gry (etap E02), jeszcze niepodłączone do świata gry |
+| `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry |
+
+`Settings`, `SteamService`, `Net`, `UiSound` i `Voice` są dostępne z każdego skryptu (autoload).
+
+## Jak coś dodać
+
+- **Przedmiot:** nowy plik z klasą dziedziczącą po `Item` (wzór: `scripts/items/crate.gd`), wpis w `Items.make()` i miejsce na mapie w `Field.ITEMS`.
+- **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.
+- **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
+- **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.
+- **Model, dźwięk albo czcionka:** tylko z licencją, która pozwala na użycie w grze. Dopisz autora w `scripts/ui/credits_panel.gd` i w [licencje.md](licencje.md).
+- **Test:** plik `tests/<folder>/test_<nazwa>.gd` (skrypt `extends SceneTree`, który kończy się przez `quit(0)` albo `quit(1)`). `tools/check.sh` uruchomi go sam. Zachowanie w grze i przez sieć dopisz w `tests/game/`: testy sieciowe same uruchamiają kilka kopii gry i porównują, co widzi każda z nich.
+
+Po zmianie wiadomości wysyłanych przez sieć podnieś `PROTOCOL` w `steam_service.gd`. Dzięki temu gracze ze starszą wersją nie dołączą do niezgodnej gry.

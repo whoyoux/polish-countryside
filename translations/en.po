@@ -1,0 +1,634 @@
+# Angielskie tlumaczenie. Kluczem (msgid) jest polski tekst z kodu, patrz scripts/core/lang.gd.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+# --- Ruch i klawisze
+msgid "Do przodu"
+msgstr "Forward"
+
+msgid "Do tyłu"
+msgstr "Back"
+
+msgid "W lewo"
+msgstr "Left"
+
+msgid "W prawo"
+msgstr "Right"
+
+msgid "Skok"
+msgstr "Jump"
+
+msgid "Kucanie"
+msgstr "Crouch"
+
+msgid "Podnieś i postaw"
+msgstr "Pick up and place"
+
+msgid "Użyj"
+msgstr "Use"
+
+msgid "Rzuć"
+msgstr "Throw"
+
+msgid "Mów (czat głosowy)"
+msgstr "Talk (voice chat)"
+
+msgid "Pauza"
+msgstr "Pause"
+
+msgid "Spacja"
+msgstr "Space"
+
+msgid "Góra"
+msgstr "Up"
+
+msgid "Dół"
+msgstr "Down"
+
+msgid "Lewo"
+msgstr "Left arrow"
+
+msgid "Prawo"
+msgstr "Right arrow"
+
+msgid "LPM"
+msgstr "LMB"
+
+msgid "PPM"
+msgstr "RMB"
+
+msgid "ŚPM"
+msgstr "MMB"
+
+msgid "Kółko w górę"
+msgstr "Wheel up"
+
+msgid "Kółko w dół"
+msgstr "Wheel down"
+
+msgid "Mysz 4"
+msgstr "Mouse 4"
+
+msgid "Mysz 5"
+msgstr "Mouse 5"
+
+msgid "Mysz %d"
+msgstr "Mouse %d"
+
+# --- Siec i Steam
+msgid "Gracz"
+msgstr "Player"
+
+msgid "Nie można otworzyć portu %d."
+msgstr "Cannot open port %d."
+
+msgid "Nie można połączyć się z %s."
+msgstr "Cannot connect to %s."
+
+msgid "Nie udało się uruchomić gry przez Steam (%s)."
+msgstr "Could not start the game through Steam (%s)."
+
+msgid "Nie udało się połączyć z gospodarzem (%s)."
+msgstr "Could not connect to the host (%s)."
+
+msgid "Gra jest pełna."
+msgstr "The game is full."
+
+msgid "Nie udało się połączyć z gospodarzem."
+msgstr "Could not connect to the host."
+
+msgid "Gospodarz zakończył grę."
+msgstr "The host ended the game."
+
+msgid "Utracono połączenie z gospodarzem."
+msgstr "Lost connection to the host."
+
+msgid "Steam nie jest uruchomiony."
+msgstr "Steam is not running."
+
+msgid "Gra w naszą grę"
+msgstr "Playing our game"
+
+msgid "W innej grze"
+msgstr "In another game"
+
+msgid "Steam nie utworzył lobby (kod %d)."
+msgstr "Steam did not create the lobby (code %d)."
+
+msgid "To lobby już nie istnieje."
+msgstr "This lobby no longer exists."
+
+msgid "To lobby ma inną wersję gry."
+msgstr "This lobby runs a different game version."
+
+msgid "Nie masz dostępu do tego lobby."
+msgstr "You do not have access to this lobby."
+
+msgid "Lobby jest pełne."
+msgstr "The lobby is full."
+
+msgid "Steam zgłosił nieoczekiwany błąd."
+msgstr "Steam reported an unexpected error."
+
+msgid "Zostałeś zbanowany w tym lobby."
+msgstr "You are banned from this lobby."
+
+msgid "Lobby jest tylko dla znajomych gospodarza."
+msgstr "The lobby is only for the host's friends."
+
+msgid "Lobby jest zamknięte, gra już trwa."
+msgstr "The lobby is closed, the game has already started."
+
+msgid "Nie udało się dołączyć (kod %d)."
+msgstr "Could not join (code %d)."
+
+# --- Gra
+msgid "Podnieś %s"
+msgstr "Pick up %s"
+
+msgid "Upuść"
+msgstr "Drop"
+
+msgid "Postaw"
+msgstr "Place"
+
+msgid "Postaw na ziemi"
+msgstr "Place on the ground"
+
+msgid "skrzynkę"
+msgstr "the crate"
+
+msgid "kufel"
+msgstr "the mug"
+
+msgid "przedmiot"
+msgstr "the item"
+
+msgid "Mówisz"
+msgstr "You are talking"
+
+msgid "%d kl./s"
+msgstr "%d FPS"
+
+# --- Pauza i wyjscie
+msgid "Wróć do gry"
+msgstr "Back to game"
+
+msgid "Zaproś znajomych"
+msgstr "Invite friends"
+
+msgid "Wyjdź do menu"
+msgstr "Quit to menu"
+
+msgid "Gra jest zatrzymana."
+msgstr "The game is paused."
+
+msgid "Gra toczy się dalej u pozostałych."
+msgstr "The game goes on for everyone else."
+
+msgid "Zakończyć grę?"
+msgstr "End the game?"
+
+msgid "Wszyscy gracze wrócą do menu."
+msgstr "All players will return to the menu."
+
+msgid "Zakończ grę"
+msgstr "End game"
+
+# --- Menu
+msgid "Steam wyłączony"
+msgstr "Steam is off"
+
+msgid "Tylko znajomi"
+msgstr "Friends only"
+
+msgid "Publiczna"
+msgstr "Public"
+
+msgid "Kto może dołączyć do nowej gry"
+msgstr "Who can join the new game"
+
+msgid "Stwórz grę"
+msgstr "Create game"
+
+msgid "Dołącz do publicznej gry"
+msgstr "Join a public game"
+
+msgid "Ustawienia"
+msgstr "Settings"
+
+msgid "Twórcy"
+msgstr "Credits"
+
+msgid "Wyjdź"
+msgstr "Quit"
+
+msgid "wersja %s"
+msgstr "version %s"
+
+msgid "Gra po IP (testy)"
+msgstr "Play over IP (testing)"
+
+msgid "Schowaj"
+msgstr "Hide"
+
+msgid "Gra po IP"
+msgstr "Play over IP"
+
+msgid "Do testów na jednym komputerze albo w sieci lokalnej."
+msgstr "For testing on one computer or on a local network."
+
+msgid "Twój nick"
+msgstr "Your name"
+
+msgid "Hostuj"
+msgstr "Host"
+
+msgid "Dołącz"
+msgstr "Join"
+
+msgid "Publiczne gry"
+msgstr "Public games"
+
+msgid "Szukam gier…"
+msgstr "Looking for games…"
+
+msgid "Wróć"
+msgstr "Back"
+
+msgid "Odśwież"
+msgstr "Refresh"
+
+msgid "Nikt teraz nie gra publicznie. Stwórz własną grę albo odśwież za chwilę."
+msgstr "Nobody is playing publicly right now. Create your own game or refresh in a moment."
+
+msgid "Znalezione gry: %d"
+msgstr "Games found: %d"
+
+msgid "Gra bez nazwy"
+msgstr "Unnamed game"
+
+msgid "Łączenie…"
+msgstr "Connecting…"
+
+msgid "To potrwa chwilę."
+msgstr "This will take a moment."
+
+msgid "Anuluj"
+msgstr "Cancel"
+
+# --- Lobby
+msgid "Zaproś znajomych i zacznij, gdy wszyscy będą gotowi."
+msgstr "Invite your friends and start when everyone is ready."
+
+msgid "Zaznacz gotowość. Gospodarz zaczyna grę."
+msgstr "Mark yourself ready. The host starts the game."
+
+msgid "Wolne miejsce"
+msgstr "Free slot"
+
+msgid "Kto może dołączyć"
+msgstr "Who can join"
+
+msgid "Zaproś"
+msgstr "Invite"
+
+# "Wyjdź" z lobby, a nie z gry.
+msgctxt "lobby"
+msgid "Wyjdź"
+msgstr "Leave"
+
+msgid "Otwarto zaproszenia Steam"
+msgstr "Steam invites opened"
+
+msgid "Nie jestem gotowy"
+msgstr "Not ready"
+
+msgid "Gotowy"
+msgstr "Ready"
+
+msgid "Gotowe, czekamy na gospodarza"
+msgstr "Ready, waiting for the host"
+
+msgid "Już nie jesteś gotowy"
+msgstr "You are no longer ready"
+
+msgid "mówi"
+msgstr "talking"
+
+msgid "Gospodarz"
+msgstr "Host"
+
+msgid "Czeka"
+msgstr "Waiting"
+
+msgid "Znajomi"
+msgstr "Friends"
+
+msgid "Szukaj po nicku…"
+msgstr "Search by name…"
+
+msgid "Nikogo nie znaleziono."
+msgstr "Nobody found."
+
+msgid "Brak znajomych na Steamie."
+msgstr "No Steam friends."
+
+msgid "Wysłano"
+msgstr "Sent"
+
+msgid "Zaproszenie wysłane: %s"
+msgstr "Invite sent: %s"
+
+msgid "Nie udało się wysłać zaproszenia"
+msgstr "Could not send the invite"
+
+msgid "Najpierw wyjdź z tej gry, a potem przyjmij zaproszenie."
+msgstr "Leave this game first, then accept the invite."
+
+# --- Ustawienia
+msgid "Przywróć domyślne"
+msgstr "Restore defaults"
+
+msgid "Przywrócono domyślne ustawienia tej zakładki"
+msgstr "Defaults restored for this tab"
+
+msgid "Przywrócono domyślne."
+msgstr "Defaults restored."
+
+msgid "Gotowe"
+msgstr "Done"
+
+msgid "Grafika"
+msgstr "Graphics"
+
+msgid "Dźwięk"
+msgstr "Audio"
+
+msgid "Sterowanie"
+msgstr "Controls"
+
+msgid "Klawisze"
+msgstr "Keys"
+
+msgid "Wł."
+msgstr "On"
+
+msgid "Wył."
+msgstr "Off"
+
+msgid "Tak"
+msgstr "Yes"
+
+msgid "Nie"
+msgstr "No"
+
+msgid "Jakość"
+msgstr "Quality"
+
+msgid "Niska"
+msgstr "Low"
+
+msgid "Średnia"
+msgstr "Medium"
+
+msgid "Wysoka"
+msgstr "High"
+
+msgid "Cienie, wygładzanie krawędzi i efekty światła."
+msgstr "Shadows, anti-aliasing and light effects."
+
+msgid "Tryb okna"
+msgstr "Window mode"
+
+msgid "Okno"
+msgstr "Window"
+
+msgid "Bez ramki"
+msgstr "Borderless"
+
+msgid "Pełny"
+msgstr "Fullscreen"
+
+msgid "Bez zmian"
+msgstr "Unchanged"
+
+msgid "Rozmiar okna"
+msgstr "Window size"
+
+msgid "Działa tylko w trybie okna."
+msgstr "Works in window mode only."
+
+msgid "Synchronizacja pionowa"
+msgstr "V-Sync"
+
+msgid "Usuwa rwanie obrazu kosztem odrobiny opóźnienia."
+msgstr "Removes tearing at the cost of slight input lag."
+
+msgid "Bez limitu"
+msgstr "No limit"
+
+msgid "Limit klatek"
+msgstr "Frame limit"
+
+msgid "Automatyczna rozdzielczość"
+msgstr "Automatic resolution"
+
+msgid "Obniża rozdzielczość 3D, gdy karta graficzna nie nadąża."
+msgstr "Lowers the 3D resolution when the graphics card cannot keep up."
+
+msgid "Rozdzielczość 3D"
+msgstr "3D resolution"
+
+msgid "Ręcznie, gdy automat jest wyłączony."
+msgstr "Manual, when the automatic mode is off."
+
+msgid "Rozmiar interfejsu"
+msgstr "Interface size"
+
+msgid "Auto: według języka systemu."
+msgstr "Auto: follows the system language."
+
+msgid "Cienie"
+msgstr "Shadows"
+
+msgid "Cień słońca. Domyślnie według jakości."
+msgstr "Sun shadow. Follows quality by default."
+
+msgid "Według jakości"
+msgstr "By quality"
+
+msgid "Wyłączone"
+msgstr "Off"
+
+msgid "Niskie"
+msgstr "Low"
+
+msgid "Średnie"
+msgstr "Medium"
+
+msgid "Wysokie"
+msgstr "High"
+
+msgid "Wygładzanie krawędzi"
+msgstr "Anti-aliasing"
+
+msgid "2× i 4× to MSAA: ostrzej, ale wolniej."
+msgstr "2× and 4× are MSAA: sharper but slower."
+
+msgid "Licznik klatek"
+msgstr "FPS counter"
+
+msgid "W prawym dolnym rogu ekranu."
+msgstr "In the bottom right corner of the screen."
+
+msgid "Głośność"
+msgstr "Volume"
+
+msgid "Wszystkie dźwięki gry."
+msgstr "All game sounds."
+
+msgid "Efekty"
+msgstr "Effects"
+
+msgid "Kroki, uderzenia i przedmioty."
+msgstr "Footsteps, hits and items."
+
+msgid "Interfejs"
+msgstr "Interface"
+
+msgid "Kliknięcia przycisków i suwaków."
+msgstr "Button and slider clicks."
+
+msgid "Głośność głosów"
+msgstr "Voice volume"
+
+msgid "Jak głośno słychać innych graczy."
+msgstr "How loud other players are."
+
+msgid "Mikrofon"
+msgstr "Microphone"
+
+msgid "Pod klawiszem"
+msgstr "Push to talk"
+
+msgid "Otwarty"
+msgstr "Open"
+
+msgid "Wyłączony"
+msgstr "Off"
+
+msgid "Pod klawiszem mówisz, trzymając %s. Urządzenie wybierasz w Steam → Ustawienia → Głos."
+msgstr "With push to talk you speak while holding %s. Pick the device in Steam → Settings → Voice."
+
+msgid "Głośność mikrofonu"
+msgstr "Microphone volume"
+
+msgid "Jak głośno słyszą Cię inni gracze."
+msgstr "How loud other players hear you."
+
+msgid "Zakończ test"
+msgstr "Stop test"
+
+msgid "Usłysz siebie"
+msgstr "Hear yourself"
+
+msgid "Test mikrofonu"
+msgstr "Microphone test"
+
+msgid "Twój głos wraca do słuchawek, tak jak usłyszą go inni."
+msgstr "Your voice comes back to your headphones, as others will hear it."
+
+msgid "Wymaga Steama"
+msgstr "Requires Steam"
+
+msgid "Czat głosowy działa przez Steam."
+msgstr "Voice chat works through Steam."
+
+msgid "Czułość myszy"
+msgstr "Mouse sensitivity"
+
+msgid "Odwróć oś Y"
+msgstr "Invert Y axis"
+
+msgid "Pole widzenia"
+msgstr "Field of view"
+
+msgid "Wstrząsy kamery"
+msgstr "Camera shake"
+
+msgid "Np. przy lądowaniu po skoku."
+msgstr "For example when landing after a jump."
+
+msgid "Przytrzymaj"
+msgstr "Hold"
+
+msgid "Przełącz"
+msgstr "Toggle"
+
+msgid "Naciśnij klawisz…"
+msgstr "Press a key…"
+
+msgid "Naciśnij nowy klawisz albo przycisk myszy dla: %s. Esc anuluje."
+msgstr "Press a new key or mouse button for: %s. Esc cancels."
+
+msgid "Anulowano."
+msgstr "Cancelled."
+
+msgid "Klawisz zamieniony z akcją: %s."
+msgstr "Key swapped with: %s."
+
+msgid "Zapisano."
+msgstr "Saved."
+
+# --- Tworcy i licencje
+msgid "Twórcy i licencje"
+msgstr "Credits and licenses"
+
+msgid "Gra"
+msgstr "Game"
+
+msgid "whoyoux i Wiktorioos"
+msgstr "whoyoux and Wiktorioos"
+
+msgid "Grafika 3D"
+msgstr "3D art"
+
+msgid "Kay Lousberg, kaylousberg.com. Licencja CC0"
+msgstr "Kay Lousberg, kaylousberg.com. CC0 license"
+
+msgid "Kenney, kenney.nl. Licencja CC0"
+msgstr "Kenney, kenney.nl. CC0 license"
+
+msgid "Czcionka"
+msgstr "Font"
+
+msgid "The Fredoka Project Authors. SIL Open Font License 1.1, tekst niżej"
+msgstr "The Fredoka Project Authors. SIL Open Font License 1.1, text below"
+
+msgid "Technologia"
+msgstr "Technology"
+
+msgid "Juan Linietsky, Ariel Manzur i współtwórcy Godota. Licencja MIT, tekst niżej"
+msgstr "Juan Linietsky, Ariel Manzur and Godot contributors. MIT license, text below"
+
+msgid "GP Garcia, Chris Ridenour i współtwórcy. Licencja MIT, tekst niżej"
+msgstr "GP Garcia, Chris Ridenour and contributors. MIT license, text below"
+
+msgid "Valve Corporation. Steam i logo Steam są znakami towarowymi Valve Corporation"
+msgstr "Valve Corporation. Steam and the Steam logo are trademarks of Valve Corporation"
+
+msgid "Komponenty silnika"
+msgstr "Engine components"
+
+msgid "Godot zawiera biblioteki innych autorów. Ich noty i licencje:"
+msgstr "Godot includes libraries by other authors. Their notices and licenses:"
+
+msgid "Licencja: %s"
+msgstr "License: %s"
+
+msgid "Pokaż pełne teksty licencji komponentów"
+msgstr "Show full component license texts"

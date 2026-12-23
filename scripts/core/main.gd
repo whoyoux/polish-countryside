@@ -1,0 +1,153 @@
+extends Node
+## Scena glowna: menu albo swiat gry. Swiat powstaje, gdy gospodarz zacznie gre, i znika po wyjsciu
+## albo rozlaczeniu.
+##
+## Parametry do testow (po "--"):
+##   --no-steam           bez Steama, tylko gra po IP,
+##   --host               hostuje gre po IP (--port=N zmienia port),
+##   --join=127.0.0.1     dolacza po IP,
+##   --name=Nick          nick bez Steama,
+##   --auto-ready         gosc od razu zglasza gotowosc,
+##   --autostart=2        gospodarz zaczyna gre, gdy w lobby jest tylu graczy,
+##   --settings-path=plik osobny plik ustawien (zeby testy nie ruszaly ustawien gracza),
+##   --lang=pl|en         wymusza jezyk,
+##   --shot=plik.png      po --shot-delay sekundach (domyslnie 3) zapisuje zrzut ekranu i konczy,
+##   --menu-screen=settings|credits  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
+##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
+##   --open-pause, --show-mic        stany HUD-u do zrzutow,
+##   --test=solo|net|join|lost       testy z tests/game, uruchamia je tools/check.sh.
+
+const TESTS := "res://tests/game/%s_test.gd"
+
+var menu: MainMenu
+var world: World
+var hud: Hud
+var pause: PauseMenu
+var args := {}
+
+var _backdrop: MenuBackdrop
+
+
+func _ready() -> void:
+	# Menu i pauza dzialaja tez wtedy, gdy swiat stoi.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--"):
+			var parts := arg.substr(2).split("=", true, 1)
+			args[parts[0]] = parts[1] if parts.size() > 1 else ""
+	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
+	Player.test_control = args.has("test") or args.has("shot")
+	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	menu = MainMenu.new()
+	layer.add_child(menu)
+	_show_backdrop(true)
+	Net.game_started.connect(_on_game_started)
+	Net.session_ended.connect(_on_session_ended)
+	Net.players_changed.connect(_on_players_changed)
+	_run_args.call_deferred()
+
+
+func _run_args() -> void:
+	if args.has("test"):
+		var path := TESTS % args.test
+		# Testy nie trafiaja do wydanej gry (exclude_filter w export_presets.cfg).
+		if not ResourceLoader.exists(path):
+			push_error("Nie ma testu: %s" % args.test)
+			get_tree().quit(1)
+			return
+		var test: Node = (load(path) as GDScript).new()
+		test.set("main", self)
+		# Stala nazwa, bo testy sieciowe wolaja sie nawzajem przez RPC po sciezce wezla.
+		test.name = "Test"
+		add_child(test)
+		return
+	match String(args.get("menu-screen", "")):
+		"settings":
+			menu.show_settings()
+		"credits":
+			menu.show_credits()
+	var port := int(args.get("port", Net.DEFAULT_PORT))
+	if args.has("host"):
+		menu.host_ip(port)
+	elif args.has("join"):
+		menu.join_ip(String(args.join) if not String(args.join).is_empty() else "127.0.0.1", port)
+	if args.has("shot"):
+		_take_shot(String(args.shot))
+
+
+func _show_backdrop(shown: bool) -> void:
+	if shown and _backdrop == null:
+		_backdrop = MenuBackdrop.new()
+		add_child(_backdrop)
+	elif not shown and _backdrop != null:
+		# Od razu z drzewa: tlo i swiat to ta sama polana, wiec nie moga istniec naraz.
+		remove_child(_backdrop)
+		_backdrop.queue_free()
+		_backdrop = null
+
+
+# --- Sesja ----------------------------------------------------------------------
+
+func _on_players_changed() -> void:
+	if args.has("auto-ready") and Net.is_online() and not Net.is_host() and Net.players.has(Net.local_id()) and not Net.players[Net.local_id()].ready:
+		Net.set_ready(true)
+	if args.has("autostart") and not Net.in_game and Net.players.size() >= int(args.autostart) and Net.can_start():
+		Net.start_game.call_deferred()
+
+
+func _on_game_started() -> void:
+	if world != null:
+		return
+	menu.visible = false
+	_show_backdrop(false)
+	world = World.new()
+	world.name = "World"
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(world)
+	hud = Hud.new()
+	hud.world = world
+	hud.force_mic = args.has("show-mic")
+	add_child(hud)
+	pause = PauseMenu.new()
+	add_child(pause)
+	if args.has("view"):
+		_place_for_view(String(args.view).split_floats(","))
+	if args.has("open-pause"):
+		pause.open()
+
+
+func _on_session_ended(message: String) -> void:
+	for node: Node in [pause, hud, world]:
+		if node != null:
+			remove_child(node)
+			node.queue_free()
+	pause = null
+	hud = null
+	world = null
+	Player.menu_open = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_show_backdrop(true)
+	menu.visible = true
+	menu.show_message(message)
+
+
+# --- Zrzuty ekranu --------------------------------------------------------------
+
+func _place_for_view(view: PackedFloat64Array) -> void:
+	var player := world.local_player()
+	if player == null or view.size() < 2:
+		return
+	player.teleport(Vector3(view[0], 0.05, view[1]))
+	player.yaw = deg_to_rad(view[2]) if view.size() > 2 else 0.0
+	player.pitch = deg_to_rad(view[3]) if view.size() > 3 else 0.0
+
+
+func _take_shot(path: String) -> void:
+	await get_tree().create_timer(float(args.get("shot-delay", "3"))).timeout
+	await RenderingServer.frame_post_draw
+	var error := get_viewport().get_texture().get_image().save_png(path)
+	print("ZRZUT %s (%s), kl./s: %d" % [path, error_string(error), Engine.get_frames_per_second()])
+	get_tree().quit()
