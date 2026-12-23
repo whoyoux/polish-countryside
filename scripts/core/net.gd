@@ -224,12 +224,12 @@ func _slot_free(slot: int) -> bool:
 func _on_peer_connected(_id: int) -> void:
 	# Host czeka, az klient sie przedstawi (_hello). Klienci dostaja liste od hosta.
 	if multiplayer.is_server():
-		NetSession.shorten_timeout(multiplayer.multiplayer_peer, _id)
+		NetSession.tune_enet(multiplayer.multiplayer_peer, _id)
 
 
 func _on_connected_to_server() -> void:
 	var my_steam := SteamService.steam_id if mode == Mode.STEAM else 0
-	NetSession.shorten_timeout(multiplayer.multiplayer_peer, 1)
+	NetSession.tune_enet(multiplayer.multiplayer_peer, 1)
 	_hello.rpc_id(1, local_name(), my_steam)
 
 

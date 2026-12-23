@@ -21,13 +21,17 @@ static func slot_key(player_name: String, steam_id: int) -> String:
 	return "steam:%d" % steam_id if steam_id != 0 else "name:" + player_name
 
 
-static func shorten_timeout(peer: MultiplayerPeer, id: int) -> void:
+## ENet po zacieciu, na przyklad przy wczytywaniu swiata, przez kilka sekund sam wyrzuca pakiety z ruchem,
+## bo uznaje lacze za zapchane. Inni gracze stali wtedy w starym miejscu. Wysylamy malo, wiec to wylaczamy:
+## przy zerowym ostatnim parametrze ENet nigdy nie zaczyna ich wyrzucac.
+static func tune_enet(peer: MultiplayerPeer, id: int) -> void:
 	var enet := peer as ENetMultiplayerPeer
 	if enet == null:
 		return
 	var packet_peer := enet.get_peer(id)
 	if packet_peer != null:
 		packet_peer.set_timeout(TIMEOUT_FACTOR, TIMEOUT_MIN_MS, TIMEOUT_MAX_MS)
+		packet_peer.throttle_configure(5000, 32, 0)
 
 
 ## Wypycha wyslane wiadomosci i czeka chwile, zanim polaczenie zostanie zamkniete.
