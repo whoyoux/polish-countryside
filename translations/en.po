@@ -837,6 +837,246 @@ msgstr "My late Staszek used to walk like that too. In zigzags."
 msgid "Pomodlę się za ciebie. Za tamtego Mietka też, ale krócej."
 msgstr "I'll pray for you. For that Mietek too, but shorter."
 
+msgid "Bułki świeże. Jak na wczorajsze."
+msgstr "The rolls are fresh. For yesterday's."
+
+msgid "Polecam to, co zwykle. Czyli wyjść przed zamknięciem."
+msgstr "I recommend the usual. That is, leaving before we close."
+
+msgid "Reklamówka płatna. Rada darmowa: idź się umyj."
+msgstr "The bag costs extra. The advice is free: go wash yourself."
+
+msgid "Kolejka jest jednoosobowa, a ty i tak się wpychasz."
+msgstr "There's one person in the queue and you still cut in line."
+
+msgid "Piwo zimne, obsługa chłodna. Wszystko się zgadza."
+msgstr "The beer is cold and the service is chilly. All as it should be."
+
+msgid "Tylko oglądasz? To nie muzeum. Chociaż ser mamy zabytkowy."
+msgstr "Just looking? This isn't a museum. Though the cheese is a relic."
+
+msgid "Dobre chęci przyjmuję w poniedziałki. Dzisiaj tylko gotówka."
+msgstr "I take good intentions on Mondays. Today it's cash only."
+
+msgid "To jest guzik. Od koszuli. Twojej."
+msgstr "That's a button. From a shirt. Yours."
+
+msgid "Kartą? Chyba rowerową."
+msgstr "By card? Your library card, maybe."
+
+msgid "Mówisz do stojaka z gazetami. Ale on cię wysłucha."
+msgstr "You're talking to the newspaper rack. It's a good listener, though."
+
+msgid "Ty stoisz prosto, tylko sklep ci się przechyla, co?"
+msgstr "You're standing straight, it's the shop that's leaning, right?"
+
+msgid "Dzień dobry mówiłeś już trzy razy. Raz do lodówki."
+msgstr "You've said good morning three times now. Once to the fridge."
+
+msgid "Trzymaj prosto. Siebie też."
+msgstr "Keep it upright. Yourself too."
+
+msgid "Paragon weź na pamiątkę, bo innych wspomnień nie będzie."
+msgstr "Keep the receipt as a souvenir, you won't have any other memories."
+
+msgid "Ta jest jeszcze ciepła. Nie pytam."
+msgstr "This one's still warm. I'm not asking."
+
+msgid "Słychać cię było od przystanku. Dzwonisz jak kościół na sumę."
+msgstr "I heard you all the way from the bus stop. You jingle like church bells."
+
+msgid "Kaucja to jedyna wypłata, na którą się nie spóźniasz."
+msgstr "Deposit money is the only payday you're never late for."
+
+msgid "Prawo jazdy proszę. Wiem, że idziesz pieszo."
+msgstr "Driving licence, please. Yes, I know you're on foot."
+
+msgid "Widziałeś dziś kogoś podejrzanego? Poza lustrem."
+msgstr "Seen anyone suspicious today? Mirrors don't count."
+
+msgid "Nazwisko znam. Adres: ławka. Wszystko mam w notesie."
+msgstr "I know your name. Address: the bench. It's all in my notebook."
+
+msgid "Alkomat przy tobie poprosił o urlop."
+msgstr "The breathalyser saw you and asked for a holiday."
+
+msgid "Radiowóz w naprawie, więc pościg będzie pieszy. Zaczekasz na mnie?"
+msgstr "The patrol car's being fixed, so the chase will be on foot. Will you wait for me?"
+
+msgid "Cisza nocna jest od dwudziestej drugiej. U ciebie najlepiej od południa."
+msgstr "Quiet hours start at ten at night. For you, preferably at noon."
+
+msgid "Stał pan w miejscu niedozwolonym. Znaczy, leżał."
+msgstr "You were standing in a restricted area, sir. Well, lying down."
+
+msgid "Mandat jest jak chodnik od sołtysa. Tyle że prawdziwy."
+msgstr "A fine is like the mayor's new pavement. Except it's real."
+
+msgid "Tłumacz się, tłumacz. Zapiszę: „bełkot, dwie strony”."
+msgstr "Go on, explain yourself. I'll write down: \"gibberish, two pages\"."
+
+msgid "Nie masz? To przesłucham puszki w charakterze świadków."
+msgstr "Nothing? Then I'll question the cans as witnesses."
+
+msgid "Dobra, idź. Ale prosto, bo doliczę slalom."
+msgstr "Fine, go. But in a straight line, or I'll add a charge for the slalom."
+
+msgid "Wino mszalne jest policzone, synu. Od wczoraj dwa razy dziennie."
+msgstr "The altar wine is counted, my son. Twice a day, since yesterday."
+
+msgid "Spowiedź jest w sobotę. Dla ciebie zarezerwuję cały weekend."
+msgstr "Confession is on Saturday. For you I'll book the whole weekend."
+
+msgid "Widziałem cię na klęczkach! Ach, puszka się pod ławkę poturlała."
+msgstr "I saw you on your knees! Ah, a can rolled under the pew."
+
+msgid "Kazanie było o tobie. Bez nazwiska, ale wszyscy się obejrzeli."
+msgstr "The sermon was about you. I gave no name, but everyone turned around."
+
+msgid "Organista też fałszuje, a przychodzi. Zapraszam."
+msgstr "The organist is off-key too, and he still shows up. Do come."
+
+msgid "Wejdź, wejdź. Tylko reklamówkę zostaw, bo echo niesie."
+msgstr "Come in, come in. Just leave the bag, the echo carries."
+
+msgid "Świat powstał w sześć dni. Ty wytrzymaj jeden."
+msgstr "The world was made in six days. You just have to last one."
+
+msgid "Ty odstawisz piwo, ja odstawię kazanie. Uczciwie?"
+msgstr "You give up the beer, I'll give up the sermon. Fair?"
+
+msgid "Trzeźwy! Kościelny mi nie uwierzy."
+msgstr "Sober! The sexton will never believe me."
+
+msgid "Trzymaj. I nie wydaj tego tam, gdzie obaj wiemy."
+msgstr "Here you go. And don't spend it where we both know you will."
+
+msgid "Mówisz, że to syrop? Syrop nie ma pianki."
+msgstr "Cough syrup, you say? Syrup doesn't have a head on it."
+
+msgid "Pan Bóg wybacza. Skarbonka nie."
+msgstr "The Lord forgives. The collection box doesn't."
+
+msgid "Ja się nie spóźniłem. Ja jestem wcześniej na jutro."
+msgstr "I'm not late. I'm early for tomorrow."
+
+msgid "Pracowałem kiedyś. W czwartek. Do dziesiątej."
+msgstr "I had a job once. On a Thursday. Until ten."
+
+msgid "Znam się na gwiazdach. Ta duża to latarnia."
+msgstr "I know my stars. That big one's a street lamp."
+
+msgid "Mam plan pięcioletni. Od pięciu lat ten sam."
+msgstr "I have a five-year plan. Same one for five years now."
+
+msgid "Na diecie jestem. Między piwem a piwem nic nie jem."
+msgstr "I'm on a diet. I eat nothing between beers."
+
+msgid "Ja na tej ławce nie śpię. Ja jej pilnuję z zamkniętymi oczami."
+msgstr "I'm not sleeping on this bench. I'm guarding it with my eyes closed."
+
+msgid "Po Europie jeździłem. Palcem, ale po całej."
+msgstr "I've travelled all over Europe. With my finger, on a map, but all of it."
+
+msgid "Pamięć mam jak słoń. Tylko nie pamiętam, gdzie go zostawiłem."
+msgstr "I've got a memory like an elephant. I just can't remember where I left it."
+
+msgid "Ja się dopiero schylałem! To trwa, kolano mam zabytkowe."
+msgstr "I was still bending down! It takes time, my knee's an antique."
+
+msgid "Falstart! Ja jeszcze myślałem!"
+msgstr "False start! I was still thinking!"
+
+msgid "Spałem na jedno oko! Tylko nie na to, co trzeba."
+msgstr "I was sleeping with one eye open! Just the wrong one."
+
+msgid "Dzwonię na policję! Niech mi ktoś pożyczy telefon!"
+msgstr "I'm calling the police! Somebody lend me a phone!"
+
+msgid "Hau? (patrzy na reklamówkę)"
+msgstr "Woof? (eyes your bag)"
+
+msgid "Wrr... (ziewa w połowie)"
+msgstr "Grr... (yawns halfway through)"
+
+msgid "HAU! (to chyba było przekleństwo)"
+msgstr "WOOF! (that was probably a swear word)"
+
+msgid "Wrr... (udaje, że sam tak chciał)"
+msgstr "Grr... (pretends that was the plan)"
+
+msgid "Ja nie plotkuję. Ja informuję, tylko szybciej niż radio."
+msgstr "I don't gossip. I inform, only faster than the radio."
+
+msgid "Firanka sama mi się odsunęła. Trzeci raz dzisiaj."
+msgstr "The curtain moved by itself. Third time today."
+
+msgid "Nie pytam, skąd wracasz. Powiedz tylko, z kim i o której."
+msgstr "I'm not asking where you've been. Just tell me who with and what time."
+
+msgid "Lornetkę mam do ptaków. Akurat szedłeś jak bocian."
+msgstr "The binoculars are for birds. You just happened to be walking like a stork."
+
+msgid "Nikomu nie powiem. Najwyżej w sklepie i na przystanku."
+msgstr "I won't tell a soul. Only the shop and the bus stop."
+
+msgid "Sołtys ma nowe buty. Chodnika nie ma, a buty są."
+msgstr "The mayor's got new shoes. No pavement, but shoes he's got."
+
+msgid "Ciągnik nie jest zepsuty. On odpoczywa, tak samo jak ja."
+msgstr "The tractor isn't broken. It's resting, same as me."
+
+msgid "Po naprawie zostały mi trzy śruby. Znaczy, że były zbędne."
+msgstr "I had three bolts left after the repair. So they weren't needed."
+
+msgid "Płot się nie przewraca. On się kładzie, bo późno."
+msgstr "The fence isn't falling over. It's lying down, it's late."
+
+msgid "Miałem to zrobić jutro, ale wczoraj też tak mówiłem."
+msgstr "I was going to do it tomorrow, but I said that yesterday too."
+
+msgid "Sznurkiem naprawisz wszystko. A jak nie, to za krótki sznurek."
+msgstr "You can fix anything with string. If you can't, the string's too short."
+
+msgid "Pogoda będzie. Jaka, to się okaże."
+msgstr "There will be weather. What kind, we'll see."
+
+msgid "Droga jest równa. To auta mają krzywe koła."
+msgstr "The road is even. It's the cars that have crooked wheels."
+
+msgid "Mamy strategię rozwoju wsi. Leży pod szafą, żeby się nie kiwała."
+msgstr "We have a village growth strategy. It's under the wardrobe, to stop it wobbling."
+
+msgid "Był inwestor. Zapytał o drogę i pojechał."
+msgstr "We had an investor. He asked for directions and left."
+
+msgid "Zebranie w piątek. Obecność obowiązkowa, sens dowolny."
+msgstr "Meeting on Friday. Attendance is mandatory, sense is optional."
+
+msgid "Nie obiecuję, że zrobię. Obiecuję, że obiecam."
+msgstr "I don't promise I'll do it. I promise I'll promise."
+
+msgid "Turyści pytali o zabytki. Pokazałem im ciebie na ławce."
+msgstr "Tourists asked about local monuments. I showed them you on the bench."
+
+msgid "Zjedz rosołu. Na kaca, na katar i na głupotę. Na głupotę dwa talerze."
+msgstr "Have some broth. For hangovers, colds and stupidity. Two bowls for stupidity."
+
+msgid "Za moich czasów puszek nie było. Człowiek potykał się o butelki."
+msgstr "There were no cans in my day. People tripped over bottles."
+
+msgid "Czapkę załóż. Jak rozumu nie ma, to niech chociaż będzie ciepło."
+msgstr "Put a hat on. If there's no brain in there, at least keep it warm."
+
+msgid "Mam ciasto z niedzieli. Nie powiem której."
+msgstr "I've got cake from Sunday. I won't say which Sunday."
+
+msgid "Staszek też wyszedł tylko po chleb. Wrócił w środę, bez chleba."
+msgstr "Staszek only went out for bread too. Came back on Wednesday, without the bread."
+
+msgid "Kawaler? Nie dziwię się, ale się modlę."
+msgstr "A bachelor? I'm not surprised, but I'm praying."
+
 # --- Życie żula
 msgid "Wypij"
 msgstr "Drink"
