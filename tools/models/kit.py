@@ -84,6 +84,13 @@ class Model:
         turn = Vector((0, 1, 0)).rotation_difference(along).to_euler("XYZ")
         self.cylinder(radius, along.length, start, color, top, sides, bevel, [math.degrees(a) for a in turn])
 
+    def tube(self, points, radius, color, sides=6, closed=False):
+        """Rurka przez kolejne punkty: sznurek, oprawka okularów, pasmo włosów. `radius` to liczba albo lista, osobna
+        dla każdego punktu (0 daje szpic), a `closed` łączy koniec z początkiem.
+        """
+        sizes = radius if isinstance(radius, list) else [radius] * len(points)
+        self._add(_tube([Vector(p) for p in points], sizes, sides, closed), (0, 0, 0), (0, 0, 0), color, 0.0, 1)
+
     def lathe(self, profile, pos, color, sides=12, bevel=0.0, turn=(0, 0, 0)):
         """Bryła obrotowa, np. butelka. `profile` to punkty (promień, wysokość) od dołu do góry."""
         self.loft([(height, radius, radius, 0) for radius, height in profile], pos, color, sides, bevel, turn)
@@ -203,6 +210,37 @@ def _loft(rings, sides, square):
     for ring in (made[0], made[-1]):
         if len(ring) > 2:
             mesh.faces.new(ring)
+    return mesh
+
+
+def _tube(points, sizes, sides, closed):
+    mesh = bmesh.new()
+    count = len(points)
+    made = []
+    normal = None
+    for i, point in enumerate(points):
+        before = points[i - 1] if i > 0 or closed else point
+        after = points[(i + 1) % count] if i < count - 1 or closed else point
+        along = (after - before).normalized()
+        # Przekrój przechodzi z punktu na punkt bez skręcania się wokół rurki.
+        start = normal or (Vector((0, 1, 0)) if abs(along.y) < 0.9 else Vector((0, 0, 1)))
+        normal = (start - along * start.dot(along)).normalized()
+        if sizes[i] <= 1e-5:
+            made.append([mesh.verts.new(point)])
+            continue
+        side = along.cross(normal)
+        angles = [(k + 0.5) / sides * math.tau for k in range(sides)]
+        made.append([mesh.verts.new(point + (normal * math.cos(a) + side * math.sin(a)) * sizes[i]) for a in angles])
+    for low, high in zip(made, made[1:] + made[:1] if closed else made[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            unique = list(dict.fromkeys([low[i % len(low)], low[j % len(low)], high[j % len(high)], high[i % len(high)]]))
+            if len(unique) > 2:
+                mesh.faces.new(unique)
+    if not closed:
+        for ring in (made[0], made[-1]):
+            if len(ring) > 2:
+                mesh.faces.new(ring)
     return mesh
 
 

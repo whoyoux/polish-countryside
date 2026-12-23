@@ -39,6 +39,7 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 | `m.cylinder(radius, height, pos, color, top, sides)` | Rury, koła, słupy. `top=0` daje szpic |
 | `m.lathe(profile, pos, color, sides)` | Butelki, puszki, wazony |
 | `m.rod(start, end, radius, color)` | Pręt od punktu do punktu: drut, kij, ołówek |
+| `m.tube(points, radius, color, closed)` | Rurka przez kolejne punkty: sznurek, oprawka okularów, pasmo włosów |
 | `m.ball(size, pos, color, wobble, square)` | Worki, korony drzew, głowy. `square` robi z kuli pudełko o miękkich rogach |
 | `m.loft(rings, pos, color, square)` | Bryły o owalnym przekroju, który zmienia się z wysokością: tułów, czapka |
 | `m.shell(rings, pos, color, arc)` | Płat leżący na takiej bryle: fartuch, włosy, klapa kurtki |
@@ -57,12 +58,22 @@ people.apron(m, "white", build="stout")
 ```
 
 - **Nowa część garderoby** to nowa funkcja w `people.py`, a nie kopia w skrypcie jednej postaci. Przekrój ciała na dowolnej wysokości daje `people.torso(build, y, out)`, a głowy `people.skull(y, out)`. Ubranie to ten sam przekrój, odsunięty o `out`.
+- **Gotowe części:** zanim napiszesz nową, sprawdź, czy nie ma jej w tabeli niżej. Większość ma parametry na kolor, sylwetkę (`build`) i długość.
+- **Drobiazgi na ubraniu:** `people.stud()` kładzie guzik, kropkę albo łatę płasko na ciele, a `people.spot()` podaje samo miejsce i obrót.
 - **Kości:** przed klockami wywołaj `m.bone("head")` (sztywno) albo `m.chain("y", [...])` (zgina się). Dół spódnicy i fartucha przypnij do `"upperleg.*"`, wtedy idzie za obiema nogami.
 - **Skala:** postacie są w skali szkieletu KayKit (około 2,2 jednostki). Gra zmniejsza je przez `CharacterModel.SCALE`.
 - **W grze:** nazwij plik tak jak id postaci w `npc_data.gd`, na przykład `halina.glb`. `npc.gd` sam go wczyta zamiast brył, dobierze animację do prędkości i obróci postać do gracza w rozmowie. Bez zmian w kodzie.
 - **Animacje:** `npc.gd` używa `Idle`, `Walking_A`, `Running_A` i `Lie_Idle`. Ludzie biorą je ze wspólnej biblioteki. Zwierzę ma inny szkielet, więc jego plik musi mieć własne animacje pod tymi samymi nazwami.
 - **Poza `npc.gd`:** `CharacterModel.make("magda")` zwraca model z odtwarzaczem `AnimationPlayer`.
 - **Brakuje animacji?** Z paczki KayKit wyrzuciliśmy czary, strzelanie i broń. Jak przywrócić którąś z nich, opisuje `tools/models/extract_animations.py`.
+
+| Część | Funkcje w `people.py` |
+|---|---|
+| Twarz | `head` (oczy `look="open"`, `"sleepy"` albo `"happy"`, wielkość nosa, brwi), `smile`, `stubble`, `mustache`, `big_mustache`, `glasses` |
+| Włosy | `hair` (pod czapkę z `hat=True`), `bun`, `low_bun`, `curlers`, `comb_over` |
+| Nakrycia głowy | `cap`, `flat_cap`, `headscarf` |
+| Ubrania | `body` (osobny kolor rękawów `sleeves`), `jacket`, `tie`, `skirt`, `apron`, `dungarees`, `rope_belt` |
+| Buty | `body(footwear=...)`: `"shoes"`, `"boots"` albo `"slippers"` |
 
 ## Styl
 
