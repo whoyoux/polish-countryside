@@ -658,6 +658,30 @@ msgstr "BEER • WINE • CANS BOUGHT"
 msgid "NA ZESZYT NIE DAJEMY"
 msgstr "NO TABS, NO CREDIT"
 
+msgid "ZIMNE PIWO"
+msgstr "COLD BEER"
+
+msgid "PIECZYWO"
+msgstr "BREAD"
+
+msgid "LODY"
+msgstr "ICE CREAM"
+
+msgid "CENNIK"
+msgstr "PRICES"
+
+msgid "ORANŻADA"
+msgstr "ORANGEADE"
+
+msgid "CIĄGNĄĆ"
+msgstr "PULL"
+
+msgid "CZYNNE"
+msgstr "OPEN"
+
+msgid "od rana do oporu"
+msgstr "from dawn till done"
+
 
 # --- Mieszkańcy
 msgid "Pani Magda"

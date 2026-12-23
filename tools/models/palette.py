@@ -46,6 +46,14 @@ COLORS = [
     ("denim", "4f6d8a"), ("denim_dark", "3b4a5c"), ("cap_olive", "5b5b4a"), ("khaki", "8a8062"), ("trousers", "4a4238"),
     ("scarf_green", "5b7f6a"), ("plum", "55434a"), ("cloth_grey", "4b4b52"), ("hair_sandy", "7a5a3a"), ("skin_shade", "bd8d74"),
     ("uniform", "2f4678"), ("parka", "5f6b45"), ("trousers_brown", "5a4a3a"), ("beanie", "7d3b34"), ("beard_grey", "6b6660"), ("plastic_bag", "d8dbe0"),
+    # sklep: tynk, lamperia, linoleum, plastik
+    ("plaster", "ecdcae"), ("mint", "86b09a"), ("olive", "a5ad72"), ("lino", "c2ab84"), ("lino_dark", "94704e"),
+    ("beige", "d8ccaa"), ("grey_dark", "3b3d42"),
+    # jaskrawy plastik i cukierki
+    ("red_bright", "d9372f"), ("blue_bright", "3b82c9"), ("sky", "9cc9e6"), ("lime", "8fbf45"), ("pink_bright", "ea86a8"),
+    ("yellow_bright", "f4c935"),
+    # światło
+    ("light_warm", "fff0c8"), ("light_cold", "eaf4ff"),
 ]
 
 INDEX = {name: i for i, (name, _) in enumerate(COLORS)}

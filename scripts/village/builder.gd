@@ -2,6 +2,7 @@ extends RefCounted
 ## Proste klocki, z których składa się wieś. Pozycja to zawsze środek podstawy.
 
 static var _materials := {}
+static var _sign_font: FontVariation
 
 
 static func material(color: Color) -> StandardMaterial3D:
@@ -86,15 +87,29 @@ static func spire(parent: Node3D, radius: float, height: float, pos: Vector3, co
 	node.rotation_degrees.y = 45.0
 
 
-static func sign_text(parent: Node3D, text: String, pos: Vector3, height: float, color: Color) -> void:
+## Napis namalowany na tablicy, tym samym krojem co reszta gry.
+static func sign_text(parent: Node3D, text: String, pos: Vector3, height: float, color: Color) -> Label3D:
+	if _sign_font == null:
+		_sign_font = FontVariation.new()
+		_sign_font.base_font = load("res://assets/fonts/Fredoka.ttf")
+		_sign_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 650}
 	var label := Label3D.new()
 	label.text = text
+	label.font = _sign_font
 	label.font_size = 96
 	label.pixel_size = height / 96.0
 	label.modulate = color
 	label.outline_size = 0
 	label.position = pos
 	parent.add_child(label)
+	return label
+
+
+## Sama kolizja, gdy wyglad daje model. Pozycja jak w box(): srodek podstawy.
+static func solid(parent: Node3D, size: Vector3, pos: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collider(parent, shape, pos + Vector3.UP * size.y * 0.5)
 
 
 static func collider(parent: Node3D, shape: Shape3D, center: Vector3) -> void:

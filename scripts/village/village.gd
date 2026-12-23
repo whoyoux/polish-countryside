@@ -48,6 +48,15 @@ const BEER_COLORS := {
 ## Podest za ladą. Bez niego lada zasłania pani Magdzie pół twarzy.
 const COUNTER_STEP := 0.35
 
+## Skrzynki po piwie przy ścianach sklepu (względem sklepu): model, pozycja i obrót.
+const CRATES: Array[Array] = [
+	["props/beer_crate", Vector3(2.5, 0.02, 4.26), 4.0],
+	["props/beer_crate", Vector3(2.52, 0.32, 4.25), -5.0],
+	["props/beer_crate", Vector3(3.02, 0.02, 4.27), -3.0],
+	["props/crate_stack", Vector3(5.78, 0, 2.95), 92.0],
+	["props/beer_crate", Vector3(5.8, 0, 2.4), 84.0],
+]
+
 ## Postać, pozycja i obrót (0 = twarzą na południe, +Z).
 const PEOPLE: Array[Array] = [
 	[&"magda", Vector3(-12, COUNTER_STEP, -14.4), 0.0],
@@ -123,7 +132,7 @@ const FIELD := Rect2(20, 27, 40, 32)
 ## Kępy krzaków. Da się w nie wejść i kucnąć, żeby zniknąć dzielnicowemu z oczu.
 const BUSHES: Array[Vector2] = [
 	Vector2(-43, -13), Vector2(-25.5, -12), Vector2(12.5, -9), Vector2(31, -13), Vector2(48, -12),
-	Vector2(-45, 12), Vector2(-27.5, 12), Vector2(-9.5, 14), Vector2(17, 10), Vector2(39.5, 12),
+	Vector2(-45, 12), Vector2(-27.5, 12), Vector2(-9.5, 14), Vector2(28.5, 9), Vector2(39.5, 12),
 	Vector2(-8, -48), Vector2(11, -52), Vector2(9.5, 28), Vector2(-9.5, 40), Vector2(-23, 34), Vector2(-51, 31),
 ]
 const BUSH_SIZE := Vector3(3.2, 1.1, 2.8)
@@ -230,25 +239,41 @@ func _build_house(index: int) -> void:
 
 func _build_shop(pos: Vector3) -> void:
 	var shop := B.group(self, "ShopMagda", pos)
-	# Ściany z wejściem przy x = -3.5 i witryną przy x = 1.5.
-	B.box(shop, Vector3(11, 3.6, 0.2), Vector3(0, 0, -3.9), WHITE)
-	for x: float in [-5.4, 5.4]:
-		B.box(shop, Vector3(0.2, 3.6, 7.6), Vector3(x, 0, 0), WHITE)
-	B.box(shop, Vector3(1.3, 3.6, 0.2), Vector3(-4.85, 0, 3.9), WHITE)
-	B.box(shop, Vector3(1.4, 1.2, 0.2), Vector3(-3.5, 2.4, 3.9), WHITE)
-	B.box(shop, Vector3(2.7, 3.6, 0.2), Vector3(-1.45, 0, 3.9), WHITE)
-	B.box(shop, Vector3(3.2, 1.0, 0.2), Vector3(1.5, 0, 3.9), WHITE)
-	B.box(shop, Vector3(3.2, 1.0, 0.2), Vector3(1.5, 2.6, 3.9), WHITE)
-	B.box(shop, Vector3(3.2, 1.6, 0.06), Vector3(1.5, 1.0, 3.9), Color(GLASS, 0.35))
-	B.box(shop, Vector3(2.4, 3.6, 0.2), Vector3(4.3, 0, 3.9), WHITE)
-	B.box(shop, Vector3(11.6, 0.3, 8.6), Vector3(0, 3.6, 0), METAL)
-	B.box(shop, Vector3(8, 1.0, 0.15), Vector3(0, 3.75, 4.3), MAGDA_RED, false)
-	B.sign_text(shop, "SKLEP „MAGDA”", Vector3(0, 4.25, 4.4), 0.75, Color.WHITE)
-	B.sign_text(shop, "PIWO • WINO • SKUP PUSZEK", Vector3(1.5, 2.9, 4.02), 0.26, MAGDA_RED)
+	B.model(shop, "buildings/shop", Vector3.ZERO)
+	B.model(shop, "buildings/shop_inside", Vector3.ZERO)
 	# Drzwi stoją otwarte na zewnątrz.
-	B.box(shop, Vector3(0.08, 2.35, 1.2), Vector3(-4.25, 0, 4.6), MAGDA_RED)
-	B.box(shop, Vector3(12, 0.02, 4), Vector3(0, 0, 6), CONCRETE, false)
-	B.box(shop, Vector3(10.6, 0.03, 7.8), Vector3.ZERO, Color("b8a98c"), false)
+	var door := B.model(shop, "props/shop_door", Vector3(-4.25, 0.03, 4.6), 90.0)
+	B.sign_text(door, "CIĄGNĄĆ", Vector3(0, 1.56, 0.04), 0.13, MAGDA_RED)
+	# Ściany z wejściem przy x = -3.5 i witryną przy x = 1.5: wymiar i środek podstawy.
+	for wall: Array in [
+		[Vector3(11, 3.6, 0.2), Vector3(0, 0, -3.9)],
+		[Vector3(0.2, 3.6, 7.6), Vector3(-5.4, 0, 0)],
+		[Vector3(0.2, 3.6, 7.6), Vector3(5.4, 0, 0)],
+		[Vector3(1.3, 3.6, 0.2), Vector3(-4.85, 0, 3.9)],
+		[Vector3(1.4, 1.2, 0.2), Vector3(-3.5, 2.4, 3.9)],
+		[Vector3(8.3, 3.6, 0.2), Vector3(1.35, 0, 3.9)],
+		[Vector3(11.6, 0.3, 8.6), Vector3(0, 3.6, 0)],
+		[Vector3(0.08, 2.35, 1.2), Vector3(-4.25, 0, 4.6)],
+	]:
+		B.solid(shop, wall[0], wall[1])
+
+	# Szyld wisi krzywo, więc napis też.
+	var board := B.group(shop, "Sign", Vector3(0, 4.35, 4.4))
+	board.rotation_degrees.z = -1.2
+	B.sign_text(board, "SKLEP „MAGDA”", Vector3.ZERO, 0.78, Color.WHITE)
+	B.sign_text(shop, "PIWO • WINO • SKUP PUSZEK", Vector3(1.5, 3.36, 4.02), 0.3, MAGDA_RED)
+	B.sign_text(shop, "CZYNNE", Vector3(-0.98, 1.9, 4.06), 0.19, Color.WHITE)
+	B.sign_text(shop, "od rana do oporu", Vector3(-0.98, 1.68, 4.06), 0.1, Color.WHITE)
+
+	# Reklama na bocznej ścianie pamięta poprzedniego właściciela.
+	B.sign_text(shop, "ORANŻADA", Vector3(5.52, 1.95, 1.7), 0.24, Color("a8673f", 0.75)).rotation_degrees.y = 90.0
+
+	B.model(shop, "props/gumball", Vector3(-1.95, 0.02, 4.3), 10.0)
+	B.solid(shop, Vector3(0.36, 1.35, 0.36), Vector3(-1.95, 0, 4.3))
+	for spot: Array in CRATES:
+		B.model(shop, spot[0], spot[1], spot[2])
+	B.solid(shop, Vector3(1.05, 0.6, 0.4), Vector3(2.75, 0, 4.26))
+	B.solid(shop, Vector3(0.45, 0.9, 1.2), Vector3(5.8, 0, 2.6))
 	_build_bench(shop, Vector3(-6.8, 0, 5.2))
 	_build_shop_interior(shop)
 	_cover(shop, "ShopCover", Vector3.ZERO, Vector3(10.8, 3.6, 7.8))
@@ -256,51 +281,116 @@ func _build_shop(pos: Vector3) -> void:
 
 func _build_shop_interior(shop: Node3D) -> void:
 	# Lada zamyka kąt, w którym stoi pani Magda.
-	B.box(shop, Vector3(6.3, 1.0, 0.7), Vector3(2.15, 0, -1.2), WOOD)
-	B.box(shop, Vector3(6.5, 0.06, 0.85), Vector3(2.15, 1.0, -1.2), CONCRETE)
-	B.box(shop, Vector3(0.6, 1.0, 2.3), Vector3(-0.7, 0, -2.7), WOOD)
+	B.model(shop, "props/shop_counter", Vector3(2.15, 0, -1.2))
+	B.solid(shop, Vector3(6.5, 1.06, 0.85), Vector3(2.15, 0, -1.2))
+	B.solid(shop, Vector3(0.6, 1.0, 2.3), Vector3(-0.7, 0, -2.7))
 	B.box(shop, Vector3(1.8, COUNTER_STEP, 1.0), Vector3(2.0, 0, -2.4), WOOD)
-	B.box(shop, Vector3(0.45, 0.3, 0.4), Vector3(3.8, 1.06, -1.2), METAL)
-	B.sign_text(shop, "NA ZESZYT NIE DAJEMY", Vector3(2.0, 0.55, -0.84), 0.2, WHITE)
+	B.model(shop, "props/cash_register", Vector3(3.8, 1.06, -1.2), 155.0)
+	B.solid(shop, Vector3(0.45, 0.3, 0.4), Vector3(3.8, 1.06, -1.2))
+	B.model(shop, "props/shop_scale", Vector3(-0.6, 1.06, -1.3), 194.0)
+	B.solid(shop, Vector3(0.5, 0.5, 0.25), Vector3(-0.6, 1.06, -1.3))
+	B.model(shop, "props/notebook", Vector3(1.0, 1.06, -1.08), -8.0)
+	B.model(shop, "props/radio", Vector3(-0.72, 1.06, -3.1), 50.0)
+	B.model(shop, "props/flypaper", Vector3(0.45, 2.6, -2.7))
+	B.model(shop, "props/calendar", Vector3(-0.68, 1.62, -3.79))
 	_marker(shop, "Counter", Vector3(2.0, 0, 0), "shop_counter")
 
 	# Wino i małpki za plecami pani Magdy.
-	for level in 3:
-		var y := 1.1 + level * 0.7
-		B.box(shop, Vector3(5, 0.05, 0.4), Vector3(2.4, y, -3.6), WOOD)
-		for i in 14:
-			var is_wine := level == 0
-			B.cylinder(shop, 0.06 if is_wine else 0.045, 0.36 if is_wine else 0.24, Vector3(0.15 + i * 0.345, y + 0.05, -3.6),
-				Color("5a2233") if is_wine else Color("cfdfe3"), false)
+	B.model(shop, "props/wine_shelf", Vector3(2.4, 0, -3.6))
+	B.box(shop, Vector3(3.4, 0.4, 0.05), Vector3(2.4, 3.08, -3.5), WOOD, false)
+	B.sign_text(shop, "NA ZESZYT NIE DAJEMY", Vector3(2.4, 3.28, -3.46), 0.27, WHITE)
+	var wine: Array[Transform3D] = []
+	var vodka: Array[Transform3D] = []
+	for i in 14:
+		var x := 0.15 + i * 0.345
+		wine.append(Transform3D(Basis.IDENTITY, Vector3(x, 1.33, -3.6)))
+		for y: float in [1.97, 2.67]:
+			vodka.append(Transform3D(Basis.IDENTITY, Vector3(x, y, -3.6)))
+	B.many(shop, _bottle(0.06, 0.36), wine, Color("5a2233"))
+	B.many(shop, _bottle(0.045, 0.24), vodka, Color("cfdfe3"))
+	for x: float in [0.75, 4.05]:
+		_price_tag(shop, &"cheap_wine", Vector3(x, 1.07, -3.38), 1.25)
+		_price_tag(shop, &"vodka_small", Vector3(x, 1.77, -3.38), 1.2)
 
 	# Lodówka z piwem przy lewej ścianie, jedna półka na gatunek.
 	var fridge := B.group(shop, "BeerFridge", Vector3(-4.95, 0, -1.2), 90.0)
-	B.box(fridge, Vector3(3.6, 2.7, 0.1), Vector3(0, 0, -0.3), METAL)
-	for x: float in [-1.8, 1.8]:
-		B.box(fridge, Vector3(0.08, 2.7, 0.7), Vector3(x, 0, 0), METAL)
-	B.box(fridge, Vector3(3.68, 0.1, 0.7), Vector3(0, 2.7, 0), METAL)
+	B.model(fridge, "props/beer_fridge", Vector3.ZERO)
+	B.solid(fridge, Vector3(3.76, 2.8, 0.72), Vector3.ZERO)
+	B.sign_text(fridge, "ZIMNE PIWO", Vector3(0, 3.02, 0.38), 0.3, Color.WHITE)
 	for i in Catalog.BEERS.size():
 		var beer := Catalog.BEERS[i]
-		var y := 0.15 + i * 0.5
-		B.box(fridge, Vector3(3.55, 0.12, 0.6), Vector3(0, y, 0), WHITE)
-		var tag := "%s  %s" % [Catalog.PRODUCTS[beer]["name"], Catalog.format_money(Catalog.price_of(beer))]
-		B.sign_text(fridge, tag, Vector3(0, y + 0.06, 0.32), 0.11, Color("222222"))
+		var y := 0.27 + i * 0.5
+		_price_tag(fridge, beer, Vector3(0.2, y - 0.06, 0.32), 0.95)
+		var cans: Array[Transform3D] = []
 		for column in 16:
-			B.cylinder(fridge, 0.075, 0.27, Vector3(-1.65 + column * 0.22, y + 0.12, 0.12), BEER_COLORS[beer], false)
+			cans.append(Transform3D(Basis.IDENTITY, Vector3(-1.65 + column * 0.22, y + 0.135, 0.12)))
+		B.many(fridge, _bottle(0.075, 0.27), cans, BEER_COLORS[beer])
+	_shop_light(fridge, Vector3(0, 1.7, 1.0), Color("dcecff"), 0.9, 3.2)
 
 	# Pieczywo pod prawą ścianą.
-	for level in 2:
-		B.box(shop, Vector3(0.6, 0.06, 2.4), Vector3(4.95, 0.6 + level * 0.6, 1.6), WOOD)
+	var bread := B.group(shop, "Bread", Vector3(4.95, 0, 1.6), -90.0)
+	B.model(bread, "props/bread_shelf", Vector3.ZERO)
+	for y: float in [0.6, 1.2]:
+		B.solid(bread, Vector3(2.4, 0.06, 0.6), Vector3(0, y, 0))
 		for i in 7:
-			B.box(shop, Vector3(0.3, 0.12, 0.2), Vector3(4.95, 0.66 + level * 0.6, 0.65 + i * 0.32), Color("c98d47"), false)
+			B.box(bread, Vector3(0.2, 0.12, 0.3), Vector3(-0.95 + i * 0.32, y + 0.06, 0), Color("c98d47"), false)
+	B.sign_text(bread, "PIECZYWO", Vector3(0, 2.1, -0.24), 0.2, WHITE)
+	_price_tag(bread, &"roll", Vector3(0, 1.25, 0.32), 0.8)
 
-	B.box(shop, Vector3(10.6, 0.04, 7.6), Vector3(0, 3.55, 0), WHITE, false)
+	# Lody w rogu pod oknem, a mop za drzwiami.
+	var freezer := B.model(shop, "props/ice_freezer", Vector3(4.45, 0.03, 3.4), 180.0)
+	B.solid(freezer, Vector3(1.5, 0.9, 0.7), Vector3.ZERO)
+	B.sign_text(freezer, "LODY", Vector3(0, 0.52, 0.36), 0.3, Color("d9372f"))
+	B.model(shop, "props/mop_bucket", Vector3(-4.95, 0.03, 3.3), 60.0)
+	B.solid(shop, Vector3(0.4, 0.4, 0.4), Vector3(-4.95, 0, 3.3))
+
+	_build_price_list(shop, Vector3(-2.05, 1.3, -3.78))
+	_shop_light(shop, Vector3(-1.6, 2.5, 1.3), Color("ffe2ae"), 1.1, 8.0)
+	_shop_light(shop, Vector3(2.6, 2.5, 0.2), Color("fff0d6"), 0.9, 8.0)
+
+
+## Czarna tablica z cenami wszystkiego, co jest w sklepie. `pos` to srodek dolnej krawedzi.
+func _build_price_list(shop: Node3D, pos: Vector3) -> void:
+	var board := B.group(shop, "PriceList", pos)
+	B.box(board, Vector3(1.86, 1.72, 0.04), Vector3.ZERO, WOOD, false)
+	B.box(board, Vector3(1.74, 1.6, 0.05), Vector3(0, 0.06, 0), Color("2c3a34"), false)
+	B.sign_text(board, "CENNIK", Vector3(0, 1.52, 0.04), 0.17, Color("f4c935"))
+	var y := 1.34
+	for product: StringName in Catalog.PRODUCTS:
+		_price_line(board, product, Vector3(0, y, 0.04), 1.58, 0.125, WHITE, WHITE)
+		y -= 0.147
+
+
+## Karteczka z cena na krawedzi polki. `pos` to jej srodek.
+func _price_tag(parent: Node3D, product: StringName, pos: Vector3, width: float) -> void:
+	B.box(parent, Vector3(width, 0.13, 0.012), pos - Vector3(0, 0.065, 0), Color("f4d95a"), false)
+	_price_line(parent, product, pos + Vector3(0, 0, 0.012), width - 0.08, 0.1, Color("222222"), MAGDA_RED)
+
+
+## Nazwa z lewej, cena z prawej. Osobno, bo nazwa sama sie wtedy tlumaczy.
+func _price_line(parent: Node3D, product: StringName, pos: Vector3, width: float, height: float, name_color: Color, price_color: Color) -> void:
+	var title := B.sign_text(parent, Catalog.PRODUCTS[product]["name"], pos - Vector3(width * 0.5, 0, 0), height, name_color)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var price := B.sign_text(parent, Catalog.format_money(Catalog.price_of(product)), pos + Vector3(width * 0.5, 0, 0), height, price_color)
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _bottle(radius: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 12
+	return mesh
+
+
+func _shop_light(parent: Node3D, pos: Vector3, color: Color, energy: float, reach: float) -> void:
 	var lamp := OmniLight3D.new()
-	lamp.position = Vector3(0, 3.1, 0)
-	lamp.omni_range = 7.0
-	lamp.light_energy = 0.9
-	lamp.light_color = Color("fff1d0")
-	shop.add_child(lamp)
+	lamp.position = pos
+	lamp.omni_range = reach
+	lamp.light_energy = energy
+	lamp.light_color = color
+	parent.add_child(lamp)
 
 
 func _build_bench(parent: Node3D, pos: Vector3) -> void:

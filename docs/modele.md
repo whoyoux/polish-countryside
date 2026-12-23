@@ -8,6 +8,7 @@ Każdy model powstaje ze skryptu, a w repo leży też gotowy plik. Do grania, te
 | Gotowy model | `assets/models/<folder>/<nazwa>.glb` |
 | Kolory | `tools/models/palette.py`, a gotowy obrazek to `assets/models/palette.png` |
 | Klocki do budowania | `tools/models/kit.py` |
+| Części budynków i drobiazgi do wielu modeli | `tools/models/parts.py` |
 | Części postaci | `tools/models/people.py` |
 | Szkielet i animacje ludzi | `assets/animations/people.glb` |
 
@@ -27,7 +28,7 @@ Podgląd stawia obok przedmiotu postać gracza, żeby było widać skalę, a pos
 
 1. Napisz skrypt z funkcją `build(m)`. Wzory: `props/bench.py` (prosty) i `props/trash_bin.py` (bogatszy).
 2. Zbuduj go i obejrzyj podgląd. Poprawiaj, aż z daleka od razu widać, co to jest.
-3. Wstaw go do gry: `B.model(rodzic, "props/bench", pozycja, obrót)`. Kolizję dodaj osobno prostą bryłą, przez `B.collider`.
+3. Wstaw go do gry: `B.model(rodzic, "props/bench", pozycja, obrót)`. Kolizję dodaj osobno prostą bryłą: `B.solid(rodzic, rozmiar, pozycja)`.
 4. Uruchom `tools/check.sh`. Test `tests/models/test_models.gd` sam sprawdzi nowy model.
 5. Zrób commit skryptu, pliku `.glb` i pliku `.glb.import`, który tworzy Godot.
 
@@ -43,8 +44,29 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 | `m.ball(size, pos, color, wobble, square)` | Worki, korony drzew, głowy. `square` robi z kuli pudełko o miękkich rogach |
 | `m.loft(rings, pos, color, square)` | Bryły o owalnym przekroju, który zmienia się z wysokością: tułów, czapka |
 | `m.shell(rings, pos, color, arc)` | Płat leżący na takiej bryle: fartuch, włosy, klapa kurtki |
+| `m.prism(outline, depth, pos, color)` | Płaski kształt o dowolnym obrysie: szczyt domu, łuk, ząbek markizy |
+| `m.tile(size, pos, color, tone, turn)` | Prostokąt z dwóch trójkątów: kafel, płyta chodnika, cegła na ścianie |
+| `with m.at(pos, turn):` | Klocki w środku stoją w nowym układzie: okno na bocznej ścianie, krzywy szyld |
+| `with m.shade(low, high):` | Jeden gradient na kilka klocków, żeby ściana z kawałków nie miała widocznych łączeń |
 | `m.part = "Door"` | Kolejne klocki trafią do osobnego węzła o tej nazwie, którym gra może ruszać |
 | `m.part = "Glass"` | Przezroczysta szyba. Działa każda nazwa zaczynająca się na `Glass` |
+| `m.part = "Light"` | Świeci własnym światłem: świetlówka, okno nocą. Działa każda nazwa zaczynająca się na `Light`. Światło na otoczenie dodaje gra |
+
+## Budynki
+
+Gotowe części są w `parts.py`, a wzorem jest `buildings/shop.py`. Wszystkie budują przodem do +Z, na inną ścianę przestawia je `m.at`.
+
+| Część | Co robi |
+|---|---|
+| `parts.wall(m, width, height, depth, pos, bands, openings)` | Ściana z otworami na drzwi i okna, w poziomych pasach koloru, na przykład z lamperią |
+| `parts.window`, `parts.frame`, `parts.sun_grille` | Okno z szybą i parapetem, sama rama, krata w słoneczko |
+| `parts.awning`, `parts.downpipe`, `parts.bare_brick` | Markiza w pasy, rynna, dziura w tynku z cegłami |
+| `parts.tiles`, `parts.planks` | Podłoga z kafli albo płyt, boazeria i drzwi z desek |
+| `parts.crate`, `parts.bottle` | Skrzynka na piwo i góra butelki |
+
+- **Kolizje:** otwory w modelu muszą pasować do brył w `village.gd`, bo model ich nie zmienia.
+- **Wnętrze** to osobny model (`shop_inside`), a meble i sprzęty to osobne pliki w `props`. Każdy ma wtedy własny limit trójkątów.
+- **Prętom, których końce chowają się w czymś innym, daj `caps=False`.** Cienki pręt ma wtedy o jedną trzecią trójkątów mniej.
 
 ## Postacie
 
@@ -81,7 +103,7 @@ Wzorem są postacie z paczki KayKit: model ma wyglądać jak zabawka z tego same
 
 - **Kształty grube i proste.** Lepiej trzy grube deski niż osiem cienkich. Zmniejszenie prawdziwego przedmiotu zwykle nie wystarcza, trzeba go pogrubić.
 - **Sfazowane krawędzie** na wszystkim, co widać z bliska. Na drobiazgach `bevel=0`, bo faza potraja liczbę trójkątów.
-- **Kolory tylko z palety.** Gradient i jaśniejsza krawędź robią się same. Nowy kolor dopisz na końcu listy, nigdy w środku.
+- **Kolory tylko z palety.** Gradient i jaśniejsza krawędź robią się same. Nowy kolor dopisz na końcu listy, nigdy w środku. Gdy przy `git rebase` paleta się skonfliktuje, zostaw najpierw kolory z `main`, swoje dopisz po nich i zbuduj wszystkie modele od nowa.
 - **Jeden żart albo ślad użycia na model:** deska z innego kompletu, niedomknięta klapa, łata na dachu.
 - **Bez drobnego tekstu i prawdziwych marek.** Szyldy i ceny rysuje gra, żeby dało się je tłumaczyć.
 

@@ -2,6 +2,7 @@
 X w prawo, Y w górę, Z do przodu, metry, a pozycja klocka to środek jego podstawy.
 """
 
+import contextlib
 import math
 import os
 import pathlib
@@ -34,7 +35,7 @@ class Model:
 
     Klocki trafiają do wybranej części (`self.part = "Drzwi"`), a każda część to w grze osobny węzeł o tej nazwie.
     Osobnych części potrzebuje tylko to, co gra ma ruszać, chować albo zapalać. Część o nazwie zaczynającej się
-    na "Glass" jest przezroczystą szybą, bez względu na podany kolor.
+    na "Glass" jest przezroczystą szybą, bez względu na podany kolor, a na "Light" świeci własnym światłem.
     """
 
     def __init__(self, seed=1410):
@@ -45,6 +46,25 @@ class Model:
         self._axis = 1
         self._split = SPLIT
         self._boneless = False
+        self._place = Matrix.Identity(4)
+        self._shade = None
+
+    # --- ustawianie grup klocków ---
+
+    @contextlib.contextmanager
+    def at(self, pos, turn=(0, 0, 0)):
+        """Klocki w środku bloku `with` mają początek układu w `pos` i są razem obrócone. Można zagnieżdżać."""
+        before = self._place
+        self._place = before @ Matrix.Translation(Vector(pos)) @ _turn(turn)
+        yield
+        self._place = before
+
+    @contextlib.contextmanager
+    def shade(self, low, high):
+        """Wspólny gradient od wysokości `low` do `high`. Ściana złożona z kilku klocków wygląda wtedy na jedną."""
+        before, self._shade = self._shade, (low, high)
+        yield
+        self._shade = before
 
     # --- kości (tylko postacie) ---
 
@@ -81,11 +101,13 @@ class Model:
         """Walec albo ścięty stożek, gdy podasz promień góry `top` (0 daje szpic)."""
         self.lathe([(radius, 0), (radius if top is None else top, height)], pos, color, sides, bevel, turn)
 
-    def rod(self, start, end, radius, color, sides=6, bevel=0.0, top=None):
-        """Pręt od punktu do punktu: drut, ołówek, kij."""
+    def rod(self, start, end, radius, color, sides=6, bevel=0.0, top=None, caps=True):
+        """Pręt od punktu do punktu: drut, ołówek, kij. `caps=False` pomija końce, gdy chowają się w czymś innym."""
         along = Vector(end) - Vector(start)
         turn = Vector((0, 1, 0)).rotation_difference(along).to_euler("XYZ")
-        self.cylinder(radius, along.length, start, color, top, sides, bevel, [math.degrees(a) for a in turn])
+        end_radius = radius if top is None else top
+        self._add(_loft([(0, radius, radius, 0), (along.length, end_radius, end_radius, 0)], sides, 0.0, caps),
+                  start, [math.degrees(a) for a in turn], color, bevel, 1)
 
     def tube(self, points, radius, color, sides=6, closed=False):
         """Rurka przez kolejne punkty: sznurek, oprawka okularów, pasmo włosów. `radius` to liczba albo lista, osobna
@@ -129,9 +151,29 @@ class Model:
             vert.co = Vector((vert.co.x * size[0] * shift, ((vert.co.y - 0.5) * shift + 0.5) * size[1], vert.co.z * size[2] * shift))
         self._add(mesh, pos, turn, color, 0.0, 1)
 
+    def prism(self, outline, depth, pos, color, bevel=0.0, turn=(0, 0, 0)):
+        """Płaski kształt o grubości `depth`: szczyt domu, łuk okna, ząbek markizy. `outline` to punkty (x, y) po kolei,
+        liczone od `pos`, a grubość rozkłada się po równo w przód i w tył."""
+        mesh = bmesh.new()
+        front, back = [[mesh.verts.new((x, y, side * depth * 0.5)) for x, y in outline] for side in (1, -1)]
+        mesh.faces.new(front)
+        mesh.faces.new(back[::-1])
+        for i in range(len(outline)):
+            j = (i + 1) % len(outline)
+            mesh.faces.new([front[j], front[i], back[i], back[j]])
+        self._add(mesh, pos, turn, color, bevel, 1, ordered=True)
+
+    def tile(self, size, pos, color, tone=0.75, turn=(0, 0, 0)):
+        """Sam prostokąt widoczny z góry, dwa trójkąty: kafel, płyta chodnika, a z `turn=(90, 0, 0)` cegła na ścianie.
+        `tone` od 0 do 1 rozjaśnia go w ramach koloru."""
+        mesh = bmesh.new()
+        wide, deep = size[0] * 0.5, size[1] * 0.5
+        mesh.faces.new([mesh.verts.new((x, 0, z)) for x, z in ((-wide, deep), (wide, deep), (wide, -deep), (-wide, -deep))])
+        self._add(mesh, pos, turn, color, 0.0, 1, closed=False, tone=tone)
+
     # --- składanie i zapis ---
 
-    def _add(self, mesh, pos, turn, color, bevel, segments, closed=True):
+    def _add(self, mesh, pos, turn, color, bevel, segments, closed=True, tone=None, ordered=False):
         if closed:
             bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
         edges = set()
@@ -139,19 +181,25 @@ class Model:
             sharp = [e for e in mesh.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > SHARP]
             made = bmesh.ops.bevel(mesh, geom=sharp, offset=bevel, segments=segments, profile=0.5, affect="EDGES", clamp_overlap=True)
             edges = set(made["faces"])
-        turned = Euler([math.radians(a) for a in turn], "XYZ").to_matrix().to_4x4()
-        mesh.transform(Matrix.Translation(Vector(pos)) @ turned)
+        mesh.transform(self._place @ Matrix.Translation(Vector(pos)) @ _turn(turn))
 
         # Gradient idzie od dołu do góry klocka, po obrocie, więc cień zawsze jest na dole.
         heights = [v.co.y for v in mesh.verts]
-        low, span = min(heights), max(max(heights) - min(heights), 1e-5)
+        low, high = self._shade or (min(heights), max(heights))
+        span = max(high - low, 1e-5)
         uvs = mesh.loops.layers.uv.new("UVMap")
         for face in mesh.faces:
             face.smooth = True
             for loop in face.loops:
-                loop[uvs].uv = palette.uv(color, (loop.vert.co.y - low) / span, face in edges)
+                height = (loop.vert.co.y - low) / span if tone is None else tone
+                loop[uvs].uv = palette.uv(color, height, face in edges)
         # Eksporter też dzieli ściany na trójkąty, ale za każdym razem trochę inaczej.
         bmesh.ops.triangulate(mesh, faces=mesh.faces, quad_method="FIXED", ngon_method="EAR_CLIP")
+        if ordered:
+            # Fazowanie wielokąta zwraca ściany za każdym razem w innej kolejności, a plik ma być zawsze ten sam.
+            order = sorted(mesh.faces, key=lambda face: sorted(tuple(round(c, 5) for c in vert.co) for vert in face.verts))
+            place = {face: i for i, face in enumerate(order)}
+            mesh.faces.sort(key=lambda face: place[face])
         for edge in mesh.edges:
             edge.smooth = len(edge.link_faces) == 2 and edge.calc_face_angle(0) < SHARP
         if not self._bones:
@@ -176,11 +224,12 @@ class Model:
         """Zapisuje model. Paleta zostaje osobnym plikiem, do którego model tylko się odwołuje."""
         if self._bones and self._boneless:
             raise ValueError("część klocków postaci nie ma kości: użyj m.bone() albo m.chain() przed pierwszym klockiem")
-        materials = {False: _palette_material(palette_path), True: _glass_material()}
+        materials = {"Glass": _glass_material(), "Light": _palette_material(palette_path, "Light")}
+        plain = _palette_material(palette_path, "Palette")
         for name, pieces in self._parts.items():
             for piece in pieces:
                 bpy.context.scene.collection.objects.link(piece)
-                piece.data.materials.append(materials[name.startswith("Glass")])
+                piece.data.materials.append(materials.get(name[:5], plain))
             with bpy.context.temp_override(active_object=pieces[0], selected_editable_objects=pieces):
                 bpy.ops.object.join()
             pieces[0].name = pieces[0].data.name = name
@@ -188,12 +237,16 @@ class Model:
         _finish(path, os.path.relpath(palette_path, os.path.dirname(path)).replace(os.sep, "/"), bool(self._bones))
 
 
+def _turn(degrees):
+    return Euler([math.radians(a) for a in degrees], "XYZ").to_matrix().to_4x4()
+
+
 def _bulge(value, square):
     """Wypycha sinus albo cosinus w stronę rogów: 0 zostawia koło, 1 daje prawie prostokąt."""
     return math.copysign(abs(value) ** (1.0 - 0.65 * square), value)
 
 
-def _loft(rings, sides, square):
+def _loft(rings, sides, square, caps=True):
     mesh = bmesh.new()
     made = []
     # Pół kroku obrotu: płaska ścianka, a nie krawędź, jest z przodu.
@@ -211,7 +264,7 @@ def _loft(rings, sides, square):
             if len(unique) > 2:
                 mesh.faces.new(unique)
     for ring in (made[0], made[-1]):
-        if len(ring) > 2:
+        if caps and len(ring) > 2:
             mesh.faces.new(ring)
     return mesh
 
@@ -327,8 +380,8 @@ def _weighted_normals(mesh):
     return result
 
 
-def _palette_material(palette_path):
-    material = bpy.data.materials.new("Palette")
+def _palette_material(palette_path, name):
+    material = bpy.data.materials.new(name)
     material.use_nodes = True
     shader = material.node_tree.nodes["Principled BSDF"]
     shader.inputs["Roughness"].default_value = 1.0
@@ -336,6 +389,9 @@ def _palette_material(palette_path):
     image = material.node_tree.nodes.new("ShaderNodeTexImage")
     image.image = bpy.data.images.load(palette_path)
     material.node_tree.links.new(image.outputs["Color"], shader.inputs["Base Color"])
+    if name == "Light":
+        material.node_tree.links.new(image.outputs["Color"], shader.inputs["Emission Color"])
+        shader.inputs["Emission Strength"].default_value = 1.0
     return material
 
 
@@ -345,7 +401,7 @@ def _glass_material():
     shader = material.node_tree.nodes["Principled BSDF"]
     # Kolor GLASS z village.gd, przeliczony na liniowy.
     shader.inputs["Base Color"].default_value = (0.275, 0.451, 0.552, 1.0)
-    shader.inputs["Alpha"].default_value = 0.35
+    shader.inputs["Alpha"].default_value = 0.22
     shader.inputs["Roughness"].default_value = 0.2
     return material
 
