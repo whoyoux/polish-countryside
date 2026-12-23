@@ -27,6 +27,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
 | `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek. Nowa część to klasa dziedzicząca po `LifeModule` |
 | `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
+| `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |
 | `scripts/gameplay/` (reszta) | Same zasady i ceny, bez scen i sieci |
 | `assets/models/`, `tools/models/` | Własne modele 3D i skrypty Blendera, z których powstają ([modele.md](modele.md)) |
 | `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry |
@@ -36,6 +37,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 ## Jak coś dodać
 
 - **Przedmiot:** nowy plik z klasą dziedziczącą po `Item` (wzór: `scripts/items/crate.gd`), wpis w `Items.make()` i miejsce na mapie w `Field.ITEMS`.
+- **Fucha:** wpis w `QUESTS` w `quest_data.gd`, tematy `job_offer`, `job_wait`, `job_done` i `job_rest` u zleceniodawcy w `npc_data.gd`, opis w `Quests.describe()`. Jeden zleceniodawca ma jedną fuchę. Robota, która polega na nowej czynności, potrzebuje jeszcze wpisu w `candidates()`, `hint_for()`, `use_target()` i `handle()` w `quests.gd`.
 - **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
 - **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.

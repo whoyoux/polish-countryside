@@ -196,6 +196,29 @@ func buy(product: StringName) -> bool:
 	return true
 
 
+## Towar, za który gracz nie płaci, na przykład zapłata za fuchę.
+func add_product(product: StringName, count := 1) -> void:
+	products[product] = products.get(product, 0) + count
+	changed.emit()
+
+
+## wanted: rodzaj -> liczba.
+func has_products(wanted: Dictionary) -> bool:
+	return wanted.keys().all(func(product: StringName) -> bool: return products.get(product, 0) >= wanted[product])
+
+
+## Zabiera wszystko z listy albo nic.
+func take_products(wanted: Dictionary) -> bool:
+	if not can_act() or not has_products(wanted):
+		return false
+	for product: StringName in wanted:
+		products[product] -= wanted[product]
+		if products[product] <= 0:
+			products.erase(product)
+	changed.emit()
+	return true
+
+
 ## Wypija albo zjada kupiony towar. Puste opakowanie trafia do reklamówki.
 ## Gdy się w niej nie mieści, przepada razem z kaucją.
 func consume(product: StringName) -> bool:

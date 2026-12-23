@@ -55,6 +55,7 @@ var day := 1
 var day_cycle: DayCycle
 var scrap: Scrap
 var rival: Rival
+var quests: Quests
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 ## Rodzaj opakowania w kazdym miejscu albo &"".
@@ -89,6 +90,7 @@ func _ready() -> void:
 	day_cycle = _add_module(DayCycle.new(), "DayCycle")
 	scrap = _add_module(Scrap.new(), "Scrap")
 	rival = _add_module(Rival.new(), "Rival")
+	quests = _add_module(Quests.new(), "Quests")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)

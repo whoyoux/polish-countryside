@@ -1309,3 +1309,292 @@ msgstr "Tonight: half a bottle"
 
 msgid "Na wieczór: cała flaszka"
 msgstr "Tonight: a whole bottle"
+
+# --- Fuchy od mieszkańców
+msgid "Kura mi zwiała! Ruda, złośliwa, wabi się Grażyna. Złap i przynieś, zapłacę."
+msgstr "My hen ran off! Ginger, spiteful, answers to Grażyna. Catch her, bring her back, I'll pay."
+
+msgid "Grażyna znowu w długą. Podejdź do niej na kucaka, bo ucieka przed dorosłymi."
+msgstr "Grażyna's done a runner again. Crouch when you get close, she runs from grown-ups."
+
+msgid "Przynieś mi kurę. Rudą. Innych nie łap, bo sołtys swoje policzył."
+msgstr "Bring me a hen. The ginger one. Leave the others, the mayor has counted his."
+
+msgid "Kura uciekła, a rosół w niedzielę. Jej o tym nie mów."
+msgstr "The hen's gone and Sunday is chicken soup. Don't tell her that."
+
+msgid "Grażyny dalej nie ma. Jajek też nie ma. Widzisz związek?"
+msgstr "Still no Grażyna. No eggs either. See the connection?"
+
+msgid "Nie goń jej jak autobus. Kucnij i idź pomalutku."
+msgstr "Don't chase her like a bus. Crouch and go slowly."
+
+msgid "Widziałam przez lornetkę, jak przed tobą ucieka. Cała wieś widziała."
+msgstr "I saw her run from you through my binoculars. The whole village did."
+
+msgid "Bez kury nie ma pieniędzy. Pióro się nie liczy."
+msgstr "No hen, no money. A feather doesn't count."
+
+msgid "Grażynka! Gdzieś ty była, latawico? A tobie dziękuję."
+msgstr "Grażynka! Where have you been, you gadabout? And thank you."
+
+msgid "Masz tu pieniądze. Podrapała cię? Ona tak wita."
+msgstr "Here's your money. Did she scratch you? That's how she says hello."
+
+msgid "Cała i zdrowa. Kura, bo ty to różnie."
+msgstr "Safe and sound. The hen, I mean. You, it varies."
+
+msgid "Trzymaj. I nikomu nie mów, ile dałam. Sama powiem."
+msgstr "Here. And don't tell anyone how much I gave you. I'll tell them myself."
+
+msgid "Grażyna siedzi w domu i ma karę. Zajrzyj później."
+msgstr "Grażyna's home and grounded. Drop by later."
+
+msgid "Na razie kura jest. Znając ją, to do wieczora."
+msgstr "The hen's here for now. Knowing her, until evening."
+
+msgid "Płot załatany sznurkiem od Zdziśka. Daję mu godzinę."
+msgstr "The fence is patched with Zdzisiek's string. I give it an hour."
+
+msgid "Patrzy na furtkę. Przyjdź później, ona coś kombinuje."
+msgstr "She's eyeing the gate. Come back later, she's plotting something."
+
+msgid "Drewno leży, siekiera leży, ja też zaraz się położę. Pieniek jest przy stodole."
+msgstr "The wood's lying there, the axe is lying there, and soon so will I. The block's by the barn."
+
+msgid "Porąbiesz, dostaniesz małpkę. Siekiera tępa, ale ty też nie z tych ostrych."
+msgstr "Chop it and you get a mini bottle. The axe is dull, but you're not the sharpest either."
+
+msgid "Dziesięć klocków przy stodole. Palców też masz dziesięć. Pilnuj, żeby się zgadzało."
+msgstr "Ten logs by the barn. You've got ten fingers too. Make sure it stays that way."
+
+msgid "Zima idzie, a drewno w całości. Rąb, ja dopilnuję z krzesła."
+msgstr "Winter's coming and the wood's still in one piece. You chop, I'll supervise from a chair."
+
+msgid "Samo się dalej nie rąbie. Sprawdzałem przed chwilą."
+msgstr "It's still not chopping itself. I checked just now."
+
+msgid "Słucham i nie słyszę. Siekiera ma robić łup."
+msgstr "I'm listening and I hear nothing. An axe should go thud."
+
+msgid "Pieniek jest przy stodole. To ten niski, co nie zadaje pytań."
+msgstr "The block's by the barn. The short one that asks no questions."
+
+msgid "Po pijaku rąb śmiało, tylko celuj trzeźwo."
+msgstr "Chop drunk all you like, just aim sober."
+
+msgid "No, równiutko. Jak na ten stan, to nawet pięknie."
+msgstr "Well, nice and even. Considering your state, beautiful."
+
+msgid "Małpka się należy. Żonie nie mów. Mojej."
+msgstr "You've earned a mini bottle. Don't tell the wife. Mine."
+
+msgid "Szybko poszło. Ja bym to robił do Wielkanocy."
+msgstr "That was quick. It would've taken me until Easter."
+
+msgid "Jakbym miał medal, to bym go sprzedał i kupił ci drugą."
+msgstr "If I had a medal, I'd sell it and buy you another one."
+
+msgid "Na razie narąbane. Teraz drewno odpoczywa, ja też."
+msgstr "All chopped for now. The wood is resting, and so am I."
+
+msgid "Przyjdź później, klocki jeszcze rosną."
+msgstr "Come back later, the logs are still growing."
+
+msgid "Nie ma co rąbać. Stodoły nie ruszaj, trzyma się na słowo honoru."
+msgstr "Nothing to chop. Leave the barn alone, it's held up by its word of honour."
+
+msgid "Fucha była, fuchy nie ma. Taka gospodarka."
+msgstr "There was a job, now there isn't. That's the economy."
+
+msgid "Dożynki idą! Powieś cztery plakaty: sklep, przystanek, kościół, stodoła. Płacę z funduszu."
+msgstr "The harvest festival is coming! Put up four posters: shop, bus stop, church, barn. The fund is paying."
+
+msgid "Cztery plakaty, cztery miejsca. Krzywo może być, byle wszędzie tak samo."
+msgstr "Four posters, four places. Crooked is fine, as long as they match."
+
+msgid "Promocja wsi! Plakat na sklepie, przystanku, kościele i stodole. Internet mamy, ale nie działa."
+msgstr "Village promotion! A poster on the shop, bus stop, church and barn. We have the internet, it just doesn't work."
+
+msgid "Masz plakaty i taśmę. Taśma jest gminna, ma wrócić."
+msgstr "Here are the posters and the tape. The tape is council property, I want it back."
+
+msgid "Plakaty same nie wiszą. Radni próbowali to przegłosować."
+msgstr "Posters don't hang themselves. The council tried to vote on it."
+
+msgid "Sklep, przystanek, kościół, stodoła. Jak zapomnisz, to mnie też się zdarza."
+msgstr "Shop, bus stop, church, barn. If you forget, it happens to me too."
+
+msgid "Bez plakatów nikt nie przyjdzie. Z plakatami też, ale będzie dokumentacja."
+msgstr "Without posters nobody will come. With posters too, but there'll be paperwork."
+
+msgid "Do raportu potrzebuję czterech. Trzy to już jest afera."
+msgstr "The report needs four. Three is already a scandal."
+
+msgid "Pięknie wisi. Wstęgi nie mam, ale przetnę taśmę."
+msgstr "Hanging beautifully. I have no ribbon, but I'll cut the tape."
+
+msgid "Podpisz tutaj. I tutaj. Krzyżyk wystarczy. Oto wynagrodzenie."
+msgstr "Sign here. And here. An X will do. Here's your pay."
+
+msgid "Frekwencja będzie rekordowa. Dwanaście osób, jak nie będzie padać."
+msgstr "Record turnout expected. Twelve people, if it doesn't rain."
+
+msgid "Rozliczone. W papierach jesteś agencją reklamową."
+msgstr "All settled. On paper you're an advertising agency."
+
+msgid "Kampania trwa. Czekamy na efekty, zwykle jedną kadencję."
+msgstr "The campaign is running. We're waiting for results, usually one term."
+
+msgid "Budżet wyczerpany. Był na cztery plakaty."
+msgstr "The budget is spent. It covered four posters."
+
+msgid "Przyjdź później, drukarka w gminie stygnie."
+msgstr "Come back later, the council printer is cooling down."
+
+msgid "Teraz nic nie mam. Mogę ci najwyżej coś obiecać."
+msgstr "I've got nothing right now. The most I can do is promise you something."
+
+msgid "Wnuczek przyjeżdża. Przynieś od Magdy dwie bułki i kiełbasę, oddam z górką."
+msgstr "My grandson's visiting. Bring two rolls and a sausage from Magda's, I'll pay you back and then some."
+
+msgid "Nogi już nie te. Dwie bułki i kiełbasa, tylko nie nadgryziona."
+msgstr "My legs aren't what they were. Two rolls and a sausage, and no bite marks."
+
+msgid "Skocz do sklepu po dwie bułki i kiełbasę. Piwa nie dopisuj, czytać umiem."
+msgstr "Pop to the shop for two rolls and a sausage. Don't add beer to the list, I can read."
+
+msgid "Staszek po chleb szedł trzy dni. Ty przynieś dwie bułki i kiełbasę jeszcze dziś."
+msgstr "Staszek took three days to fetch bread. You bring two rolls and a sausage today."
+
+msgid "Dwie bułki i kiełbasa, słoneczko. Zapisz sobie na ręce."
+msgstr "Two rolls and a sausage, sunshine. Write it on your hand."
+
+msgid "Kiełbasę czuję, ale to chyba z twojej kurtki. Idź do Magdy."
+msgstr "I can smell sausage, but I think it's your jacket. Go to Magda's."
+
+msgid "Bułki mają być dwie, a nie jedna i wspomnienie po drugiej."
+msgstr "I want two rolls, not one and the memory of another."
+
+msgid "Bez zakupów ciasta nie dam. Z zakupami też nie, ale zapłacę."
+msgstr "No shopping, no cake. With shopping also no cake, but I'll pay."
+
+msgid "Złote dziecko. Masz, i kup sobie szalik."
+msgstr "You're a treasure. Here, and buy yourself a scarf."
+
+msgid "Wszystko jest, i nawet nienadgryzione. Cud, powiem księdzu."
+msgstr "It's all here, and not even nibbled. A miracle, I'll tell the priest."
+
+msgid "Trzymaj pieniążki. Tylko nie na głupoty. Na inne głupoty."
+msgstr "Here's some money. Don't waste it on nonsense. Try different nonsense."
+
+msgid "Staszek by cię polubił. Też nic nie mówił, tylko się chwiał."
+msgstr "Staszek would've liked you. He never said much either, just swayed."
+
+msgid "Lodówka pełna, aż światełko zgasło. Przyjdź później."
+msgstr "The fridge is so full the light went out. Come back later."
+
+msgid "Na razie mam wszystko. Oprócz spokoju."
+msgstr "I have everything for now. Except peace and quiet."
+
+msgid "Wnuczek je. Jak skończy, to cię zawołam."
+msgstr "My grandson's eating. I'll call you when he's done."
+
+msgid "Później, słoneczko. Teraz mam serial."
+msgstr "Later, sunshine. My show is on."
+
+msgid "Porąb drewno"
+msgstr "Chop the wood"
+
+msgid "Złap kurę Grażynę"
+msgstr "Catch Grażyna the hen"
+
+msgid "Zakupy dla Babci Jadzi"
+msgstr "Shopping for Granny Jadzia"
+
+msgid "Powieś plakaty na dożynki"
+msgstr "Put up festival posters"
+
+msgid "przy stawie"
+msgstr "by the pond"
+
+msgid "w zbożu"
+msgstr "in the wheat field"
+
+msgid "przy kościele"
+msgstr "by the church"
+
+msgid "za sklepem"
+msgstr "behind the shop"
+
+msgid "sklep"
+msgstr "shop"
+
+msgid "przystanek"
+msgstr "bus stop"
+
+msgid "kościół"
+msgstr "church"
+
+msgid "stodoła"
+msgstr "barn"
+
+msgid "Ko ko ko!"
+msgstr "Cluck cluck!"
+
+msgid "DOŻYNKI"
+msgstr "HARVEST FEST"
+
+msgid "w tym roku"
+msgstr "this year"
+
+msgid "bez incydentów"
+msgstr "with no incidents"
+
+msgid "Puść kurę"
+msgstr "Let the hen go"
+
+msgid "Weź fuchę: %s"
+msgstr "Take the job: %s"
+
+msgid "Odbierz zapłatę: %s"
+msgstr "Collect your pay: %s"
+
+msgid "Zapytaj o fuchę"
+msgstr "Ask about the job"
+
+msgid "Zrobione! Po zapłatę: %s"
+msgstr "Done! Get paid by: %s"
+
+msgid "Pieniek przy stodole: %d/%d"
+msgstr "Chopping block by the barn: %d/%d"
+
+msgid "Masz ją! Zanieś ją pani Halinie."
+msgstr "Got her! Take her to Mrs. Halina."
+
+msgid "%s niesie kurę do pani Haliny."
+msgstr "%s is taking the hen to Mrs. Halina."
+
+msgid "Ostatnio widziana %s. Podejdź na kucaka."
+msgstr "Last seen %s. Crouch to get close."
+
+msgid "Kup u pani Magdy i przynieś: %s"
+msgstr "Buy from Magda and bring: %s"
+
+msgid "Zostało: %s"
+msgstr "Left: %s"
+
+msgid "Rąb"
+msgstr "Chop"
+
+msgid "Powieś plakat"
+msgstr "Put up the poster"
+
+msgid "Łap kurę"
+msgstr "Grab the hen"
+
+msgid "Pudło! Pieniek stoi, tylko ty się kiwasz."
+msgstr "Missed! The block is still, you're the one swaying."
+
+msgid "%s zgarnia zapłatę: %s"
+msgstr "%s takes the pay: %s"

@@ -98,6 +98,7 @@ func _test_translations() -> void:
 	var english := load("res://translations/en.po") as Translation
 	var missing := PackedStringArray()
 	var strings := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var amount := RegEx.create_from_string(" zł(?![a-ząćęłńóśźż])")
 	var polish := RegEx.create_from_string("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
 	for path in _scripts("res://scripts"):
 		for line in FileAccess.get_file_as_string(path).split("\n"):
@@ -106,7 +107,7 @@ func _test_translations() -> void:
 				continue
 			for found in strings.search_all(code):
 				# Kwota ("12,50 zł") wyglada tak samo w obu jezykach.
-				var text := found.get_string(1).replace(" zł", "")
+				var text := amount.sub(found.get_string(1), "", true)
 				# Nazwa jezyka jest celowo w dwoch jezykach naraz.
 				if polish.search(text) != null and not text.begins_with("Język /") and english.get_message(text).is_empty() and not missing.has(text):
 					missing.append(text)

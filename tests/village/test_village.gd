@@ -2,6 +2,9 @@ extends SceneTree
 ## Sprawdza, że ze startu da się dojść do każdej puszki, śmietnika i do sklepu.
 ## godot --headless --path . --script res://tests/village/test_village.gd
 
+const QuestData := preload("res://scripts/quests/quest_data.gd")
+const QuestProps := preload("res://scripts/quests/quest_props.gd")
+
 const CELL := 0.5
 const REACH := 1.2
 
@@ -15,6 +18,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var village: Node3D = load("res://scenes/village/village.tscn").instantiate()
 	root.add_child(village)
+	# Rekwizyty do fuch tez maja kolizje, wiec nie moga niczego zastawic.
+	village.add_child(QuestProps.new())
 	await physics_frame
 	await physics_frame
 
@@ -35,6 +40,12 @@ func _run() -> void:
 	# Do pani Magdy podchodzi się przez ladę, więc wystarczy zasięg rozmowy.
 	for npc: Node3D in get_nodes_in_group("npc"):
 		_check(_is_near(reached, npc.global_position, 2.2), "npc %s is reachable" % npc.name)
+	# Miejsca z fuch: pieniek, plakaty na scianach i kryjowki kury.
+	_check(_is_near(reached, QuestData.WOOD_BLOCK), "chopping block is reachable")
+	for poster: Array in QuestData.POSTERS:
+		_check(_is_near(reached, poster[0], 1.5), "poster spot %s is reachable" % poster[2])
+	for place: Array in QuestData.HEN_PLACES:
+		_check(_is_near(reached, place[0], CELL), "hen place %s is reachable" % place[1])
 	print("village: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
