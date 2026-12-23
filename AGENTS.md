@@ -9,3 +9,4 @@ W tym repo pracuje kilka osób i kilku agentów naraz. **Zanim zaczniesz pracę 
 5. **Wszystko idzie prosto na `main`, bez pull requestów.** Dotyczy to i statusów, i kodu. Masz na to stałą zgodę, nie pytaj o nią za każdym razem.
 6. **`main` ma zawsze działać.** Przed wypchnięciem kodu pobierz zmiany innych (`git fetch origin`, `git rebase origin/main`) i uruchom `tools/check.sh`. Gdy coś nie przechodzi, nie wypychaj.
 7. **Nigdy nie rób force push na `main`.** Skasowałby cudze zajęcia zadań.
+8. **Możesz używać subagentów, żeby praca szła szybciej.** Nadają się do części, które nie zależą od siebie: osobne pliki, teksty z tłumaczeniami, testy, sprawdzenie gotowego kodu. Zadanie w `etapy/` zajmuje i kończy główny agent, on też scala zmiany, uruchamia `tools/check.sh` i wypycha. Subagent nie zmienia statusów i nie wypycha na `main`. Dwóch subagentów nie zmienia naraz tych samych plików.
