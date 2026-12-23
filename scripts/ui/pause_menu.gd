@@ -9,6 +9,7 @@ var is_open := false
 var _root: Control
 var _card: Control
 var _about: Label
+var _title: Control
 var _settings: SettingsPanel
 
 
@@ -20,24 +21,44 @@ func _ready() -> void:
 	_root.theme = UiKit.theme()
 	_root.visible = false
 	add_child(_root)
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.45)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(shade)
-	var box := UiKit.centered_panel(_root, 360)
-	_card = box.get_parent().get_parent() as Control
-	box.add_child(UiKit.label("Pauza", 28, UiKit.INK, true))
-	_about = UiKit.label("", 15, UiKit.MUTED)
-	box.add_child(_about)
-	box.add_child(UiKit.primary(UiKit.button("Wróć do gry", close)))
-	box.add_child(UiKit.button("Ustawienia", open_settings))
+	_root.add_child(UiKit.shade(0.45))
+	_card = Control.new()
+	UiKit.full_rect(_card)
+	_root.add_child(_card)
+	_title = UiKit.sheet(UiKit.tilted_paper(UiKit.RED, [22, 22, 36, 20]))
+	_title.position = Vector2(48, 60)
+	_title.rotation_degrees = -3
+	var name_text := UiKit.head("Pauza", 136, UiKit.WHITE, true)
+	name_text.uppercase = true
+	_title.add_child(name_text)
+	_card.add_child(_title)
+	_about = UiKit.label("", 22, UiKit.BLACK, true)
+	var note := UiKit.badge(_about, UiKit.YELLOW, [16, 9])
+	note.position = Vector2(67, 226)
+	_card.add_child(note)
+	var column := UiKit.vbox(8)
+	column.position = Vector2(48, 302)
+	column.custom_minimum_size.x = 448
+	_card.add_child(column)
+	column.add_child(_offer("Wróć do gry", close, true))
+	column.add_child(_offer("Ustawienia", open_settings))
 	if Net.mode == Net.Mode.STEAM:
-		box.add_child(UiKit.button("Zaproś znajomych", func(b: Button):
+		var invite := _offer("Zaproś znajomych", Callable())
+		invite.pressed.connect(func():
 			SteamService.open_invite_overlay()
 			UiKit.toast(self, "Otwarto zaproszenia Steam")
-			UiKit.cooldown(b)))
-	box.add_child(UiKit.button("Wyjdź do menu", func(): LeaveConfirm.ask(_root, _card), UiSound.Cue.BACK))
+			UiKit.cooldown(invite))
+		column.add_child(invite)
+	column.add_child(_offer("Wyjdź do menu", func(): LeaveConfirm.ask(_root, _card)))
 	Net.players_changed.connect(_update_freeze)
+
+
+func _offer(text: String, action: Callable, main := false) -> OfferCard:
+	var card := OfferCard.new(text, "", 74 if main else 51, main)
+	card.custom_minimum_size.y = 112 if main else 76
+	if action.is_valid():
+		card.pressed.connect(action)
+	return card
 
 
 ## Koniec sesji przy otwartej pauzie: gra i zegar musza ruszyc dalej.
@@ -62,7 +83,7 @@ func open() -> void:
 	Player.menu_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	UiSound.play(UiSound.Cue.OPEN)
-	UiKit.pop_in(_card.get_child(0) as Control)
+	UiKit.pop_in(_title, 0.0, Vector2(0.7, 0.7))
 	_update_freeze()
 
 

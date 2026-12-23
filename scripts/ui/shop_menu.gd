@@ -8,81 +8,110 @@ const DayRules := preload("res://scripts/gameplay/day_rules.gd")
 var life: Life
 var is_open := false
 
+const PAGE := Vector2(1168, 666)
+
 var _root: Control
-var _card: Control
+var _leaf: Leaf
+var _day: Label
 var _speech: Label
-var _money: Label
-var _sell: Button
-var _flask: Button
+var _goods: Array[ProductCard] = []
+var _money: PriceLabel
+var _sell: OfferBox
+var _flask: OfferBox
 var _crew: Label
 var _crew_toggle: Button
 var _crew_pay: Array[Button] = []
+var _seen_money := -1
 
 
 func _ready() -> void:
 	# Pod pauza (6), nad HUD-em.
 	layer = 5
 	_root = Control.new()
-	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiKit.full_rect(_root)
 	_root.theme = UiKit.theme()
 	_root.visible = false
 	add_child(_root)
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.35)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(shade)
-	var box := UiKit.centered_panel(_root, 620)
-	box.add_theme_constant_override("separation", 8)
-	_card = box.get_parent() as Control
-	box.add_child(UiKit.label("Pani Magda", 26, UiKit.INK, true))
-	_speech = UiKit.label("", 17, UiKit.MUTED)
-	_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_speech.custom_minimum_size.y = 26
-	box.add_child(_speech)
-	_money = UiKit.label("", 20, UiKit.GOOD, true)
-	_money.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	box.add_child(_money)
-	_sell = UiKit.primary(UiKit.button("", func(): life.request({ "a": "sell" })))
-	_sell.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	box.add_child(_sell)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 8)
-	box.add_child(grid)
-	for product: StringName in Catalog.PRODUCTS:
-		grid.add_child(_product_button(product))
-	_flask = UiKit.button("", func(): life.request({ "a": "flask" }))
-	_flask.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_flask.custom_minimum_size = Vector2(280, 0)
-	grid.add_child(_flask)
-	for button: Control in grid.get_children():
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_build_crew(box)
-	box.add_child(UiKit.label("W cenie piwa jest 50 groszy kaucji. Oddasz puszkę, wrócą do ciebie.", 14, UiKit.MUTED))
-	box.add_child(UiKit.button("Wyjdź", close, UiSound.Cue.BACK))
+	_root.add_child(UiKit.shade(0.5))
+	_leaf = Leaf.centered(_root, "Sklep „Magda”", PAGE)
+	_day = UiKit.head_name("", 35, UiKit.BLACK, false, 1.0)
+	_day.uppercase = true
+	_leaf.header.add_child(UiKit.badge(_day, UiKit.YELLOW, [13, 2]))
+	_speech = UiKit.wrap(UiKit.label("", 20, UiKit.WHITE))
+	_speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_leaf.header.add_child(_speech)
+	var columns := UiKit.hbox(0)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_leaf.body.add_child(columns)
+	columns.add_child(_build_goods())
+	columns.add_child(UiKit.line(UiKit.BLACK, 2, true))
+	columns.add_child(_build_side())
+	_leaf.add_foot(UiKit.keycap(Keybinds.label_of("pause")))
+	_leaf.add_foot(UiKit.button("Wyjdź", close, UiSound.Cue.BACK))
+	_leaf.add_foot(UiKit.spacer())
+	_leaf.add_foot(UiKit.label("W cenie piwa jest 50 groszy kaucji. Oddasz puszkę, wrócą do ciebie.", 18, UiKit.TEXT))
+	_leaf.footer.get_parent().add_theme_constant_override("margin_right", 22)
 	life.shop_opened.connect(open)
-	life.shop_said.connect(func(text: String): _speech.text = text)
+	life.shop_said.connect(func(text: String): _speech.text = "„%s”" % tr(text))
 	# Z otwartym sklepem nie da sie zlapac zlodzieja za reke.
 	life.theft.warned.connect(func():
 		if is_open:
 			close())
 
 
+## Siatka towaru. Lezy na czarnym tle, a szpary miedzy polami robia linie.
+func _build_goods() -> Control:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 2)
+	grid.add_theme_constant_override("v_separation", 2)
+	for product: StringName in Catalog.PRODUCTS:
+		var card := ProductCard.new(product)
+		card.pressed.connect(func(): life.request({ "a": "buy", "p": product }))
+		_goods.append(card)
+		grid.add_child(card)
+	var back := UiKit.sheet(UiKit.paper(UiKit.BLACK))
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back.add_child(UiKit.scroll_list(grid))
+	return back
+
+
+func _build_side() -> Control:
+	var side := UiKit.sheet(UiKit.paper(UiKit.WHITE, [22, 16]))
+	side.custom_minimum_size.x = 358
+	var box := UiKit.vbox(12)
+	side.add_child(box)
+	var wallet := UiKit.hbox(8)
+	box.add_child(wallet)
+	wallet.add_child(UiKit.label("MASZ", 18, UiKit.BLACK, true))
+	wallet.add_child(UiKit.spacer())
+	_money = PriceLabel.new(70, UiKit.BLACK).set_money(0)
+	wallet.add_child(_money)
+	_sell = OfferBox.new("Skup puszek", UiKit.YELLOW, UiKit.BLACK, UiKit.RED)
+	_sell.pressed.connect(func(): life.request({ "a": "sell" }))
+	box.add_child(_sell)
+	_flask = OfferBox.new("Hit na wieczór", UiKit.BLACK, UiKit.WHITE, UiKit.YELLOW)
+	_flask.pressed.connect(func(): life.request({ "a": "flask" }))
+	box.add_child(_flask)
+	box.add_child(UiKit.spacer())
+	_build_crew(box)
+	return side
+
+
 ## Wspolna kasa: kto chce, wchodzi i wplaca. Doklada sie sama, gdy komus brakuje na flaszke.
 func _build_crew(box: Control) -> void:
-	var row := UiKit.hbox(8)
-	_crew = UiKit.label("", 16, UiKit.INK, true)
-	_crew.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_crew.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_crew)
-	for entry: Array in [["Wpłać 5 zł", "crew_in"], ["Wypłać 5 zł", "crew_out"]]:
-		var button := UiKit.button(entry[0], func(): life.request({ "a": entry[1], "n": 500 }))
-		_crew_pay.append(button)
-		row.add_child(button)
-	_crew_toggle = UiKit.button("", func(): life.request({ "a": "crew_leave" if _in_crew() else "crew_join" }))
-	row.add_child(_crew_toggle)
+	_crew = UiKit.name_label("", 18, UiKit.BLACK, true)
+	box.add_child(_crew)
+	var row := UiKit.hbox(6)
 	box.add_child(row)
+	for entry: Array in [["+5 zł", "crew_in"], ["−5 zł", "crew_out"]]:
+		var b := UiKit.button(entry[0], func(): life.request({ "a": entry[1], "n": 500 }), UiSound.Cue.PRESS, 22)
+		_crew_pay.append(b)
+		row.add_child(b)
+	_crew_toggle = UiKit.button("Dołącz do kasy", func(): life.request({ "a": "crew_leave" if _in_crew() else "crew_join" }), UiSound.Cue.PRESS, 22)
+	row.add_child(_crew_toggle)
 
 
 func _in_crew() -> bool:
@@ -94,15 +123,6 @@ func _exit_tree() -> void:
 		Player.menu_open = false
 
 
-func _product_button(product: StringName) -> Button:
-	var info: Dictionary = Catalog.PRODUCTS[product]
-	var text := "%s  %s" % [tr(info["name"]), Catalog.format_money(Catalog.price_of(product))]
-	var button := UiKit.button(text, func(): life.request({ "a": "buy", "p": product }))
-	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	button.custom_minimum_size = Vector2(280, 0)
-	return button
-
-
 func _process(_delta: float) -> void:
 	if not is_open:
 		return
@@ -110,15 +130,36 @@ func _process(_delta: float) -> void:
 	if zul == null or not zul.can_act():
 		close()
 		return
-	_money.text = tr("Masz: %s") % Catalog.format_money(zul.money)
-	_sell.text = tr("Oddaj puszki i butelki (%d) za %s") % [zul.empties_count(), Catalog.format_money(zul.empties_value())]
-	_sell.disabled = zul.empties_count() == 0
-	_flask.text = tr("Flaszka na wieczór  %s") % Catalog.format_money(DayRules.flask_price(life.day))
-	_flask.disabled = zul.flask_halves > 0
-	_crew.text = tr("Wspólna kasa: %s (osób: %d)") % [Catalog.format_money(life.day_cycle.crew.fund), life.day_cycle.crew.members.size()]
+	_day.text = tr("Oferta dnia %d") % life.day
+	_money.set_money(zul.money)
+	if _seen_money >= 0 and _seen_money != zul.money:
+		UiKit.bump(_money)
+	_seen_money = zul.money
+	for card in _goods:
+		card.show_state(zul.money >= Catalog.price_of(card.product), zul.products.get(card.product, 0))
+	var count := zul.empties_count()
+	_sell.show_offer(tr("Oddaj %d szt.") % count if count > 0 else tr("Pusto"),
+		tr("Kaucja wraca do kieszeni.") if count > 0 else tr("Pozbieraj puszki i wróć."), zul.empties_value(), count > 0)
+	var price := DayRules.flask_price(life.day)
+	_flask.show_offer(tr("Flaszka"), _flask_text(zul, price), price, zul.flask_halves == 0)
+	var crew := life.day_cycle.crew
+	_crew.text = tr("Wspólna kasa: %s (osób: %d)") % [Catalog.format_money(crew.fund), crew.members.size()]
 	_crew_toggle.text = "Wyjdź z kasy" if _in_crew() else "Dołącz do kasy"
-	for button in _crew_pay:
-		button.visible = _in_crew()
+	for b in _crew_pay:
+		b.visible = _in_crew()
+
+
+## Czy starczy na flaszke, a jesli nie, to ile brakuje i czy pomoze oddanie puszek.
+func _flask_text(zul: Object, price: int) -> String:
+	if zul.flask_halves > 0:
+		return tr("Już masz. Wieczór uratowany.")
+	var available: int = zul.money + (life.day_cycle.crew.fund if _in_crew() else 0)
+	if available >= price:
+		return tr("Stać cię. Bierz, póki jest.")
+	var missing := tr("Brakuje %s.") % Catalog.format_money(price - available)
+	if available + zul.empties_value() >= price:
+		return "%s %s" % [missing, tr("Oddaj puszki, starczy.")]
+	return "%s %s" % [missing, tr("Zbieraj dalej.")]
 
 
 ## Przed pauza, zeby Esc zamknal najpierw sklep.
@@ -135,7 +176,10 @@ func open() -> void:
 	if not Player.test_control:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	UiSound.play(UiSound.Cue.OPEN)
-	UiKit.pop_in(_card)
+	_seen_money = -1
+	if _speech.text.is_empty():
+		_speech.text = "„%s”" % tr("Dzień dobry. To co zwykle?")
+	UiKit.pop_in(_leaf)
 
 
 func close() -> void:

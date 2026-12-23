@@ -69,6 +69,6 @@ Zrzut robi sama gra. Porównaj go z makietą:
   --no-steam --lang=pl --settings-path=/tmp/zrzut.cfg --menu-screen=settings --shot=/tmp/ustawienia.png
 ```
 
-Parametry dla kolejnych ekranów (`--open-shop`, `--open-pause`, `--take-quests` i inne) są opisane na górze `scripts/core/main.gd`. Ekran bez parametru dostaje nowy w zadaniu, które go robi.
+Wszystkie części naraz pokazuje `--menu-screen=parts`. Ekrany gry: `--open-shop`, `--open-pause`, `--open-jobs`, `--take-quests`, `--show-theft`, `--show-duel`, `--show-night=0..2`, `--show-blackout`, `--show-over`, `--show-law`, `--show-jail`, a `--stuff` wkłada coś do kieszeni. Działają razem z `--host --autostart=1` i są opisane na górze `scripts/core/main.gd`. Nowy ekran dostaje swój parametr.
 
 Zrzuty zrób po polsku i po angielsku, w 1280×720 i w szerokim oknie (`--resolution 1720x720`), a przy ekranach gry także z ustawieniem „Rozmiar interfejsu” na najmniejszym.

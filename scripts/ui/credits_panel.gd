@@ -1,14 +1,13 @@
 class_name CreditsPanel
 extends CenterContainer
 ## Ekran "Twórcy i licencje" z menu glownego: kto zrobil gre, z czyich zasobow korzysta i teksty
-## licencji, ktorych wymagaja (Godot i jego komponenty, GodotSteam, font Fredoka). Lista zasobow
+## licencji, ktorych wymagaja (Godot i jego komponenty, GodotSteam, czcionka Sofia Sans). Lista zasobow
 ## jest tez w docs/licencje.md. Nowy zasob dopisz w ENTRIES i tam.
 
 ## Gracz kliknal "Gotowe". Panel nie usuwa sie sam, robi to ten, kto go pokazal.
 signal closed
 
-const WIDTH := 820.0
-const CONTENT_HEIGHT := 440.0
+const PAGE := Vector2(980, 666)
 
 ## Sekcje: [tytul, [[nazwa, opis], ...]].
 const ENTRIES := [
@@ -21,8 +20,8 @@ const ENTRIES := [
 	["Dźwięk", [
 		["Interface Sounds, UI Audio, Impact Sounds", "Kenney, kenney.nl. Licencja CC0"],
 	]],
-	["Czcionka", [
-		["Fredoka", "The Fredoka Project Authors. SIL Open Font License 1.1, tekst niżej"],
+	["Czcionki", [
+		["Sofia Sans, Sofia Sans Extra Condensed", "The Sofia Sans Project Authors. SIL Open Font License 1.1, tekst niżej"],
 	]],
 	["Technologia", [
 		["Godot Engine", "Juan Linietsky, Ariel Manzur i współtwórcy Godota. Licencja MIT, tekst niżej"],
@@ -33,7 +32,7 @@ const ENTRIES := [
 ## Pliki z pelnymi tekstami licencji (eksportowane, patrz include_filter w export_presets.cfg).
 const LICENSE_FILES := [
 	["GodotSteam", "res://addons/godotsteam/license.md"],
-	["Fredoka", "res://assets/fonts/OFL.txt"],
+	["Sofia Sans", "res://assets/fonts/OFL.txt"],
 ]
 
 var _content: VBoxContainer
@@ -42,27 +41,18 @@ var _full_button: Button
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = WIDTH
-	add_child(panel)
-	var box := UiKit.vbox(14)
-	panel.add_child(box)
-	box.add_child(UiKit.label("Twórcy i licencje", 32, UiKit.INK, true))
-	_scroll = ScrollContainer.new()
-	_scroll.custom_minimum_size.y = CONTENT_HEIGHT
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UiKit.full_rect(self)
+	theme = UiKit.theme()
+	var leaf := Leaf.new("Twórcy i licencje", PAGE)
+	add_child(leaf)
 	_content = UiKit.vbox(10)
-	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(UiKit.scroll_padding(_content))
-	box.add_child(_scroll)
-	var buttons := UiKit.hbox(10)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buttons.add_child(spacer)
-	buttons.add_child(UiKit.primary(UiKit.button("Gotowe", func(): closed.emit(), UiSound.Cue.BACK)))
-	box.add_child(buttons)
+	var padded := UiKit.scroll_padding(_content, 27)
+	_scroll = UiKit.scroll_list(padded)
+	leaf.body.add_child(_scroll)
+	leaf.add_foot(UiKit.spacer())
+	leaf.add_main(UiKit.button("Gotowe", func(): closed.emit(), UiSound.Cue.BACK, 56))
 	_fill()
+	UiKit.pop_in(leaf)
 
 
 func _input(event: InputEvent) -> void:
@@ -100,34 +90,25 @@ func _fill() -> void:
 
 
 func _heading(text: String) -> void:
-	var title := UiKit.label(text, 22, UiKit.INK, true)
 	if _content.get_child_count() > 0:
 		var gap := Control.new()
-		gap.custom_minimum_size.y = 6
+		gap.custom_minimum_size.y = 8
 		_content.add_child(gap)
-	_content.add_child(title)
+	_content.add_child(UiKit.head(text, 37, UiKit.RED, false, 1.0))
+	_content.add_child(UiKit.line())
 
 
 func _entry(name_text: String, about: String) -> void:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit.row_box())
-	var texts := UiKit.vbox(2)
-	var title := UiKit.label(name_text, 17, UiKit.INK, true)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texts.add_child(title)
+	var texts := UiKit.vbox(1)
+	texts.add_child(UiKit.wrap(UiKit.label(name_text, 19, UiKit.BLACK, true)))
 	if not about.is_empty():
-		var small := UiKit.label(about, 14, UiKit.MUTED)
-		small.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		texts.add_child(small)
-	panel.add_child(texts)
-	_content.add_child(panel)
+		texts.add_child(UiKit.wrap(UiKit.label(about, 16, UiKit.TEXT)))
+	_content.add_child(texts)
 
 
 func _text(text: String) -> void:
 	# Teksty licencji zostaja w oryginale; tlumaczy sie tylko nasze zdanie (dokladny klucz).
-	var label := UiKit.label(text, 13, UiKit.MUTED)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_content.add_child(label)
+	_content.add_child(UiKit.wrap(UiKit.label(text, 15, UiKit.TEXT)))
 
 
 ## Pelne teksty licencji komponentow sa dlugie, wiec budujemy je dopiero na prosbe.
@@ -139,9 +120,8 @@ func _show_full_licenses() -> void:
 	names.sort()
 	var nodes: Array[Control] = []
 	for license: String in names:
-		var title := UiKit.label(license, 17, UiKit.INK, true)
-		var body := UiKit.label(String(info[license]).strip_edges(), 12, UiKit.MUTED)
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var title := UiKit.label(license, 19, UiKit.BLACK, true)
+		var body := UiKit.wrap(UiKit.label(String(info[license]).strip_edges(), 14, UiKit.TEXT))
 		nodes.append(title)
 		nodes.append(body)
 	for node in nodes:

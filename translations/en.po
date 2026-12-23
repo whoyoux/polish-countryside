@@ -205,14 +205,8 @@ msgstr "Friends only"
 msgid "Publiczna"
 msgstr "Public"
 
-msgid "Kto może dołączyć do nowej gry"
-msgstr "Who can join the new game"
-
 msgid "Stwórz grę"
 msgstr "Create game"
-
-msgid "Dołącz do publicznej gry"
-msgstr "Join a public game"
 
 msgid "Ustawienia"
 msgstr "Settings"
@@ -225,12 +219,6 @@ msgstr "Quit"
 
 msgid "wersja %s"
 msgstr "version %s"
-
-msgid "Gra po IP (testy)"
-msgstr "Play over IP (testing)"
-
-msgid "Schowaj"
-msgstr "Hide"
 
 msgid "Gra po IP"
 msgstr "Play over IP"
@@ -271,9 +259,6 @@ msgstr "Unnamed game"
 msgid "Łączenie…"
 msgstr "Connecting…"
 
-msgid "To potrwa chwilę."
-msgstr "This will take a moment."
-
 msgid "Anuluj"
 msgstr "Cancel"
 
@@ -283,9 +268,6 @@ msgstr "Invite your friends and start when everyone is ready."
 
 msgid "Zaznacz gotowość. Gospodarz zaczyna grę."
 msgstr "Mark yourself ready. The host starts the game."
-
-msgid "Wolne miejsce"
-msgstr "Free slot"
 
 msgid "Kto może dołączyć"
 msgstr "Who can join"
@@ -321,9 +303,6 @@ msgstr "Host"
 
 msgid "Czeka"
 msgstr "Waiting"
-
-msgid "Znajomi"
-msgstr "Friends"
 
 msgid "Szukaj po nicku…"
 msgstr "Search by name…"
@@ -600,12 +579,6 @@ msgstr "Kay Lousberg, kaylousberg.com. CC0 license"
 msgid "Kenney, kenney.nl. Licencja CC0"
 msgstr "Kenney, kenney.nl. CC0 license"
 
-msgid "Czcionka"
-msgstr "Font"
-
-msgid "The Fredoka Project Authors. SIL Open Font License 1.1, tekst niżej"
-msgstr "The Fredoka Project Authors. SIL Open Font License 1.1, text below"
-
 msgid "Technologia"
 msgstr "Technology"
 
@@ -657,30 +630,6 @@ msgstr "BEER • WINE • CANS BOUGHT"
 
 msgid "NA ZESZYT NIE DAJEMY"
 msgstr "NO TABS, NO CREDIT"
-
-msgid "ZIMNE PIWO"
-msgstr "COLD BEER"
-
-msgid "PIECZYWO"
-msgstr "BREAD"
-
-msgid "LODY"
-msgstr "ICE CREAM"
-
-msgid "CENNIK"
-msgstr "PRICES"
-
-msgid "ORANŻADA"
-msgstr "ORANGEADE"
-
-msgid "CIĄGNĄĆ"
-msgstr "PULL"
-
-msgid "CZYNNE"
-msgstr "OPEN"
-
-msgid "od rana do oporu"
-msgstr "from dawn till done"
 
 
 # --- Mieszkańcy
@@ -1150,12 +1099,6 @@ msgstr "Where am I? And where are my cans?"
 msgid "W cenie piwa jest 50 groszy kaucji. Oddasz puszkę, wrócą do ciebie."
 msgstr "Beer prices include a 50 groszy deposit. Return the can to get it back."
 
-msgid "Masz: %s"
-msgstr "You have: %s"
-
-msgid "Oddaj puszki i butelki (%d) za %s"
-msgstr "Return cans and bottles (%d) for %s"
-
 msgid "Promile"
 msgstr "Alcohol"
 
@@ -1164,18 +1107,6 @@ msgstr "Hangover"
 
 msgid "Głód"
 msgstr "Hunger"
-
-msgid "Reklamówka: %d/%d"
-msgstr "Bag: %d/%d"
-
-msgid "Trzeźwiejesz! Napij się w ciągu %d:%02d"
-msgstr "You're sobering up! Have a drink within %d:%02d"
-
-msgid "Wytrzeźwiałeś na dobre. Koniec z tym życiem."
-msgstr "You're sober for good. This life is over."
-
-msgid "Urwał ci się film... Pobudka za %d s"
-msgstr "You blacked out... Waking up in %d s"
 
 # --- Dzień, złom i Mietek
 msgid "Zaraz wieczór, a ty bez flaszki. Leć do pani Magdy!"
@@ -1229,12 +1160,6 @@ msgstr "SCRAP YARD"
 msgid "Pobij Mietka i zabierz puszki (%d)"
 msgstr "Beat up Mietek and take his cans (%d)"
 
-msgid "Ty %d : %d Mietek"
-msgstr "You %d : %d Mietek"
-
-msgid "[%s] Bij, gdy znacznik jest na zielonym"
-msgstr "[%s] Hit when the marker is on green"
-
 msgid "Dobra, dobra! Bierz te puszki, tylko czapkę zostaw!"
 msgstr "All right, all right! Take the cans, just leave the hat!"
 
@@ -1280,18 +1205,6 @@ msgstr "Run, run! I was going to throw it out anyway!"
 msgid "Uff... Kolana już nie te. Następnym razem!"
 msgstr "Phew... My knees aren't what they were. Next time!"
 
-msgid "Wpłać 5 zł"
-msgstr "Pay in 5 zł"
-
-msgid "Wypłać 5 zł"
-msgstr "Take out 5 zł"
-
-msgid "Wpłać 5"
-msgstr "Pay in 5"
-
-msgid "Wypłać 5"
-msgstr "Take out 5"
-
 msgid "Wspólna kasa: %s (osób: %d)"
 msgstr "Shared fund: %s (people: %d)"
 
@@ -1301,29 +1214,11 @@ msgstr "Leave the fund"
 msgid "Dołącz do kasy"
 msgstr "Join the fund"
 
-msgid "Flaszka na wieczór  %s"
-msgstr "Bottle for tonight  %s"
-
 msgid "Mandat: %s"
 msgstr "Fine: %s"
 
-msgid "Noc na sucho. Budzisz się trzeźwy, masz 5 minut na ratunek!"
-msgstr "A dry night. You wake up sober, you have 5 minutes to save yourself!"
-
-msgid "Poszło pół flaszki. Poranek jest taki sobie."
-msgstr "Half a bottle gone. The morning is so-so."
-
-msgid "Cała flaszka poszła. Piękny poranek!"
-msgstr "The whole bottle is gone. A beautiful morning!"
-
 msgid "Dzień %d"
 msgstr "Day %d"
-
-msgid "Flaszka na dziś: %s"
-msgstr "Tonight's bottle: %s"
-
-msgid "Złom: %d/%d kg"
-msgstr "Scrap: %d/%d kg"
 
 msgid "Na wieczór: brak flaszki (%s)"
 msgstr "Tonight: no bottle (%s)"
@@ -1656,8 +1551,272 @@ msgstr "Someone's swiping your cans!"
 msgid "Zamknij menu i łap za reklamówkę!"
 msgstr "Close the menu and grab your bag!"
 
-msgid "[%s] Łap za reklamówkę, gdy znacznik jest na zielonym"
-msgstr "[%s] Grab your bag when the marker is on green"
+msgid "%d z %d"
+msgstr "%d of %d"
+
+msgid "2–4 osoby. Reklamówki we własnym zakresie."
+msgstr "2–4 players. Bring your own plastic bag."
+
+msgid "do publicznej gry"
+msgstr "a public game"
+
+msgid "ważna od 8:00 do urwania filmu"
+msgstr "valid from 8:00 until you black out"
+
+msgid "GAZETKA WIEJSKA"
+msgstr "VILLAGE FLYER"
+
+msgid "nr 1"
+msgstr "no. 1"
+
+msgid "nr %d"
+msgstr "no. %d"
+
+msgid "do każdej flaszki"
+msgstr "with every bottle"
+
+msgid "KAC\nGRATIS"
+msgstr "FREE\nHANGOVER"
+
+msgid "tylko dzisiaj"
+msgstr "today only"
+
+msgid "PUSZKA\n50 GR"
+msgstr "CANS\n50 GR"
+
+msgid "na zeszyt"
+msgstr "put it on my tab?"
+
+msgid "NIE\nDAJEMY"
+msgstr "NO\nTABS"
+
+msgid "druga połowa"
+msgstr "the other half"
+
+msgid "GDZIEŚ\nZGINĘŁA"
+msgstr "WENT\nMISSING"
+
+msgid "świeża dostawa"
+msgstr "fresh delivery"
+
+msgid "BUŁKI\nWCZORAJ"
+msgstr "YESTERDAY'S\nROLLS"
+
+msgid "Już, już. Ktoś poszedł po klucze do bramy."
+msgstr "Hang on. Somebody went to get the gate keys."
+
+msgid "PUSTKI JAK W PONIEDZIAŁEK"
+msgstr "EMPTY AS A MONDAY"
+
+msgid "ZNAJOMI"
+msgstr "FRIENDS"
+
+msgid "WOLNE MIEJSCE"
+msgstr "FREE SEAT"
+
+msgid "GRA PO IP"
+msgstr "PLAY BY IP"
+
+msgid "Czcionki"
+msgstr "Fonts"
+
+msgid "The Sofia Sans Project Authors. SIL Open Font License 1.1, tekst niżej"
+msgstr "The Sofia Sans Project Authors. SIL Open Font License 1.1, text below"
+
+msgid "Fuchy i kieszenie"
+msgstr "Jobs and pockets"
+
+msgid "puść, żeby schować"
+msgstr "release to hide"
+
+msgid "Flaszka na wieczór"
+msgstr "Bottle for the evening"
+
+msgid "Brak, %s"
+msgstr "None, %s"
+
+msgid "Pół"
+msgstr "Half"
+
+msgid "Cała"
+msgstr "Whole"
+
+msgid "Zrobione!"
+msgstr "Done!"
+
+msgid "Bezrobocie"
+msgstr "Unemployed"
+
+msgid "Zagadaj do kogoś na wsi. Zawsze się coś znajdzie."
+msgstr "Talk to someone in the village. There is always something."
+
+msgid "W kieszeniach"
+msgstr "In your pockets"
+
+msgid "Złom na plecach"
+msgstr "Scrap on your back"
+
+msgid "Pusto. Tylko okruszki i stary bilet na PKS."
+msgstr "Empty. Just crumbs and an old bus ticket."
+
+msgid "Kupon na fuchę"
+msgstr "Job coupon"
+
+msgid "i jeszcze fuchy: %d"
+msgstr "and more jobs: %d"
+
+msgid "W kieszeni"
+msgstr "In your pocket"
+
+msgid "Reklamówka"
+msgstr "Bag"
+
+msgid "Złom"
+msgstr "Scrap"
+
+msgid "Pod ręką"
+msgstr "At hand"
+
+msgid "Trzeźwiejesz! Napij się."
+msgstr "You are sobering up! Have a drink."
+
+msgid "Noc\nna sucho!"
+msgstr "A dry\nnight!"
+
+msgid "Budzisz się trzeźwy. Masz 5 minut na ratunek!"
+msgstr "You wake up sober. You have 5 minutes to save yourself!"
+
+msgid "Poszło\npół flaszki"
+msgstr "Half a bottle\ngone"
+
+msgid "Poranek jest taki sobie."
+msgstr "The morning is so-so."
+
+msgid "Cała flaszka\nposzła!"
+msgstr "The whole\nbottle gone!"
+
+msgid "Piękny poranek!"
+msgstr "What a beautiful morning!"
+
+msgid "Wytrzeźwiał\nna dobre!"
+msgstr "Sober\nfor good!"
+
+msgid "Koniec z tym życiem. Wieś w szoku."
+msgstr "That life is over. The village is in shock."
+
+msgid "Flaszka na dziś"
+msgstr "Today's bottle"
+
+msgid "Urwał ci się film"
+msgstr "You blacked out"
+
+msgid "Pobudka za %d s"
+msgstr "Waking up in %d s"
+
+msgid "Zadyszka"
+msgstr "Winded"
+
+msgid "TY"
+msgstr "YOU"
+
+msgid "MIETEK"
+msgstr "MIETEK"
+
+msgid "Bij, gdy na zielonym"
+msgstr "Hit it on green"
+
+msgid "Siadło!"
+msgstr "Smack!"
+
+msgid "Oberwałeś!"
+msgstr "Ouch!"
+
+msgid "Uratowane!"
+msgstr "Saved!"
+
+msgid "Pudło!"
+msgstr "Missed!"
+
+msgid "Łap, gdy na zielonym"
+msgstr "Grab it on green"
+
+msgid "Sklep „Magda”"
+msgstr "Shop “Magda”"
+
+msgid "MASZ"
+msgstr "YOU HAVE"
+
+msgid "masz: %d"
+msgstr "you have: %d"
+
+msgid "głód −%d"
+msgstr "hunger −%d"
+
+msgid "Skup puszek"
+msgstr "Can deposit"
+
+msgid "Hit na wieczór"
+msgstr "Tonight's hit"
+
+msgid "Oferta dnia %d"
+msgstr "Day %d deals"
+
+msgid "Oddaj %d szt."
+msgstr "Return %d"
+
+msgid "Pusto"
+msgstr "Empty"
+
+msgid "Kaucja wraca do kieszeni."
+msgstr "The deposit goes back to your pocket."
+
+msgid "Pozbieraj puszki i wróć."
+msgstr "Collect some cans and come back."
+
+msgid "Flaszka"
+msgstr "Bottle"
+
+msgid "Już masz. Wieczór uratowany."
+msgstr "You already have one. The evening is saved."
+
+msgid "Stać cię. Bierz, póki jest."
+msgstr "You can afford it. Grab it while it lasts."
+
+msgid "Brakuje %s."
+msgstr "%s short."
+
+msgid "Oddaj puszki, starczy."
+msgstr "Return your cans, that will do."
+
+msgid "Zbieraj dalej."
+msgstr "Keep collecting."
+
+msgid "Dzień dobry. To co zwykle?"
+msgstr "Good morning. The usual?"
+
+msgid "ZIMNE PIWO"
+msgstr "COLD BEER"
+
+msgid "PIECZYWO"
+msgstr "BREAD"
+
+msgid "LODY"
+msgstr "ICE CREAM"
+
+msgid "CENNIK"
+msgstr "PRICES"
+
+msgid "ORANŻADA"
+msgstr "ORANGEADE"
+
+msgid "CIĄGNĄĆ"
+msgstr "PULL"
+
+msgid "CZYNNE"
+msgstr "OPEN"
+
+msgid "od rana do oporu"
+msgstr "from dawn till done"
 
 msgid "Wózek jest pełny puszek. Oddaj je u pani Magdy."
 msgstr "The cart is full of cans. Return them at Mrs Magda's."
@@ -1811,3 +1970,24 @@ msgstr "Vanished. I'll put it down as a wild boar."
 
 msgid "I gdzie on polazł? Nieważne, i tak kończę o czwartej."
 msgstr "Where did that one go? Never mind, I'm off at four anyway."
+
+msgid "Wózek"
+msgstr "Cart"
+
+msgid "3 pouczenia = nocleg gratis"
+msgstr "3 warnings = free overnight stay"
+
+msgid "Umowa z księdzem"
+msgstr "Vow to the priest"
+
+msgid "Poczekaj, aż zejdziesz do 0‰."
+msgstr "Wait until you are down to 0‰."
+
+msgid "Jeszcze trochę na trzeźwo."
+msgstr "A little longer without a drop."
+
+msgid "Dotrzymana! Biegnij po nagrodę."
+msgstr "Kept! Run and collect your reward."
+
+msgid "Izba wytrzeźwień. Leż i myśl."
+msgstr "Drunk tank. Lie down and think."

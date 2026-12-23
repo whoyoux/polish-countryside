@@ -24,8 +24,8 @@ static func ensure(owner_node: Node) -> void:
 func _ready() -> void:
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_label = UiKit.label("", 15, UiKit.CREAM, true)
-	_label.add_theme_color_override("font_outline_color", UiKit.INK)
+	_label = UiKit.head("", 20, UiKit.WHITE, false, 1.0)
+	_label.add_theme_color_override("font_outline_color", UiKit.BLACK)
 	_label.add_theme_constant_override("outline_size", 6)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.anchor_left = 1.0

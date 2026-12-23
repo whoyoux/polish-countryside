@@ -12,9 +12,10 @@ extends Node
 ##   --settings-path=plik osobny plik ustawien (zeby testy nie ruszaly ustawien gracza),
 ##   --lang=pl|en         wymusza jezyk,
 ##   --shot=plik.png      po --shot-delay sekundach (domyslnie 3) zapisuje zrzut ekranu i konczy,
-##   --menu-screen=settings|credits  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
+##   --menu-screen=settings|credits|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
-##   --open-pause, --open-shop, --show-mic, --take-quests   stany gry do zrzutow,
+##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff   stany gry do zrzutow,
 ##   --test=solo|net|join|lost|life|trouble|quests|theft|law|officer   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
@@ -29,6 +30,8 @@ var shop: ShopMenu
 var duel_hud: DuelHud
 var theft_hud: TheftHud
 var status_hud: StatusHud
+var jobs_board: JobsBoard
+var front_page: FrontPage
 var args := {}
 
 var _backdrop: MenuBackdrop
@@ -49,8 +52,11 @@ func _ready() -> void:
 	layer.layer = 10
 	add_child(layer)
 	menu = MainMenu.new()
-	layer.add_child(menu)
+	menu.covered.connect(func(yes: bool):
+		if _backdrop != null:
+			_backdrop.set_covered(yes))
 	_show_backdrop(true)
+	layer.add_child(menu)
 	Net.game_started.connect(_on_game_started)
 	Net.session_ended.connect(_on_session_ended)
 	Net.players_changed.connect(_on_players_changed)
@@ -81,6 +87,11 @@ func _run_args() -> void:
 			menu.show_settings()
 		"credits":
 			menu.show_credits()
+		"browser":
+			menu._show(MainMenu.Screen.BROWSER)
+			menu._on_lobby_list([{ "id": 1, "name": "Zenek", "members": 2, "max": 4 }, { "id": 2, "name": "Ekipa spod sklepu", "members": 4, "max": 4 }])
+		"parts":
+			menu.add_child(PartsGallery.new())
 	var port := int(args.get("port", Net.DEFAULT_PORT))
 	if args.has("host"):
 		menu.host_ip(port)
@@ -139,6 +150,13 @@ func _on_game_started() -> void:
 		quest_hud = QuestHud.new()
 		quest_hud.quests = world.life.quests
 		add_child(quest_hud)
+		jobs_board = JobsBoard.new()
+		jobs_board.life = world.life
+		jobs_board.force_open = args.has("open-jobs")
+		add_child(jobs_board)
+		front_page = FrontPage.new()
+		front_page.life = world.life
+		add_child(front_page)
 		shop = ShopMenu.new()
 		shop.life = world.life
 		add_child(shop)
@@ -152,15 +170,19 @@ func _on_game_started() -> void:
 		world.life.quests.take_all()
 	if args.has("open-pause"):
 		pause.open()
+	if world.life != null and args.has("shot"):
+		_show_states()
 
 
 func _on_session_ended(message: String) -> void:
-	for node: Node in [pause, shop, quest_hud, status_hud, theft_hud, duel_hud, life_hud, hud, world]:
+	for node: Node in [pause, shop, front_page, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
 	pause = null
 	shop = null
+	front_page = null
+	jobs_board = null
 	duel_hud = null
 	theft_hud = null
 	status_hud = null
@@ -173,6 +195,38 @@ func _on_session_ended(message: String) -> void:
 	_show_backdrop(true)
 	menu.visible = true
 	menu.show_message(message)
+
+
+## Stany gry, ktore trudno zlapac na zrzucie. Tylko u gospodarza i tylko z --shot.
+func _show_states() -> void:
+	var life := world.life
+	var zul := life.local_zul()
+	if zul == null:
+		return
+	if args.has("stuff"):
+		zul.promile = 1.6
+		zul.hangover = 12.0
+		zul.hunger = 81.0
+		zul.money = 1240
+		zul.empties = { &"can": 9, &"glass_bottle": 3 }
+		zul.products = { &"harnol": 2, &"cheap_wine": 1, &"roll": 1 }
+	if args.has("show-theft"):
+		life.theft.grab = preload("res://scripts/theft/grab.gd").new(0.7)
+	if args.has("show-duel"):
+		life.rival.duel = preload("res://scripts/gameplay/duel.gd").new()
+	if args.has("show-night"):
+		front_page.show_night(2, int(args["show-night"]))
+	if args.has("show-blackout"):
+		zul.blackout_left = 12.0
+	if args.has("show-law"):
+		zul.warnings = 2
+		zul.vow_pay = 3000
+		zul.vow_left = 95.0
+		zul.promile = 0.0
+	if args.has("show-jail"):
+		life.station.lock_up(Net.local_id())
+	if args.has("show-over"):
+		zul.sober_seconds = 100000.0
 
 
 # --- Zrzuty ekranu --------------------------------------------------------------

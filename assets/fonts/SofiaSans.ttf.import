@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://b1poq3kg3crmj"
-path="res://.godot/imported/Fredoka.ttf-38db4f924b441151c6642ef65fe93e1f.fontdata"
+uid="uid://k312fgewjd4l"
+path="res://.godot/imported/SofiaSans.ttf-c0890e8f666ba7add7b0285f4f52c0e6.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Fredoka.ttf"
-dest_files=["res://.godot/imported/Fredoka.ttf-38db4f924b441151c6642ef65fe93e1f.fontdata"]
+source_file="res://assets/fonts/SofiaSans.ttf"
+dest_files=["res://.godot/imported/SofiaSans.ttf-c0890e8f666ba7add7b0285f4f52c0e6.fontdata"]
 
 [params]
 

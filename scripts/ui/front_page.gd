@@ -1,0 +1,159 @@
+class_name FrontPage
+extends CanvasLayer
+## Wielkie chwile na caly ekran: nowy dzien jako kolejne wydanie gazetki, urwany film i koniec gry.
+
+const ZulState := preload("res://scripts/gameplay/zul_state.gd")
+const DayRules := preload("res://scripts/gameplay/day_rules.gd")
+const NIGHT_SECONDS := 5.0
+const PAGE := Vector2(944, 560)
+## Naglowek i zdanie pod nim, zaleznie od liczby wypitych polowek flaszki.
+const NIGHTS: Array[Array] = [
+	["Noc\nna sucho!", "Budzisz się trzeźwy. Masz 5 minut na ratunek!"],
+	["Poszło\npół flaszki", "Poranek jest taki sobie."],
+	["Cała flaszka\nposzła!", "Piękny poranek!"],
+]
+
+## Czy kartka albo napis zakrywa ekran. Cenowki wtedy znikaja.
+static var is_open := false
+
+var life: Life
+
+var _content: Control
+var _shade: ColorRect
+## Kartka na srodku; stoi krzywo, wiec nie lezy w kontenerze.
+var _page: PanelContainer
+var _issue: Label
+var _headline: Label
+var _about: Label
+var _price: PriceLabel
+var _price_tag: Control
+var _film: Control
+var _wake: Label
+var _night_left := 0.0
+var _over_shown := false
+
+
+func _ready() -> void:
+	# Nad cenowkami, a pod pauza.
+	layer = 5
+	_content = Control.new()
+	_content.theme = UiKit.theme()
+	UiKit.full_rect(_content)
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_content)
+	_shade = UiKit.shade(1.0)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(_shade)
+	_build_page()
+	_build_film()
+	life.day_cycle.night_passed.connect(show_night)
+
+
+func _exit_tree() -> void:
+	is_open = false
+
+
+func _build_page() -> void:
+	_page = UiKit.sheet(UiKit.tilted_paper(UiKit.WHITE, 0))
+	_page.custom_minimum_size = PAGE
+	_page.set_anchors_preset(Control.PRESET_CENTER)
+	_page.offset_left = -PAGE.x / 2.0
+	_page.offset_top = -PAGE.y / 2.0
+	_page.offset_right = PAGE.x / 2.0
+	_page.offset_bottom = PAGE.y / 2.0
+	_page.pivot_offset = PAGE / 2.0
+	_page.rotation_degrees = -1.6
+	_page.visible = false
+	_content.add_child(_page)
+	var box := UiKit.vbox(0)
+	_page.add_child(box)
+	var strip := UiKit.sheet(UiKit.tilted_paper(UiKit.YELLOW, [29, 0]))
+	strip.custom_minimum_size.y = 74
+	box.add_child(strip)
+	var row := UiKit.hbox(24)
+	strip.add_child(row)
+	row.add_child(UiKit.head("GAZETKA WIEJSKA", 45, UiKit.BLACK, false, 1.0))
+	_issue = UiKit.name_label("", 20)
+	row.add_child(_issue)
+	row.add_child(UiKit.label("ważna od 8:00 do urwania filmu", 20))
+	var margin := MarginContainer.new()
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side: Array in [["left", 29], ["right", 29], ["top", 36], ["bottom", 29]]:
+		margin.add_theme_constant_override("margin_" + side[0], side[1])
+	box.add_child(margin)
+	var story := UiKit.vbox(26)
+	margin.add_child(story)
+	_headline = UiKit.head("", 170, UiKit.RED, true, 0.86)
+	_headline.uppercase = true
+	story.add_child(_headline)
+	story.add_child(UiKit.spacer())
+	var last := UiKit.hbox(20)
+	story.add_child(last)
+	_about = UiKit.wrap(UiKit.label("", 30))
+	_about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	last.add_child(_about)
+	_price_tag = UiKit.sheet(UiKit.tilted_paper(UiKit.BLACK, [24, 16]))
+	last.add_child(_price_tag)
+	var price_row := UiKit.hbox(22)
+	_price_tag.add_child(price_row)
+	price_row.add_child(UiKit.label("Flaszka na dziś", 24, UiKit.WHITE, true))
+	_price = PriceLabel.new(90, UiKit.YELLOW)
+	price_row.add_child(_price)
+
+
+func _build_film() -> void:
+	_film = CenterContainer.new()
+	UiKit.full_rect(_film)
+	_film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_film.visible = false
+	_content.add_child(_film)
+	var box := UiKit.vbox(36)
+	_film.add_child(box)
+	var title := UiKit.head("Urwał ci się film", 168, UiKit.WHITE, true)
+	title.uppercase = true
+	box.add_child(title)
+	_wake = UiKit.name_label("", 29, UiKit.BLACK, true)
+	var tag := UiKit.badge(_wake, UiKit.YELLOW, [21, 11])
+	tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(tag)
+
+
+func show_night(new_day: int, halves: int) -> void:
+	var story: Array = NIGHTS[clampi(halves, 0, 2)]
+	_open_page(new_day, story[0], story[1])
+	_price.set_money(DayRules.flask_price(new_day))
+	_price_tag.visible = true
+	_night_left = NIGHT_SECONDS
+	_shade.color.a = 1.0
+
+
+func _open_page(issue: int, headline: String, about: String) -> void:
+	_issue.text = tr("nr %d") % issue
+	_headline.text = headline
+	_about.text = about
+	_page.visible = true
+	UiKit.pop_in(_page, 0.1, Vector2(0.2, 0.2))
+	# Gazetka wiruje i laduje na srodku.
+	_page.create_tween().tween_property(_page, "rotation_degrees", -1.6, 0.35).from(-200.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _process(delta: float) -> void:
+	var zul := life.local_zul() if is_instance_valid(life) else null
+	_content.visible = zul != null and not Player.menu_open
+	if zul == null:
+		return
+	_night_left -= delta
+	var night := _night_left > 0.0
+	var over: bool = zul.is_out() and not night
+	if over and not _over_shown:
+		_open_page(life.day, "Wytrzeźwiał\nna dobre!", "Koniec z tym życiem. Wieś w szoku.")
+		_price_tag.visible = false
+	_over_shown = over
+	_page.visible = night or over
+	_film.visible = not night and not over and zul.is_passed_out()
+	if _film.visible:
+		_wake.text = tr("Pobudka za %d s") % ceili(zul.blackout_left)
+	is_open = _page.visible or _film.visible
+	var dark := 0.95 if night else (0.85 if zul.is_down() else 0.0)
+	_shade.color.a = move_toward(_shade.color.a, dark, delta * 1.5)

@@ -1,59 +1,116 @@
 class_name StatusHud
 extends CanvasLayer
-## Klopoty z prawem i z ksiedzem, pod ostrzezeniami na gorze ekranu: pouczenia, czas w izbie wytrzezwien
-## i umowa o trzezwosc.
+## Klopoty z prawem i z ksiedzem: naklejki za pouczenia i umowa o trzezwosc pod promilami, a na srodku
+## u gory czas w izbie wytrzezwien. Wyglada jak LifeHud, bo stoi zaraz pod nim.
 
 const ZulState := preload("res://scripts/gameplay/zul_state.gd")
 const Catalog := preload("res://scripts/gameplay/catalog.gd")
-const TOP := 62.0
+## Pod cenowka z promilami.
+const TOP := 172.0
 
 var life: Life
 
-var _box: VBoxContainer
-var _jail: Label
-var _warnings: Label
-var _vow: Label
+var _content: Control
+var _jail: Control
+var _jail_time: Label
+var _warnings: Control
+var _stamps: HBoxContainer
+var _vow: Control
+var _vow_time: Label
+var _vow_text: Label
+var _seen := 0
 
 
 func _ready() -> void:
 	layer = 4
-	_box = UiKit.vbox(4)
-	_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_box.offset_top = TOP
-	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_box)
-	_jail = _text(28, UiKit.CREAM)
-	_warnings = _text(18, Color("ff9c7a"))
-	_vow = _text(18, UiKit.AMBER)
+	_content = Control.new()
+	_content.theme = UiKit.theme()
+	UiKit.full_rect(_content)
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_content)
+	var column := UiKit.vbox(6)
+	column.position = Vector2(LifeHud.EDGE, TOP)
+	_content.add_child(column)
+	_build_warnings(column)
+	_build_vow(column)
+	_build_jail()
 
 
-func _text(size: int, color: Color) -> Label:
-	var text := UiKit.name_label("", size, color, true)
-	text.add_theme_color_override("font_outline_color", UiKit.INK)
-	text.add_theme_constant_override("outline_size", 8)
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box.add_child(text)
-	return text
+## Naklejki jak w programie lojalnosciowym sklepu.
+func _build_warnings(column: Control) -> void:
+	_warnings = UiKit.sheet(UiKit.paper(UiKit.WHITE, [14, 8, 14, 10]))
+	_warnings.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_warnings)
+	var box := UiKit.vbox(7)
+	_warnings.add_child(box)
+	box.add_child(UiKit.label("3 pouczenia = nocleg gratis", 15, UiKit.BLACK, true))
+	_stamps = UiKit.hbox(6)
+	box.add_child(_stamps)
+	for i in ZulState.WARNING_LIMIT:
+		var number := UiKit.head_name(str(i + 1), 30, UiKit.GREY, false, 1.0)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.custom_minimum_size.x = 26
+		_stamps.add_child(UiKit.badge(number, UiKit.LINE, [6, 3]))
+
+
+func _build_vow(column: Control) -> void:
+	_vow = UiKit.sheet(UiKit.paper(UiKit.WHITE, [14, 8, 14, 10]))
+	_vow.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_vow)
+	var box := UiKit.vbox(5)
+	_vow.add_child(box)
+	box.add_child(UiKit.label("Umowa z księdzem", 15, UiKit.BLACK, true))
+	var row := UiKit.hbox(10)
+	box.add_child(row)
+	_vow_time = UiKit.head_name("", 40, UiKit.GREEN_DARK, false, 1.0)
+	row.add_child(_vow_time)
+	_vow_text = UiKit.label("", 16)
+	row.add_child(_vow_text)
+
+
+func _build_jail() -> void:
+	_jail = UiKit.sheet(UiKit.paper(UiKit.BLACK, [20, 7]))
+	_jail.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_jail.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_jail.offset_top = LifeHud.EDGE
+	_content.add_child(_jail)
+	var row := UiKit.hbox(15)
+	_jail.add_child(row)
+	_jail_time = UiKit.head_name("", 48, UiKit.YELLOW, false, 1.0)
+	row.add_child(_jail_time)
+	row.add_child(UiKit.label("Izba wytrzeźwień. Leż i myśl.", 22, UiKit.WHITE, true))
 
 
 func _process(_delta: float) -> void:
 	var zul := life.local_zul() if is_instance_valid(life) else null
-	_box.visible = zul != null and not Player.menu_open
+	_content.visible = zul != null and not Player.menu_open and not JobsBoard.is_open and not FrontPage.is_open
 	if zul == null:
 		return
 	_jail.visible = zul.is_jailed()
-	_jail.text = tr("Izba wytrzeźwień. Wyjdziesz za %s") % _time(zul.jail_left)
+	_jail_time.text = _time(zul.jail_left)
 	_warnings.visible = zul.warnings > 0
-	_warnings.text = tr("Pouczenia: %d/%d") % [zul.warnings, ZulState.WARNING_LIMIT]
+	if zul.warnings != _seen:
+		_seen = zul.warnings
+		_show_stamps()
 	_vow.visible = zul.vow_pay > 0
+	_vow_time.visible = zul.vow_is_kept() or zul.promile <= 0.0
+	_vow_time.text = Catalog.format_money(zul.vow_pay) if zul.vow_is_kept() else _time(zul.vow_left)
 	if zul.vow_is_kept():
-		_vow.text = tr("Umowa dotrzymana! Biegnij do księdza po %s") % Catalog.format_money(zul.vow_pay)
+		_vow_text.text = "Dotrzymana! Biegnij po nagrodę."
 	elif zul.promile > 0.0:
-		_vow.text = tr("Umowa z księdzem: poczekaj, aż zejdziesz do 0‰")
+		_vow_text.text = "Poczekaj, aż zejdziesz do 0‰."
 	else:
-		_vow.text = tr("Umowa z księdzem: jeszcze %s na trzeźwo") % _time(zul.vow_left)
+		_vow_text.text = "Jeszcze trochę na trzeźwo."
+
+
+func _show_stamps() -> void:
+	for i in _stamps.get_child_count():
+		var stamp := _stamps.get_child(i) as PanelContainer
+		var on := i < _seen
+		(stamp.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = UiKit.RED if on else UiKit.LINE
+		(stamp.get_child(0) as Label).add_theme_color_override("font_color", UiKit.WHITE if on else UiKit.GREY)
+		if i == _seen - 1:
+			UiKit.bump(stamp)
 
 
 static func _time(seconds: float) -> String:

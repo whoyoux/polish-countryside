@@ -23,6 +23,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/items/` | Przedmioty i ich synchronizacja |
 | `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana, na której działają testy ruchu i przedmiotów |
 | `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`). Jak mają wyglądać ekrany, opisuje [interfejs.md](interfejs.md) |
+| `scripts/ui/parts/` | Gotowe części interfejsu: cena, kupon, strona gazetki, przycisk, rysunki towaru. Wszystkie naraz pokazuje `--menu-screen=parts` |
+| `scripts/ui/menu/` | Ekrany menu głównego, `menu.gd` tylko je przełącza |
 | `scripts/village/`, `scripts/npc/` | Mapa wsi i postacie. Miejsca na mapie (puszki, śmietniki, lada, start) znajduje się po grupach |
 | `scripts/characters/character_model.gd` | Składa model postaci ze wspólnymi animacjami. `npc.gd` bierze go po id postaci, a bez modelu rysuje bryły |
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
@@ -44,6 +46,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Czynność, przy której gracz stoi** (pojedynek, kradzież): moduł zwraca `true` z `is_busy(peer)`, a `Life` zatrzymuje gracza i chowa mu inne podpowiedzi. Zanim zaczniesz taką czynność, sprawdź u gospodarza `life.is_busy(peer)` dla obu stron. Pasek na wyczucie rysuje `TimingBar`.
 - **Kara od dzielnicowego:** u gospodarza `life.station.warn(peer, &"zigzag")` daje pouczenie, a trzecie jednego dnia samo zamyka gracza w izbie na 5 minut. `life.station.lock_up(peer)` zamyka od razu. Gracz w izbie ma `zul.is_jailed()`, więc `can_act()` zwraca `false`.
 - **Kryjówka przed dzielnicowym:** `_cover()` w `village.gd` z rozmiarem. Kto kucnie w środku albo za nią, tego nie widać z daleka, o ile kryjówka jest wyższa niż oczy kucającego (0,95 m). Krzaki dopisuje się w `BUSHES`.
+- **Ekran albo tabliczka w grze:** części z `scripts/ui/parts/` i `UiKit` (`sheet`, `badge`, `head`, `keycap`), bez własnych kolorów i czcionek. Nowy towar potrzebuje rysunku w `product_art.gd`.
 - **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
 - **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.

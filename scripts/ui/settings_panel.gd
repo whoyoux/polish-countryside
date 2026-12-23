@@ -5,9 +5,8 @@ extends CenterContainer
 
 enum Tab { GRAPHICS, AUDIO, CONTROLS, KEYS }
 
-const WIDTH := 760.0
-const CONTENT_HEIGHT := 400.0
-const CONTROL_WIDTH := 330.0
+const PAGE := Vector2(880, 666)
+const CONTROL_WIDTH := 344.0
 
 ## Gracz kliknal "Gotowe". Panel nie usuwa sie sam, robi to ten, kto go pokazal.
 signal closed
@@ -18,44 +17,37 @@ var _tab := start_tab
 ## Test zrzutow (--settings-scroll): zakladka przewinieta do konca.
 static var start_scrolled := false
 var _content: VBoxContainer
-var _tabs_row: Control
+var _tabs_row: HBoxContainer
+var _leaf: Leaf
+var _scroll: ScrollContainer
 var _status: Label
 ## Akcja czekajaca na nowy klawisz albo pusty tekst.
 var _capturing := ""
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = WIDTH
-	add_child(panel)
-	var box := UiKit.vbox(14)
-	panel.add_child(box)
-	box.add_child(UiKit.label("Ustawienia", 32, UiKit.INK, true))
-	_tabs_row = Control.new()
-	_tabs_row.custom_minimum_size.y = 52
-	box.add_child(_tabs_row)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = CONTENT_HEIGHT
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_content = UiKit.vbox(10)
-	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(UiKit.scroll_padding(_content))
-	box.add_child(scroll)
-	_status = UiKit.label("", 15, UiKit.MUTED)
-	box.add_child(_status)
-	var buttons := UiKit.hbox(10)
-	buttons.add_child(UiKit.button("Przywróć domyślne", func():
+	UiKit.full_rect(self)
+	theme = UiKit.theme()
+	_leaf = Leaf.new("Ustawienia", PAGE)
+	add_child(_leaf)
+	_tabs_row = UiKit.hbox(2)
+	var tabs := UiKit.sheet(UiKit.paper(UiKit.BLACK, [0, 0, 0, 2]))
+	tabs.custom_minimum_size.y = 58
+	tabs.add_child(_tabs_row)
+	_leaf.body.add_child(tabs)
+	_content = UiKit.vbox(0)
+	_scroll = UiKit.scroll_list(_content)
+	_leaf.body.add_child(_scroll)
+	_leaf.add_foot(UiKit.button("Przywróć domyślne", func():
 		_reset_tab()
 		UiKit.toast(self, "Przywrócono domyślne ustawienia tej zakładki")))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buttons.add_child(spacer)
-	buttons.add_child(UiKit.primary(UiKit.button("Gotowe", close)))
-	box.add_child(buttons)
+	_status = UiKit.wrap(UiKit.label("", 17, UiKit.TEXT))
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_leaf.add_foot(_status)
+	_leaf.add_main(UiKit.button("Gotowe", close, UiSound.Cue.CONFIRM, 56))
 	_rebuild()
 	if start_scrolled:
-		_scroll_to_end.call_deferred(scroll)
+		_scroll_to_end.call_deferred(_scroll)
 
 
 func close() -> void:
@@ -67,13 +59,8 @@ func close() -> void:
 func _rebuild() -> void:
 	for child in _tabs_row.get_children():
 		child.queue_free()
-	var tabs := UiKit.segmented([[Tab.GRAPHICS, "Grafika"], [Tab.AUDIO, "Dźwięk"], [Tab.CONTROLS, "Sterowanie"], [Tab.KEYS, "Klawisze"]],
-		_tab, func(value):
-			_tab = value
-			_status.text = ""
-			_rebuild())
-	tabs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_tabs_row.add_child(tabs)
+	for tab: Array in [[Tab.GRAPHICS, "Grafika"], [Tab.AUDIO, "Dźwięk"], [Tab.CONTROLS, "Sterowanie"], [Tab.KEYS, "Klawisze"]]:
+		_tabs_row.add_child(_tab_button(tab[0], tab[1]))
 	for child in _content.get_children():
 		child.queue_free()
 	match _tab:
@@ -84,30 +71,46 @@ func _rebuild() -> void:
 	_build_options()
 
 
+func _tab_button(tab: Tab, text: String) -> Button:
+	var b := UiKit.button(text, func():
+		if tab == _tab:
+			return
+		_tab = tab
+		_status.text = ""
+		_scroll.scroll_vertical = 0
+		_rebuild(), UiSound.Cue.TOGGLE, 32)
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		var face := UiKit.YELLOW if tab == _tab or state != "normal" else UiKit.WHITE
+		b.add_theme_stylebox_override(state, UiKit.paper(face, [8, 4]))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return b
+
+
 # --- Wiersze ------------------------------------------------------------------
 
 func _row(title: String, control: Control, hint := "") -> void:
-	var line := UiKit.hbox(16)
-	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	var texts := UiKit.vbox(0)
+	var row := UiKit.hbox(24)
+	row.custom_minimum_size.y = 72
+	var texts := UiKit.vbox(2)
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.alignment = BoxContainer.ALIGNMENT_CENTER
-	texts.add_child(UiKit.label(title, 18, UiKit.INK, true))
+	texts.add_child(UiKit.wrap(UiKit.label(title, 21, UiKit.BLACK, true)))
 	if not hint.is_empty():
-		var small := UiKit.label(hint, 14, UiKit.MUTED)
-		small.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		texts.add_child(small)
-	line.add_child(texts)
+		texts.add_child(UiKit.wrap(UiKit.label(hint, 15, UiKit.TEXT)))
+	row.add_child(texts)
 	control.custom_minimum_size.x = CONTROL_WIDTH
-	line.add_child(control)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit.row_box())
-	panel.add_child(line)
-	_content.add_child(panel)
+	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(control)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 27)
+	margin.add_theme_constant_override("margin_right", 27)
+	margin.add_child(row)
+	_content.add_child(margin)
+	_content.add_child(UiKit.line(UiKit.LINE))
 
 
 ## Wybor jednej z kilku wartosci ustawienia.
-func _choice(key: String, options: Array, font_size := 16) -> Control:
+func _choice(key: String, options: Array, font_size := 18) -> Control:
 	return UiKit.segmented(options, Settings.value(key), func(value):
 		Settings.set_value(key, value)
 		_rebuild(), font_size)
@@ -140,7 +143,7 @@ func _slider(key: String, min_value: float, max_value: float, step: float, forma
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var shown := UiKit.label(format.call(slider.value), 17, UiKit.INK, true)
+	var shown := UiKit.head_name(format.call(slider.value), 27, UiKit.BLACK, false, 1.0)
 	shown.custom_minimum_size.x = 64
 	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	slider.value_changed.connect(func(value: float):
@@ -164,7 +167,7 @@ static func _percent(value: float) -> String:
 func _build_graphics() -> void:
 	_row("Jakość", _choice("graphics", [[Settings.Graphics.LOW, "Niska"], [Settings.Graphics.MEDIUM, "Średnia"], [Settings.Graphics.HIGH, "Wysoka"]]),
 		"Cienie, wygładzanie krawędzi i efekty światła.")
-	_row("Tryb okna", _choice("window_mode", [[Settings.WindowMode.WINDOWED, "Okno"], [Settings.WindowMode.BORDERLESS, "Bez ramki"], [Settings.WindowMode.EXCLUSIVE, "Pełny"]], 15))
+	_row("Tryb okna", _choice("window_mode", [[Settings.WindowMode.WINDOWED, "Okno"], [Settings.WindowMode.BORDERLESS, "Bez ramki"], [Settings.WindowMode.EXCLUSIVE, "Pełny"]]))
 	var sizes := ["Bez zmian"]
 	for size in Settings.WINDOW_SIZES.slice(1):
 		sizes.append("%d × %d" % [size.x, size.y])
@@ -183,7 +186,7 @@ func _build_graphics() -> void:
 func _build_audio() -> void:
 	_row("Głośność", _slider("volume", 0.0, 1.0, 0.01, _percent), "Wszystkie dźwięki gry.")
 	_row("Głośność głosów", _slider("voice_volume", 0.0, 2.0, 0.05, _percent), "Jak głośno słychać innych graczy.")
-	_row("Mikrofon", _choice("voice_mode", [[Voice.Mode.PUSH_TO_TALK, "Pod klawiszem"], [Voice.Mode.OPEN, "Otwarty"], [Voice.Mode.OFF, "Wyłączony"]], 15),
+	_row("Mikrofon", _choice("voice_mode", [[Voice.Mode.PUSH_TO_TALK, "Pod klawiszem"], [Voice.Mode.OPEN, "Otwarty"], [Voice.Mode.OFF, "Wyłączony"]], 16),
 		tr("Pod klawiszem mówisz, trzymając %s. Urządzenie wybierasz w Steam → Ustawienia → Głos.") % Keybinds.label_of("voice"))
 	_row("Głośność mikrofonu", _slider("mic_volume", 0.0, 2.0, 0.05, _percent), "Jak głośno słyszą Cię inni gracze.")
 	if Voice.is_available():
@@ -194,7 +197,7 @@ func _build_audio() -> void:
 			UiKit.primary(test)
 		_row("Test mikrofonu", test, "Twój głos wraca do słuchawek, tak jak usłyszą go inni.")
 	else:
-		_row("Test mikrofonu", UiKit.label("Wymaga Steama", 16, UiKit.MUTED), "Czat głosowy działa przez Steam.")
+		_row("Test mikrofonu", UiKit.label("Wymaga Steama", 18, UiKit.GREY), "Czat głosowy działa przez Steam.")
 
 
 func _build_controls() -> void:
@@ -265,7 +268,7 @@ func _build_options() -> void:
 			"toggle":
 				control = _toggle(key, option.get("on", "Wł."), option.get("off", "Wył."))
 			"choice":
-				control = _choice(key, option.options, int(option.get("font", 16)))
+				control = _choice(key, option.options, int(option.get("font", 18)))
 			"list":
 				control = _list(key, option.names)
 			"slider":

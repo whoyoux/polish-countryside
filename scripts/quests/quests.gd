@@ -132,6 +132,10 @@ func describe(id: StringName) -> String:
 	return tr("Zostało: %s") % ", ".join(left)
 
 
+func giver_name(id: StringName) -> String:
+	return _npcs[Data.QUESTS[id]["giver"]].display_name
+
+
 func _player_name(peer: int) -> String:
 	return String(Net.players.get(peer, {}).get("name", ""))
 

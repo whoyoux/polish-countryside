@@ -91,8 +91,8 @@ static func spire(parent: Node3D, radius: float, height: float, pos: Vector3, co
 static func sign_text(parent: Node3D, text: String, pos: Vector3, height: float, color: Color) -> Label3D:
 	if _sign_font == null:
 		_sign_font = FontVariation.new()
-		_sign_font.base_font = load("res://assets/fonts/Fredoka.ttf")
-		_sign_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 650}
+		_sign_font.base_font = load("res://assets/fonts/SofiaSansExtraCondensed.ttf")
+		_sign_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 850}
 	var label := Label3D.new()
 	label.text = text
 	label.font = _sign_font

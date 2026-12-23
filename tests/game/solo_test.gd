@@ -107,7 +107,9 @@ func _test_translations() -> void:
 				continue
 			for found in strings.search_all(code):
 				# Kwota ("12,50 zł") wyglada tak samo w obu jezykach.
-				var text := amount.sub(found.get_string(1), "", true)
+				var text := amount.sub(found.get_string(1).replace("\\n", "\n"), "", true)
+				if text == "zł":
+					continue
 				# Nazwa jezyka jest celowo w dwoch jezykach naraz.
 				if polish.search(text) != null and not text.begins_with("Język /") and english.get_message(text).is_empty() and not missing.has(text):
 					missing.append(text)

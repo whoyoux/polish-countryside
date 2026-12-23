@@ -18,6 +18,7 @@ const ACTIONS: Array[Dictionary] = [
 	{ "action": "alt_use", "label": "Rzuć" },
 	{ "action": "drink", "label": "Wypij" },
 	{ "action": "eat", "label": "Zjedz" },
+	{ "action": "jobs", "label": "Fuchy i kieszenie" },
 	{ "action": "voice", "label": "Mów (czat głosowy)" },
 	{ "action": "pause", "label": "Pauza" },
 ]
