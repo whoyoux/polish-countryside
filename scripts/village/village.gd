@@ -1,0 +1,363 @@
+extends Node3D
+## Wieś złożona z prostych brył. U każdego gracza powstaje identyczna, bo losowość ma stałe ziarno.
+##
+## Grupy, z których korzysta reszta gry:
+##   player_spawn  miejsca startu graczy
+##   can_spot      miejsca, w których może leżeć puszka albo butelka
+##   trash_bin     śmietniki do przeszukania
+##   shop_counter  okienko sklepu „Magda”
+##
+## Główna droga biegnie wzdłuż osi X, boczna na północ (-Z) do kościoła.
+
+const B := preload("res://scripts/village/builder.gd")
+
+const SEED := 1410
+## Połowa boku obszaru, po którym się chodzi. Dalej rośnie las.
+const HALF_SIZE := 63.0
+const FOREST_DEPTH := 14.0
+
+const GRASS := Color("6f8f45")
+const ASPHALT := Color("55565a")
+const DIRT := Color("8a7250")
+const WOOD := Color("7a5a3a")
+const METAL := Color("6d757a")
+const GLASS := Color("8fb3c4")
+const CONCRETE := Color("a3a29b")
+const WHITE := Color("ece7da")
+const MAGDA_RED := Color("b3282d")
+
+## Pozycja, obrót, kolor ścian, kolor dachu.
+const HOUSES: Array[Array] = [
+	[Vector3(-52, 0, -13), 0.0, Color("d9c08a"), Color("8c3f2c")],
+	[Vector3(-34, 0, -13), 0.0, Color("b9b7ae"), Color("4d4a48")],
+	[Vector3(22, 0, -13), 0.0, Color("c98f6b"), Color("6b3427")],
+	[Vector3(40, 0, -13), 0.0, Color("a9bf9a"), Color("4d4a48")],
+	[Vector3(56, 0, -13), 0.0, Color("e0d6bd"), Color("8c3f2c")],
+	[Vector3(-54, 0, 13), 180.0, Color("c7cbd0"), Color("6b3427")],
+	[Vector3(-36, 0, 13), 180.0, Color("d8a9a0"), Color("4d4a48")],
+	[Vector3(-19, 0, 13), 180.0, Color("d9c08a"), Color("6b3427")],
+	[Vector3(30, 0, 13), 180.0, Color("b9b7ae"), Color("8c3f2c")],
+	[Vector3(49, 0, 13), 180.0, Color("d6c9a5"), Color("4d4a48")],
+	[Vector3(-10, 0, -32), 90.0, Color("c98f6b"), Color("4d4a48")],
+	[Vector3(14, 0, -32), -90.0, Color("a9bf9a"), Color("8c3f2c")],
+]
+
+const BINS: Array[Vector3] = [
+	Vector3(-21.5, 0, -8), Vector3(13.5, 0, 5.5), Vector3(-3, 0, -45), Vector3(-41, 0, 7.5),
+	Vector3(35, 0, -7.5), Vector3(8, 0, 25), Vector3(-29, 0, 29),
+]
+
+const CAN_SPOTS: Array[Vector2] = [
+	# sklep, ławka i zaplecze
+	Vector2(-8, -6), Vector2(-20, -5.5), Vector2(-16, -20), Vector2(-11, -20), Vector2(-6.5, -13),
+	# przystanek
+	Vector2(8.5, 5), Vector2(11.5, 4.5), Vector2(6, 7),
+	# rowy przy drodze
+	Vector2(-58, 4), Vector2(-46, -3.8), Vector2(-28, 4), Vector2(18, -3.8), Vector2(27, 4), Vector2(45, 4), Vector2(59, -4),
+	# boczna droga i kościół
+	Vector2(-1.5, -18), Vector2(6, -24), Vector2(-2, -40), Vector2(8.5, -46), Vector2(-6, -56), Vector2(10, -60),
+	# za domami
+	Vector2(-52, -20), Vector2(-33, -21), Vector2(23, -21), Vector2(41, -20), Vector2(56, -21), Vector2(-54, 21), Vector2(-19, 21), Vector2(31, 21),
+	# staw
+	Vector2(-24, 42), Vector2(-38, 28), Vector2(-52, 43), Vector2(-37, 56),
+	# stodoła i pole
+	Vector2(-7, 34), Vector2(7, 38), Vector2(0, 46), Vector2(18, 30), Vector2(18, 55), Vector2(40, 60),
+	# dalekie zakątki
+	Vector2(-58, -50), Vector2(-35, -45), Vector2(35, -45), Vector2(58, -56), Vector2(-59, 59),
+]
+
+const POND := Vector3(-38, 0, 42)
+const POND_RADIUS := 12.0
+const FIELD := Rect2(20, 27, 40, 32)
+
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.seed = SEED
+	_build_sky()
+	_build_ground()
+	for i in HOUSES.size():
+		_build_house("House%d" % (i + 1), HOUSES[i])
+	_build_shop(Vector3(-14, 0, -12))
+	_build_bus_stop(Vector3(10, 0, 6.5))
+	_build_church(Vector3(2, 0, -56))
+	_build_barn(Vector3(0, 0, 34))
+	_build_shrine(Vector3(-7, 0, 7))
+	_build_power_line()
+	_build_field()
+	_build_bins()
+	_build_trees()
+	_build_borders()
+	_place_markers()
+
+
+func _build_sky() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-42, -38, 0)
+	sun.light_color = Color("ffe9c4")
+	sun.light_energy = 1.1
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 90.0
+	add_child(sun)
+
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("6f9cc4")
+	sky_material.sky_horizon_color = Color("d9dccb")
+	sky_material.ground_horizon_color = Color("d9dccb")
+	sky_material.ground_bottom_color = GRASS
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color("d9dccb")
+	env.fog_density = 0.0025
+	env.fog_sky_affect = 0.0
+	var world := WorldEnvironment.new()
+	world.environment = env
+	add_child(world)
+
+
+func _build_ground() -> void:
+	var ground := B.group(self, "Ground", Vector3.ZERO)
+	var side := (HALF_SIZE + FOREST_DEPTH) * 2.0
+	B.box(ground, Vector3(side, 1, side), Vector3(0, -1, 0), GRASS)
+	B.box(ground, Vector3(side, 0.02, 6), Vector3.ZERO, ASPHALT, false)
+	B.box(ground, Vector3(4.5, 0.015, 41), Vector3(2, 0, -23.5), DIRT, false)
+	B.box(ground, Vector3(3, 0.015, 24), Vector3(2, 0, 15), DIRT, false)
+	# Staw jest płytki, da się przez niego przejść.
+	B.cylinder(ground, POND_RADIUS + 1.0, 0.02, POND, DIRT, false)
+	B.cylinder(ground, POND_RADIUS, 0.04, POND, Color("4c7280"), false)
+
+
+func _build_house(house_name: String, data: Array) -> void:
+	var house := B.group(self, house_name, data[0], data[1])
+	var walls: Color = data[2]
+	B.box(house, Vector3(9, 3.2, 8), Vector3.ZERO, walls)
+	B.roof(house, Vector3(9.8, 2.8, 9), Vector3(0, 3.2, 0), data[3])
+	B.box(house, Vector3(0.7, 1.6, 0.7), Vector3(2.5, 4.8, -1.2), Color("7d4a3a"), false)
+	B.box(house, Vector3(1.1, 2.1, 0.1), Vector3(0, 0, 4.03), WOOD, false)
+	for x: float in [-2.8, 2.8]:
+		for z: float in [4.02, -4.02]:
+			B.box(house, Vector3(1.5, 1.4, 0.06), Vector3(x, 0.95, z), WHITE, false)
+			B.box(house, Vector3(1.2, 1.1, 0.1), Vector3(x, 1.1, z), GLASS, false)
+	# Płot z furtką na wprost drzwi.
+	for x: float in [-4.25, 4.25]:
+		B.box(house, Vector3(6.0, 0.12, 0.08), Vector3(x, 0.75, 8), WOOD, false)
+		for i in 13:
+			B.box(house, Vector3(0.14, 1.0, 0.06), Vector3(x - 3.0 + i * 0.5, 0, 8.05), WOOD, false)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(6.1, 1.0, 0.15)
+		B.collider(house, shape, Vector3(x, 0.5, 8))
+
+
+func _build_shop(pos: Vector3) -> void:
+	var shop := B.group(self, "ShopMagda", pos)
+	B.box(shop, Vector3(11, 3.6, 8), Vector3.ZERO, WHITE)
+	B.box(shop, Vector3(11.6, 0.3, 8.6), Vector3(0, 3.6, 0), METAL)
+	B.box(shop, Vector3(8, 1.0, 0.15), Vector3(0, 3.75, 4.3), MAGDA_RED, false)
+	B.sign_text(shop, "SKLEP „MAGDA”", Vector3(0, 4.25, 4.4), 0.75, Color.WHITE)
+	B.box(shop, Vector3(1.3, 2.2, 0.1), Vector3(-3.5, 0, 4.03), MAGDA_RED, false)
+	# Okienko, przez które obsługuje pani Magda.
+	B.box(shop, Vector3(3.2, 1.5, 0.1), Vector3(1.5, 1.0, 4.03), GLASS, false)
+	B.box(shop, Vector3(3.4, 0.12, 0.5), Vector3(1.5, 0.95, 4.25), WOOD)
+	B.sign_text(shop, "PIWO • WINO • SKUP PUSZEK", Vector3(1.5, 2.75, 4.06), 0.26, MAGDA_RED)
+	B.box(shop, Vector3(12, 0.02, 4), Vector3(0, 0, 6), CONCRETE, false)
+	_build_bench(shop, Vector3(-6.8, 0, 5.2))
+	_marker(shop, "Counter", Vector3(1.5, 0, 5.3), "shop_counter")
+
+
+func _build_bench(parent: Node3D, pos: Vector3) -> void:
+	B.box(parent, Vector3(1.8, 0.08, 0.45), pos + Vector3(0, 0.42, 0), WOOD)
+	for x: float in [-0.7, 0.7]:
+		B.box(parent, Vector3(0.12, 0.42, 0.4), pos + Vector3(x, 0, 0), CONCRETE)
+
+
+func _build_bus_stop(pos: Vector3) -> void:
+	var stop := B.group(self, "BusStop", pos, 180.0)
+	B.box(stop, Vector3(4, 2.4, 0.12), Vector3(0, 0, -0.9), Color("5e8a77"))
+	for x: float in [-1.94, 1.94]:
+		B.box(stop, Vector3(0.12, 2.4, 1.6), Vector3(x, 0, -0.1), Color("5e8a77"))
+	B.box(stop, Vector3(4.4, 0.12, 2.2), Vector3(0, 2.4, -0.1), METAL)
+	_build_bench(stop, Vector3(0, 0, -0.5))
+	B.cylinder(stop, 0.05, 2.6, Vector3(2.8, 0, 1.2), METAL)
+	B.box(stop, Vector3(0.7, 0.5, 0.05), Vector3(2.8, 2.3, 1.27), Color("2f5fa8"), false)
+	B.sign_text(stop, "PKS", Vector3(2.8, 2.55, 1.31), 0.28, Color.WHITE)
+
+
+func _build_church(pos: Vector3) -> void:
+	var church := B.group(self, "Church", pos)
+	B.box(church, Vector3(8, 6, 13), Vector3(0, 0, -0.5), WHITE)
+	var nave := B.group(church, "NaveRoof", Vector3(0, 6, -0.5), 90.0)
+	B.roof(nave, Vector3(13.6, 3.4, 9), Vector3.ZERO, Color("7a3b2c"))
+	B.box(church, Vector3(4, 10, 4), Vector3(0, 0, 7), WHITE)
+	B.spire(church, 3.1, 6, Vector3(0, 10, 7), Color("4f6f63"))
+	B.box(church, Vector3(0.14, 1.6, 0.14), Vector3(0, 15.8, 7), Color("d8b24a"), false)
+	B.box(church, Vector3(0.9, 0.14, 0.14), Vector3(0, 16.7, 7), Color("d8b24a"), false)
+	B.box(church, Vector3(1.7, 2.8, 0.1), Vector3(0, 0, 9.03), WOOD, false)
+	for z: float in [-5.0, -1.5, 2.0]:
+		for x: float in [-4.02, 4.02]:
+			B.box(church, Vector3(0.1, 2.6, 1.1), Vector3(x, 2, z), GLASS, false)
+
+
+func _build_barn(pos: Vector3) -> void:
+	var barn := B.group(self, "Barn", pos, 180.0)
+	B.box(barn, Vector3(9, 4, 12), Vector3.ZERO, Color("6a4b32"))
+	var top := B.group(barn, "Roof", Vector3(0, 4, 0), 90.0)
+	B.roof(top, Vector3(12.8, 3, 10), Vector3.ZERO, METAL)
+	B.box(barn, Vector3(3.6, 3.2, 0.1), Vector3(0, 0, 6.03), Color("4a3423"), false)
+
+
+func _build_shrine(pos: Vector3) -> void:
+	var shrine := B.group(self, "Shrine", pos, 180.0)
+	B.box(shrine, Vector3(1.1, 1.0, 1.1), Vector3.ZERO, CONCRETE)
+	B.box(shrine, Vector3(0.8, 1.3, 0.8), Vector3(0, 1, 0), WHITE)
+	B.box(shrine, Vector3(0.45, 0.8, 0.06), Vector3(0, 1.25, 0.4), Color("4f86b8"), false)
+	B.spire(shrine, 0.75, 0.7, Vector3(0, 2.3, 0), Color("7a3b2c"))
+
+
+func _build_power_line() -> void:
+	var line := B.group(self, "PowerLine", Vector3.ZERO)
+	for i in 7:
+		var x := -65.0 + i * 20.0
+		B.cylinder(line, 0.14, 7.5, Vector3(x, 0, -4), CONCRETE)
+		B.box(line, Vector3(0.12, 0.12, 1.8), Vector3(x, 7.0, -4), CONCRETE, false)
+	for z: float in [-4.8, -3.2]:
+		B.box(line, Vector3(140, 0.03, 0.03), Vector3(0, 7.12, z), Color("2b2b2b"), false)
+
+
+func _build_field() -> void:
+	var field := B.group(self, "Field", Vector3.ZERO)
+	var center := FIELD.get_center()
+	B.box(field, Vector3(FIELD.size.x, 0.02, FIELD.size.y), Vector3(center.x, 0, center.y), DIRT, false)
+	var stalk := BoxMesh.new()
+	stalk.size = Vector3(0.35, 0.9, 0.12)
+	var stalks: Array[Transform3D] = []
+	for row in int(FIELD.size.y / 0.8):
+		for column in int(FIELD.size.x / 0.5):
+			var pos := Vector3(
+				FIELD.position.x + 0.25 + column * 0.5 + _rng.randf_range(-0.12, 0.12),
+				0.45,
+				FIELD.position.y + 0.4 + row * 0.8 + _rng.randf_range(-0.1, 0.1))
+			var turn := Basis(Vector3.UP, _rng.randf_range(-0.6, 0.6))
+			stalks.append(Transform3D(turn.scaled(Vector3(1, _rng.randf_range(0.8, 1.1), 1)), pos))
+	B.many(field, stalk, stalks, Color("d3b257"))
+
+
+func _build_bins() -> void:
+	for i in BINS.size():
+		var bin := B.group(self, "TrashBin%d" % (i + 1), BINS[i])
+		bin.add_to_group("trash_bin")
+		B.box(bin, Vector3(0.8, 1.0, 0.8), Vector3.ZERO, Color("3f6b45"))
+		B.box(bin, Vector3(0.9, 0.1, 0.9), Vector3(0, 1.0, 0), Color("2f4f34"), false)
+
+
+func _build_trees() -> void:
+	var spots: Array[Vector2] = []
+	var outer := HALF_SIZE + FOREST_DEPTH
+	for i in 2200:
+		var spot := Vector2(_rng.randf_range(-outer, outer), _rng.randf_range(-outer, outer))
+		var in_forest := maxf(absf(spot.x), absf(spot.y)) > HALF_SIZE + 1.0
+		# W samej wsi drzewa są rzadkie.
+		if (in_forest or i % 18 == 0) and _is_free_for_tree(spot, spots):
+			spots.append(spot)
+
+	var trunks: Array[Transform3D] = []
+	var needles: Array[Transform3D] = []
+	var birch_trunks: Array[Transform3D] = []
+	var leaves: Array[Transform3D] = []
+	var trees := B.group(self, "Trees", Vector3.ZERO)
+	var trunk_shape := CylinderShape3D.new()
+	trunk_shape.radius = 0.25
+	trunk_shape.height = 4.0
+	for spot in spots:
+		var size := _rng.randf_range(0.8, 1.4)
+		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
+		var base := Vector3(spot.x, 0, spot.y)
+		if _rng.randf() < 0.6:
+			trunks.append(Transform3D(basis, base + Vector3.UP * 1.5 * size))
+			needles.append(Transform3D(basis, base + Vector3.UP * 4.0 * size))
+			needles.append(Transform3D(basis.scaled(Vector3.ONE * 0.7), base + Vector3.UP * 5.8 * size))
+		else:
+			birch_trunks.append(Transform3D(basis, base + Vector3.UP * 1.5 * size))
+			leaves.append(Transform3D(basis, base + Vector3.UP * 4.2 * size))
+		B.collider(trees, trunk_shape, base + Vector3.UP * 2.0)
+
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.14
+	trunk.bottom_radius = 0.2
+	trunk.height = 3.0
+	trunk.radial_segments = 6
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 1.7
+	cone.height = 4.0
+	cone.radial_segments = 7
+	var crown := SphereMesh.new()
+	crown.radius = 1.5
+	crown.height = 3.8
+	crown.radial_segments = 8
+	crown.rings = 4
+	B.many(trees, trunk, trunks, Color("5b4431"))
+	B.many(trees, cone, needles, Color("3c5f3a"))
+	B.many(trees, trunk, birch_trunks, Color("dddacf"))
+	B.many(trees, crown, leaves, Color("86a34a"))
+
+
+func _is_free_for_tree(spot: Vector2, taken: Array[Vector2]) -> bool:
+	if absf(spot.y) < 6.0:
+		return false
+	for other in taken:
+		if spot.distance_to(other) < 2.4:
+			return false
+	if maxf(absf(spot.x), absf(spot.y)) > HALF_SIZE:
+		return true
+	if absf(spot.x - 2.0) < 11.0 or FIELD.grow(2.0).has_point(spot):
+		return false
+	if spot.distance_to(Vector2(POND.x, POND.z)) < POND_RADIUS + 2.0:
+		return false
+	for house in HOUSES:
+		if spot.distance_to(Vector2(house[0].x, house[0].z)) < 10.0:
+			return false
+	if spot.distance_to(Vector2(-14, -12)) < 12.0:
+		return false
+	for bin in BINS:
+		if spot.distance_to(Vector2(bin.x, bin.z)) < 2.0:
+			return false
+	for can in CAN_SPOTS:
+		if spot.distance_to(can) < 1.5:
+			return false
+	return true
+
+
+func _build_borders() -> void:
+	var borders := B.group(self, "Borders", Vector3.ZERO)
+	for side: float in [-1.0, 1.0]:
+		var along_z := BoxShape3D.new()
+		along_z.size = Vector3(1, 12, HALF_SIZE * 2.0 + 2.0)
+		B.collider(borders, along_z, Vector3(side * (HALF_SIZE + 0.5), 6, 0))
+		var along_x := BoxShape3D.new()
+		along_x.size = Vector3(HALF_SIZE * 2.0 + 2.0, 12, 1)
+		B.collider(borders, along_x, Vector3(0, 6, side * (HALF_SIZE + 0.5)))
+
+
+func _place_markers() -> void:
+	var cans := B.group(self, "CanSpots", Vector3.ZERO)
+	for i in CAN_SPOTS.size():
+		_marker(cans, "Can%d" % (i + 1), Vector3(CAN_SPOTS[i].x, 0, CAN_SPOTS[i].y), "can_spot")
+	var spawns := B.group(self, "Spawns", Vector3.ZERO)
+	for i in 8:
+		_marker(spawns, "Spawn%d" % (i + 1), Vector3(-3.5 + i * 1.5, 0, 1.5), "player_spawn")
+
+
+func _marker(parent: Node3D, marker_name: String, pos: Vector3, group_name: String) -> void:
+	var marker := Marker3D.new()
+	marker.name = marker_name
+	marker.position = pos
+	marker.add_to_group(group_name)
+	parent.add_child(marker)

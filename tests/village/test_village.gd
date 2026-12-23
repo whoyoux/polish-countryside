@@ -1,0 +1,78 @@
+extends SceneTree
+## Sprawdza, że ze startu da się dojść do każdej puszki, śmietnika i do sklepu.
+## godot --headless --path . --script res://tests/village/test_village.gd
+
+const CELL := 0.5
+const REACH := 1.2
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var village: Node3D = load("res://scenes/village/village.tscn").instantiate()
+	root.add_child(village)
+	await physics_frame
+	await physics_frame
+
+	var spawns := get_nodes_in_group("player_spawn")
+	_check(spawns.size() == 8, "8 spawns")
+	_check(get_nodes_in_group("can_spot").size() >= 40, "at least 40 can spots")
+	_check(get_nodes_in_group("shop_counter").size() == 1, "one shop counter")
+
+	var reached := _flood(village.get_world_3d().direct_space_state, spawns[0].global_position)
+	_check(reached.size() > 20000, "most of the village is walkable (%d cells)" % reached.size())
+	for cell: Vector2i in reached:
+		if maxi(absi(cell.x), absi(cell.y)) * CELL > 63.0:
+			_check(false, "player can leave the village at %s" % cell)
+			break
+	for group: String in ["player_spawn", "can_spot", "trash_bin", "shop_counter"]:
+		for node: Node3D in get_nodes_in_group(group):
+			_check(_is_near(reached, node.global_position), "%s %s is reachable" % [group, node.name])
+	print("village: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures += 1
+		printerr("FAIL: " + what)
+
+
+## Rozlewa się po siatce wszędzie tam, gdzie mieści się stojący gracz.
+func _flood(space: PhysicsDirectSpaceState3D, start: Vector3) -> Dictionary:
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.35
+	shape.height = 1.7
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	var first := _cell(start)
+	var reached := {first: true}
+	var seen := {first: true}
+	var queue: Array[Vector2i] = [first]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_back()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + step
+			if seen.has(next) or maxi(absi(next.x), absi(next.y)) > 160:
+				continue
+			seen[next] = true
+			query.transform.origin = Vector3(next.x * CELL, 0.95, next.y * CELL)
+			if space.intersect_shape(query, 1).is_empty():
+				reached[next] = true
+				queue.append(next)
+	return reached
+
+
+func _cell(pos: Vector3) -> Vector2i:
+	return Vector2i(roundi(pos.x / CELL), roundi(pos.z / CELL))
+
+
+func _is_near(reached: Dictionary, pos: Vector3) -> bool:
+	for cell: Vector2i in reached:
+		if Vector2(cell.x * CELL - pos.x, cell.y * CELL - pos.z).length() < REACH:
+			return true
+	return false
