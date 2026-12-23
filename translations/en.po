@@ -1634,3 +1634,126 @@ msgstr "Close the menu and grab your bag!"
 
 msgid "[%s] Łap za reklamówkę, gdy znacznik jest na zielonym"
 msgstr "[%s] Grab your bag when the marker is on green"
+
+msgid "Wózek jest pełny puszek. Oddaj je u pani Magdy."
+msgstr "The cart is full of cans. Return them at Mrs Magda's."
+
+msgid "Puszki w wózku: %d/%d"
+msgstr "Cans in the cart: %d/%d"
+
+msgid "Kup wózek (%s)"
+msgstr "Buy the cart (%s)"
+
+msgid "45 ZŁ"
+msgstr "45 ZŁ"
+
+msgid "Za mało grosza na wózek. Podwózka też płatna."
+msgstr "Not enough for the cart. Rides cost extra too."
+
+msgid "Masz wózek! Kółko trochę ściąga, zupełnie jak ty."
+msgstr "You've got a cart! One wheel drifts a bit, just like you."
+
+msgid "Co się gapisz? Ja tylko przechodziłem!"
+msgstr "What are you staring at? I was just passing by!"
+
+msgid "Ja do reklamówki? Ja sznurówkę wiązałem. Twoją."
+msgstr "Me, in your bag? I was tying a shoelace. Yours."
+
+msgid "Dobra, dobra, już idę! Spacer to nie przestępstwo!"
+msgstr "Fine, fine, I'm going! Walking is no crime!"
+
+msgid "O, nie śpisz. No to nic, przyjdę później."
+msgstr "Oh, you're awake. Never mind, I'll come back later."
+
+msgid "Pan idzie czy pan haftuje? Pouczam: chodnik jest prosty."
+msgstr "Walking or embroidering, sir? A warning: the pavement is straight."
+
+msgid "Slalom bez nart i bez śniegu. Zapisuję pouczenie."
+msgstr "A slalom with no skis and no snow. I'm noting down a warning."
+
+msgid "Zygzak na prostej drodze. Pouczam, póki pana łapię wzrokiem."
+msgstr "Zigzagging on a straight road. Here's a warning while I can still track you."
+
+msgid "To w puszce to pewnie lemoniada? Pouczam lemoniadę i pana."
+msgstr "Lemonade in that can, I suppose? A warning for the lemonade and for you."
+
+msgid "Pod chmurką się nie pije. Nawet jak nie ma chmur."
+msgstr "No drinking under the clouds. Even when there are none."
+
+msgid "Trzecie pouczenie, komplet! Nagroda: pięć minut na pryczy."
+msgstr "Third warning, full set! Your prize: five minutes on the bunk."
+
+msgid "Dość tego pouczania. Pakuj się, izba stygnie."
+msgstr "Enough warnings. Get in, the cell is getting cold."
+
+msgid "Wolny. Proszę nas ocenić, pięć gwiazdek mile widziane."
+msgstr "You're free. Please rate us, five stars appreciated."
+
+msgid "Do widzenia. Znaczy, oby nie."
+msgstr "See you. Well, hopefully not."
+
+msgid "Wykup z izby: %s (%s)"
+msgstr "Bail out: %s (%s)"
+
+msgid "Nie stać cię na kaucję. Kumpel posiedzi."
+msgstr "You can't afford the bail. Your mate stays in."
+
+msgid "Kaucja wpłacona. Kumpel jest ci winien piwo."
+msgstr "Bail paid. Your mate owes you a beer."
+
+msgid "Izba wytrzeźwień. Wyjdziesz za %s"
+msgstr "Drunk tank. You get out in %s"
+
+msgid "Pouczenia: %d/%d"
+msgstr "Warnings: %d/%d"
+
+msgid "Umowa dotrzymana! Biegnij do księdza po %s"
+msgstr "Vow kept! Run to the priest for %s"
+
+msgid "Umowa z księdzem: poczekaj, aż zejdziesz do 0‰"
+msgstr "Vow: wait until you're down to 0‰"
+
+msgid "Umowa z księdzem: jeszcze %s na trzeźwo"
+msgstr "Vow: %s more sober"
+
+msgid "Odbierz nagrodę za trzeźwość (%s)"
+msgstr "Collect your sobriety reward (%s)"
+
+msgid "Przysięgnij 3 minuty na 0‰ za %s"
+msgstr "Swear to 3 minutes at 0‰ for %s"
+
+msgid "Umowa stoi. Zegar ruszy, gdy zejdziesz do 0‰. Ani łyka!"
+msgstr "It's a deal. The clock starts once you're at 0‰. Not a sip!"
+
+msgid "Daj Burkowi kiełbasę"
+msgstr "Give Burek the sausage"
+
+msgid "Burek je ci z ręki. Masz półtorej minuty spokoju."
+msgstr "Burek eats out of your hand. You've got a minute and a half of peace."
+
+msgid "Burek złapał cię za nogawkę! Zgubione puszki: %d"
+msgstr "Burek got you by the trouser leg! Cans lost: %d"
+
+msgid "Burek złapał cię za nogawkę! Dobrze, że nic nie miałeś."
+msgstr "Burek got you by the trouser leg! Good thing you had nothing."
+
+msgid "KOMISARIAT"
+msgstr "POLICE STATION"
+
+msgid "OBIEG PUSZEK POD KONTROLĄ"
+msgstr "CAN CIRCULATION UNDER CONTROL"
+
+msgid "IZBA WYTRZEŹWIEŃ"
+msgstr "DRUNK TANK"
+
+msgid "BYŁEM TU. MIETEK"
+msgstr "MIETEK WAS HERE"
+
+msgid "KAUCJA TYLKO GOTÓWKĄ"
+msgstr "BAIL IN CASH ONLY"
+
+msgid "ZŁY PIES"
+msgstr "BAD DOG"
+
+msgid "WŁAŚCICIEL GORSZY"
+msgstr "OWNER IS WORSE"

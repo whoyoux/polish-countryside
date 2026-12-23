@@ -15,7 +15,7 @@ extends Node
 ##   --menu-screen=settings|credits  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests   stany gry do zrzutow,
-##   --test=solo|net|join|lost|life|trouble|quests|theft   testy z tests/game, uruchamia je tools/check.sh.
+##   --test=solo|net|join|lost|life|trouble|quests|theft|law   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
 
@@ -28,6 +28,7 @@ var quest_hud: QuestHud
 var shop: ShopMenu
 var duel_hud: DuelHud
 var theft_hud: TheftHud
+var status_hud: StatusHud
 var args := {}
 
 var _backdrop: MenuBackdrop
@@ -42,7 +43,7 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law"]
 	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -132,6 +133,9 @@ func _on_game_started() -> void:
 		theft_hud = TheftHud.new()
 		theft_hud.life = world.life
 		add_child(theft_hud)
+		status_hud = StatusHud.new()
+		status_hud.life = world.life
+		add_child(status_hud)
 		quest_hud = QuestHud.new()
 		quest_hud.quests = world.life.quests
 		add_child(quest_hud)
@@ -151,7 +155,7 @@ func _on_game_started() -> void:
 
 
 func _on_session_ended(message: String) -> void:
-	for node: Node in [pause, shop, quest_hud, theft_hud, duel_hud, life_hud, hud, world]:
+	for node: Node in [pause, shop, quest_hud, status_hud, theft_hud, duel_hud, life_hud, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
@@ -159,6 +163,7 @@ func _on_session_ended(message: String) -> void:
 	shop = null
 	duel_hud = null
 	theft_hud = null
+	status_hud = null
 	life_hud = null
 	quest_hud = null
 	hud = null

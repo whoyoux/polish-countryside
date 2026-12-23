@@ -9,6 +9,8 @@ const FLASK_PRICE := 1500
 const FLASK_GROWTH := 1.2
 const SOBERING_GROWTH := 0.15
 const FINE := 1500
+const BAIL := 3000
+const VOW_PAY := 2000
 
 
 ## Cena wieczornej flaszki, zaokraglona do 50 groszy.
@@ -18,6 +20,16 @@ static func flask_price(day: int) -> int:
 
 static func fine(day: int) -> int:
 	return _grown(FINE, day)
+
+
+## Tyle kosztuje wyciagniecie kumpla z izby wytrzezwien.
+static func bail(day: int) -> int:
+	return _grown(BAIL, day)
+
+
+## Tyle placi ksiadz za trzezwosc.
+static func vow_pay(day: int) -> int:
+	return _grown(VOW_PAY, day)
 
 
 static func _grown(amount: int, day: int) -> int:

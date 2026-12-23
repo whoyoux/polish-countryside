@@ -136,6 +136,12 @@ const PEOPLE := {
 				"Ja się dopiero schylałem! To trwa, kolano mam zabytkowe.",
 				"Falstart! Ja jeszcze myślałem!",
 			],
+			"spotted": [
+				"Co się gapisz? Ja tylko przechodziłem!",
+				"Ja do reklamówki? Ja sznurówkę wiązałem. Twoją.",
+				"Dobra, dobra, już idę! Spacer to nie przestępstwo!",
+				"O, nie śpisz. No to nic, przyjdę później.",
+			],
 			"duel_won": [
 				"Dobra, dobra! Bierz te puszki, tylko czapkę zostaw!",
 				"Au! To był cios poniżej pasa. A ja nawet paska nie mam.",

@@ -15,6 +15,8 @@ signal warned
 
 ## Tyle puszek na raz bierze zlodziej.
 const LOOT := 3
+## Mietek (Rival) jako zlodziej. Zwykli zlodzieje to numery graczy, zawsze dodatnie.
+const MIETEK := -1
 ## Okradany widzi wszystko, co jest najwyzej o tyle w bok od kierunku jego wzroku.
 const VIEW_ANGLE := deg_to_rad(70.0)
 ## Po kazdej probie okradany przez chwile pilnuje reklamowki. Nieprzytomny nie pilnuje, ale zlodziej
@@ -52,7 +54,7 @@ func candidates() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for player: Player in life.world.players():
 		var zul := life.zul_of(player.peer_id)
-		if player.is_local or zul == null or zul.empties_count() == 0 or life.is_busy(player.peer_id):
+		if player.is_local or zul == null or zul.is_jailed() or zul.empties_count() == 0 or life.is_busy(player.peer_id):
 			continue
 		var awake := zul.can_act()
 		found.append({ "type": "theft", "peer": player.peer_id, "point": player.global_position + Vector3.UP * (0.7 if awake else 0.3),
@@ -72,8 +74,9 @@ func use_target(target: Dictionary) -> void:
 
 ## Dlaczego nie da sie teraz krasc, jako klucz tlumaczenia. Pusty tekst, gdy sie da.
 func _obstacle(thief: Player, victim: int) -> String:
-	if life.zul_of(thief.peer_id).empties_count() >= ZulState.BAG_CAPACITY:
-		return "Reklamówka jest pełna. Oddaj puszki u pani Magdy."
+	var zul := life.zul_of(thief.peer_id)
+	if zul.empties_count() >= zul.bag_capacity():
+		return zul.full_bag_note()
 	if _guard.has(victim):
 		return "Pilnuje reklamówki. Spróbuj za chwilę."
 	if life.zul_of(victim).can_act() and in_view(life.world.player_of(victim), thief.global_position):
@@ -88,6 +91,8 @@ static func in_view(player: Player, point: Vector3) -> bool:
 
 
 func _name_of(peer: int) -> String:
+	if peer == MIETEK:
+		return life.rival.npc_body().display_name
 	return String(Net.players.get(peer, {}).get("name", ""))
 
 
@@ -126,7 +131,7 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 func _try_to_rob(peer: int, player: Player, zul: ZulState, victim: int) -> void:
 	var victim_zul := life.zul_of(victim)
 	var victim_player := life.world.player_of(victim)
-	if victim == peer or victim_zul == null or victim_player == null or victim_zul.empties_count() == 0 or not zul.can_act():
+	if victim == peer or victim_zul == null or victim_player == null or victim_zul.is_jailed() or victim_zul.empties_count() == 0 or not zul.can_act():
 		return
 	if life.is_busy(peer) or life.is_busy(victim) or not life.near(player, victim_player):
 		return
@@ -139,13 +144,30 @@ func _try_to_rob(peer: int, player: Player, zul: ZulState, victim: int) -> void:
 		_take(peer, victim, Grab.Result.LATE, ASLEEP_SECONDS)
 
 
+## Czy Mietek moze teraz siegnac do reklamowki tego gracza.
+func can_be_robbed(victim: int) -> bool:
+	var zul := life.zul_of(victim)
+	return zul != null and not zul.is_jailed() and not zul.is_out() and zul.empties_count() > 0 and not life.is_busy(victim) and not _guard.has(victim)
+
+
+## Nieprzytomnemu Mietek zabiera polowe puszek, czyli tyle, ile i tak by przepadlo.
+func rob_as_rival(victim: int) -> void:
+	if not can_be_robbed(victim):
+		return
+	if life.zul_of(victim).is_passed_out():
+		_take(MIETEK, victim, Grab.Result.LATE, GUARD_SECONDS)
+	else:
+		life.broadcast({ "a": "theft", "t": MIETEK, "v": victim, "z": Grab.random_zone() })
+
+
 func host_tick(delta: float) -> void:
 	for victim: int in _thefts.keys():
 		var theft: Dictionary = _thefts[victim]
 		theft.left -= delta
 		var zul := life.zul_of(victim)
 		var thief := life.zul_of(theft.thief)
-		if zul == null or thief == null or not thief.can_act():
+		var thief_ready: bool = theft.thief == MIETEK or (thief != null and thief.can_act())
+		if zul == null or zul.is_jailed() or not thief_ready:
 			_finish(victim, Grab.Result.WAITING)
 		elif theft.left <= 0.0 or not zul.can_act():
 			_finish(victim, Grab.Result.LATE)
@@ -158,8 +180,11 @@ func _finish(victim: int, result: Grab.Result) -> void:
 func _take(thief: int, victim: int, result: Grab.Result, guard: float) -> void:
 	var count := 0
 	if result == Grab.Result.EARLY or result == Grab.Result.LATE:
-		count = life.zul_of(thief).steal_from(life.zul_of(victim), LOOT)
-		life.send_zul(thief)
+		if thief == MIETEK:
+			count = life.rival.steal_from(life.zul_of(victim), LOOT)
+		else:
+			count = life.zul_of(thief).steal_from(life.zul_of(victim), LOOT)
+			life.send_zul(thief)
 		life.send_zul(victim)
 	life.broadcast({ "a": "theft_end", "t": thief, "v": victim, "r": result, "n": count, "s": guard })
 

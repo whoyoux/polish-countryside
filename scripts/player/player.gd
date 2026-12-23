@@ -111,6 +111,8 @@ var sway := 0.0
 var lying := false
 ## Niesie cos, co nie jest przedmiotem (Item), na przyklad kure. Ustawia Quests.
 var carrying := false
+## Pcha wozek przed soba. Ustawia Cart.
+var pushing := false
 ## Ile razy gracz oberwal lecacym przedmiotem (testy).
 var hits_taken := 0
 
@@ -727,7 +729,7 @@ func _process(delta: float) -> void:
 	if _carry_pose != null:
 		# Jednorazowe animacje maja wlasny ruch rak, wiec na ich czas poza puszcza.
 		var busy := Time.get_ticks_msec() / 1000.0 < _animation_lock
-		_carry_pose.holding = not busy and (carrying or (items != null and items.held_by(peer_id) != null))
+		_carry_pose.holding = not busy and (carrying or pushing or (items != null and items.held_by(peer_id) != null))
 	_update_steps(delta)
 
 

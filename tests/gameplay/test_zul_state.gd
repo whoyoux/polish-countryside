@@ -24,6 +24,9 @@ func _init() -> void:
 	_test_evening()
 	_test_scrap()
 	_test_duel()
+	_test_cart()
+	_test_jail()
+	_test_vow()
 	print("zul_state: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -37,6 +40,59 @@ func _check(ok: bool, what: String) -> void:
 func _run(zul: ZulState, seconds: int) -> void:
 	for i in seconds * 10:
 		zul.tick(0.1)
+
+
+func _test_cart() -> void:
+	var zul := ZulState.new()
+	zul.cart = true
+	for i in 100:
+		zul.collect(&"can")
+		zul.add_scrap(&"radiator")
+	_check(zul.empties_count() == 80 and zul.scrap_weight() > 100 and zul.scrap_weight() <= 120, "a cart holds much more")
+	_check(zul.speed_multiplier() > 0.65, "a full cart can still be pushed")
+	var copy := ZulState.new()
+	copy.from_dict(zul.to_dict())
+	_check(copy.cart, "the cart is copied")
+	zul.reset()
+	_check(not zul.cart and zul.bag_capacity() == 20, "a new start is without the cart")
+
+
+func _test_jail() -> void:
+	var zul := ZulState.new()
+	_check(not zul.warn() and not zul.warn() and zul.can_act(), "two warnings are fine")
+	zul.sleep_through_night()
+	_check(zul.warnings == 0, "a new day forgets warnings")
+	_check(not zul.warn() and not zul.warn() and zul.warn(), "the third one locks up")
+	_check(zul.is_jailed() and not zul.can_act() and not zul.is_down() and not zul.collect(&"can"), "no actions in the cell")
+	zul.promile = 0.0
+	zul.sober_seconds = 100.0
+	_run(zul, 299)
+	_check(zul.is_jailed() and not zul.warn() and zul.sober_seconds == 100.0, "the sober clock waits")
+	_run(zul, 2)
+	_check(zul.can_act() and zul.warnings == 0, "free after 5 minutes")
+
+
+func _test_vow() -> void:
+	var zul := ZulState.new()
+	_check(zul.take_vow(2000) and not zul.take_vow(2000), "one vow at a time")
+	_run(zul, 60)
+	_check(zul.vow_left == ZulState.VOW_SECONDS, "drunk time does not count")
+	zul.promile = 0.0
+	_run(zul, 170)
+	_check(zul.finish_vow() == 0, "too early for the money")
+	_run(zul, 11)
+	_check(zul.finish_vow() == 2000 and zul.money == 2000 and zul.finish_vow() == 0, "paid once")
+	_check(not zul.can_vow(), "one vow a day")
+	zul.sleep_through_night()
+	zul.take_vow(2000)
+	zul.products = {&"harnol": 1}
+	zul.consume(&"harnol")
+	_check(zul.vow_pay == 0, "a beer breaks the vow")
+	_check(DayRules.vow_pay(3) > DayRules.vow_pay(2) and DayRules.vow_pay(2) > DayRules.vow_pay(1), "sobriety pays more each day")
+	var late := ZulState.new()
+	late.promile = 0.0
+	late.sober_seconds = 200.0
+	_check(not late.can_vow(), "no vow that cannot be kept")
 
 
 func _test_loop() -> void:

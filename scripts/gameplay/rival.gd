@@ -2,11 +2,13 @@ class_name Rival
 extends LifeModule
 ## Mietek, konkurencyjny zul: chodzi od puszki do puszki, a pelna torbe zanosi pani Magdzie. Przed graczem
 ## ucieka, ale szybko sie meczy. Zlapanego mozna pobic w pojedynku (Duel) i zabrac mu puszki.
+## Co jakis czas sam kradnie (Theft): podkrada sie do gracza, ktory go nie widzi albo lezy nieprzytomny.
+## Zauwazony po chwili ucieka.
 
 const Data := preload("res://scripts/npc/npc_data.gd")
 const Duel := preload("res://scripts/gameplay/duel.gd")
 
-enum State { WALK, PICK, FLEE, TIRED, DUEL, KNOCKED }
+enum State { WALK, PICK, FLEE, TIRED, DUEL, KNOCKED, SNEAK, STEAL }
 
 const BAG := 12
 const START_CANS := 3
@@ -21,18 +23,35 @@ const SCARE_DISTANCE := 4.5
 const DUEL_LIMIT := 40.0
 ## Tyle puszek bierze Mietek, gdy wygra.
 const LOSS := 3
+## Przerwa miedzy kradziezami.
+const THEFT_SECONDS := 50.0
+const THEFT_RANGE := 28.0
+const ASLEEP_RANGE := 45.0
+const SNEAK_SECONDS := 25.0
+const SNEAK_SPEED := 3.4
+const RUN_UP_SPEED := 5.2
+## Od tej odleglosci juz nie biegnie, tylko sie skrada.
+const SNEAK_DISTANCE := 7.0
+const GRAB_DISTANCE := 1.9
+const SIGHT := 14.0
+## Tyle trzeba na niego patrzec, zeby zrezygnowal.
+const SEEN_SECONDS := 1.0
 const SHOP_DOOR := Vector3(-18, 0, -5)
 
 var cans := START_CANS
 var state := State.WALK
 ## Pojedynek lokalnego gracza albo null.
 var duel: Duel
+## Za ile sekund sprobuje kogos okrasc. Tylko u gospodarza.
+var next_theft := THEFT_SECONDS
 
 var _npc: Npc
 var _walker: Walker
 var _left := 0.0
 var _goal_spot := -1
 var _fighter := 0
+var _victim := 0
+var _seen := 0.0
 
 
 func _ready() -> void:
@@ -50,7 +69,7 @@ func is_busy(peer: int) -> bool:
 
 
 func can_fight() -> bool:
-	return cans > 0 and state != State.DUEL and state != State.KNOCKED
+	return cans > 0 and state not in [State.DUEL, State.KNOCKED, State.STEAL]
 
 
 func candidates() -> Array[Dictionary]:
@@ -94,6 +113,9 @@ func host_tick(delta: float) -> void:
 	if _walker == null:
 		_walker = Walker.new(life.nav, _npc.position, _npc.rotation.y)
 	_left -= delta
+	next_theft -= delta
+	if state == State.WALK and next_theft <= 0.0:
+		_look_for_victim()
 	match state:
 		State.WALK:
 			_walk(delta)
@@ -127,12 +149,108 @@ func host_tick(delta: float) -> void:
 		State.KNOCKED:
 			if _left <= 0.0:
 				_set_state(State.WALK)
+		State.SNEAK:
+			_sneak(delta)
+		State.STEAL:
+			var robbed := life.world.player_of(_victim)
+			if not life.theft.is_busy(_victim):
+				_escape(robbed)
+			elif robbed != null:
+				_walker.face(robbed.global_position)
 	if state in [State.WALK, State.PICK] and cans > 0:
 		var scary := _nearest_player(SCARE_DISTANCE)
 		if scary != null:
 			_goal_spot = -1
 			_run_away(scary)
 			_set_state(State.FLEE, FLEE_SECONDS)
+
+
+# --- Kradziez -------------------------------------------------------------------
+
+## Najblizszy gracz z puszkami, ktory go nie widzi. Do sklepu Mietek za nikim nie wejdzie.
+func _look_for_victim() -> void:
+	next_theft = 1.0
+	if cans >= BAG:
+		return
+	var best := 0
+	var best_distance := INF
+	for player: Player in life.world.players():
+		if not life.theft.can_be_robbed(player.peer_id):
+			continue
+		var asleep := life.zul_of(player.peer_id).is_passed_out()
+		var distance := player.global_position.distance_to(_walker.position)
+		if distance > (ASLEEP_RANGE if asleep else THEFT_RANGE) or distance >= best_distance or (not asleep and _is_seen_by(player)):
+			continue
+		var path := life.nav.path(_walker.position, player.global_position)
+		if path.is_empty() or path[-1].distance_to(player.global_position) > GRAB_DISTANCE:
+			continue
+		best = player.peer_id
+		best_distance = distance
+	if best != 0:
+		_victim = best
+		_seen = 0.0
+		_goal_spot = -1
+		_walker.stop()
+		_set_state(State.SNEAK, SNEAK_SECONDS)
+
+
+func _sneak(delta: float) -> void:
+	var player := life.world.player_of(_victim)
+	if player == null or _left <= 0.0 or not life.theft.can_be_robbed(_victim):
+		next_theft = THEFT_SECONDS / 2.0
+		_walker.stop()
+		_set_state(State.WALK)
+		return
+	var witness := _witness()
+	_seen = _seen + delta if witness != null else maxf(_seen - delta * 0.5, 0.0)
+	if _seen >= SEEN_SECONDS:
+		life.tell(witness.peer_id, { "a": "line", "w": _npc.display_name, "t": Data.PEOPLE[&"rival"]["lines"]["spotted"].pick_random() })
+		_escape(witness)
+		return
+	var asleep := life.zul_of(_victim).is_passed_out()
+	var distance := player.global_position.distance_to(_walker.position)
+	if distance <= GRAB_DISTANCE and (asleep or not Theft.in_view(player, _walker.position)):
+		_walker.stop()
+		_set_state(State.STEAL)
+		life.theft.rob_as_rival(_victim)
+		return
+	var back := Vector3.ZERO if asleep else Vector3.BACK.rotated(Vector3.UP, player.yaw) * 0.9
+	_walker.go_to(player.global_position + back)
+	_walker.step(delta, RUN_UP_SPEED if distance > SNEAK_DISTANCE else SNEAK_SPEED)
+
+
+## Kto go teraz widzi, albo null.
+func _witness() -> Player:
+	for player: Player in life.world.players():
+		var zul := life.zul_of(player.peer_id)
+		if zul != null and zul.can_act() and _is_seen_by(player):
+			return player
+	return null
+
+
+func _is_seen_by(player: Player) -> bool:
+	if player.global_position.distance_to(_walker.position) > SIGHT or not Theft.in_view(player, _walker.position):
+		return false
+	var eye := player.global_position + Vector3.UP * player.head.position.y
+	return life.sees(player, eye, _walker.position + Vector3.UP * 1.3, 0.6)
+
+
+func _escape(from: Player) -> void:
+	next_theft = THEFT_SECONDS
+	_victim = 0
+	_run_away(from)
+	_set_state(State.FLEE, FLEE_SECONDS)
+
+
+## Lup trafia do torby Mietka, wiec da sie go odbic w pojedynku.
+func steal_from(zul: ZulState, count: int) -> int:
+	var asleep := zul.is_passed_out()
+	var stolen := 0
+	for amount: int in zul.remove_empties(ceili(zul.empties_count() / 2.0) if asleep else count).values():
+		stolen += amount
+	zul.robbed = zul.robbed or (asleep and stolen > 0)
+	cans += stolen
+	return stolen
 
 
 func _walk(delta: float) -> void:
@@ -161,11 +279,11 @@ func _walk(delta: float) -> void:
 			_goal_spot = -1
 
 
-## Jedna z trzech najblizszych puszek, zeby nie chodzil zawsze tak samo.
+## Jedna z trzech najblizszych puszek, zeby nie chodzil zawsze tak samo. Do psa nie wchodzi.
 func _pick_spot() -> int:
 	var full: Array[int] = []
 	for i in life.spots.size():
-		if life.spots[i] != &"":
+		if life.spots[i] != &"" and not GuardDog.in_yard(life.spot_nodes[i].global_position):
 			full.append(i)
 	if full.is_empty():
 		return -1

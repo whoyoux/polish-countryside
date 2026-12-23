@@ -34,9 +34,11 @@ func _run() -> void:
 		if maxi(absi(cell.x), absi(cell.y)) * CELL > 63.0:
 			_check(false, "player can leave the village at %s" % cell)
 			break
-	for group: String in ["player_spawn", "can_spot", "trash_bin", "shop_counter", "scrap_spot", "scrap_buyer"]:
+	for group: String in ["player_spawn", "can_spot", "trash_bin", "shop_counter", "scrap_spot", "scrap_buyer", "cart_shop", "station_desk", "station_exit"]:
 		for node: Node3D in get_nodes_in_group(group):
 			_check(_is_near(reached, node.global_position), "%s %s is reachable" % [group, node.name])
+	var cell: Node3D = get_nodes_in_group("station_cell")[0]
+	_check(not _is_near(reached, cell.global_position), "the cell is locked")
 	# Do pani Magdy podchodzi się przez ladę, więc wystarczy zasięg rozmowy.
 	for npc: Node3D in get_nodes_in_group("npc"):
 		_check(_is_near(reached, npc.global_position, 2.2), "npc %s is reachable" % npc.name)

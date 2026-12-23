@@ -155,8 +155,8 @@ func _process(delta: float) -> void:
 	_show_bar("hangover", zul.hangover, "%d%%" % roundi(zul.hangover))
 	_show_bar("hunger", zul.hunger, "%d%%" % roundi(zul.hunger))
 	_money.text = Catalog.format_money(zul.money)
-	_bag.text = tr("Reklamówka: %d/%d") % [zul.empties_count(), ZulState.BAG_CAPACITY]
-	_load.text = tr("Złom: %d/%d kg") % [zul.scrap_weight(), ZulState.SCRAP_CAPACITY]
+	_bag.text = (tr("Puszki w wózku: %d/%d") if zul.cart else tr("Reklamówka: %d/%d")) % [zul.empties_count(), zul.bag_capacity()]
+	_load.text = tr("Złom: %d/%d kg") % [zul.scrap_weight(), zul.scrap_capacity()]
 	_load.visible = zul.scrap_weight() > 0
 	_day.text = "%s  %s" % [tr("Dzień %d") % life.day, life.day_cycle.clock_text()]
 	match zul.flask_halves:
@@ -171,7 +171,7 @@ func _process(delta: float) -> void:
 
 	_subtitle_left -= delta
 	_subtitle.visible = _subtitle_left > 0.0
-	_warning.visible = zul.sober_seconds > 0.0 and not zul.is_out()
+	_warning.visible = zul.sober_seconds > 0.0 and zul.can_act()
 	if _warning.visible:
 		var left := ceili(ZulState.SOBER_LIMIT - zul.sober_seconds)
 		_warning.text = tr("Trzeźwiejesz! Napij się w ciągu %d:%02d") % [int(left / 60.0), left % 60]
@@ -181,8 +181,8 @@ func _process(delta: float) -> void:
 		_warning.text = _fine_text
 	_night_left -= delta
 	var night := _night_left > 0.0
-	_shade.color.a = move_toward(_shade.color.a, 0.95 if night else (0.0 if zul.can_act() else 0.85), delta * 1.5)
-	_big.visible = night or not zul.can_act()
+	_shade.color.a = move_toward(_shade.color.a, 0.95 if night else (0.85 if zul.is_down() else 0.0), delta * 1.5)
+	_big.visible = night or zul.is_down()
 	if night:
 		_big.text = _night_text
 	elif zul.is_out():

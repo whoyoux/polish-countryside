@@ -14,6 +14,9 @@ signal went_sober
 const Catalog := preload("res://scripts/gameplay/catalog.gd")
 
 const BAG_CAPACITY := 20
+## Z wozkiem ze zlomowiska miesci sie duzo wiecej.
+const CART_BAG_CAPACITY := 80
+const CART_SCRAP_CAPACITY := 120
 const MAX_STAT := 100.0
 const START_PROMILE := 1.0
 
@@ -39,6 +42,12 @@ const MORNINGS: Array[Array] = [[0.0, 100.0], [0.7, 40.0], [1.5, 0.0]]
 const SCRAP_CAPACITY := 25
 const SCRAP_SLOWDOWN := 0.3
 
+## Tyle pouczen jednego dnia konczy sie izba wytrzezwien.
+const WARNING_LIMIT := 3
+const JAIL_SECONDS := 300.0
+## Tyle sekund z 0 promili trzeba wytrzymac dla ksiedza.
+const VOW_SECONDS := 180.0
+
 var promile := START_PROMILE
 var hangover := 0.0
 var hunger := 0.0
@@ -56,6 +65,16 @@ var products := {}
 var flask_halves := 0
 ## Zlom na plecach: rodzaj -> liczba.
 var scrap := {}
+var cart := false
+## Pouczenia z tego dnia.
+var warnings := 0
+## Ile sekund zostalo w izbie wytrzezwien.
+var jail_left := 0.0
+## Ile groszy obiecal ksiadz. 0, gdy nie ma umowy.
+var vow_pay := 0
+var vow_left := 0.0
+## Umowe z ksiedzem mozna zawrzec raz dziennie.
+var vow_used := false
 
 
 func reset() -> void:
@@ -70,6 +89,12 @@ func reset() -> void:
 	products = {}
 	flask_halves = 0
 	scrap = {}
+	cart = false
+	warnings = 0
+	jail_left = 0.0
+	vow_pay = 0
+	vow_left = 0.0
+	vow_used = false
 	changed.emit()
 
 
@@ -82,8 +107,78 @@ func is_out() -> bool:
 	return sober_seconds >= SOBER_LIMIT
 
 
+func is_jailed() -> bool:
+	return jail_left > 0.0
+
+
+## Lezy: urwal mu sie film albo to koniec gry.
+func is_down() -> bool:
+	return is_passed_out() or is_out()
+
+
 func can_act() -> bool:
-	return not is_passed_out() and not is_out()
+	return not is_down() and not is_jailed()
+
+
+func bag_capacity() -> int:
+	return CART_BAG_CAPACITY if cart else BAG_CAPACITY
+
+
+func scrap_capacity() -> int:
+	return CART_SCRAP_CAPACITY if cart else SCRAP_CAPACITY
+
+
+## Komunikat (klucz tlumaczenia), gdy nie miesci sie juz zadna puszka.
+func full_bag_note() -> String:
+	return "Wózek jest pełny puszek. Oddaj je u pani Magdy." if cart else "Reklamówka jest pełna. Oddaj puszki u pani Magdy."
+
+
+## Pouczenie. Zwraca true, gdy to juz o jedno za duzo i gracz laduje w izbie wytrzezwien.
+func warn() -> bool:
+	if not can_act():
+		return false
+	warnings += 1
+	if warnings >= WARNING_LIMIT:
+		lock_up()
+	changed.emit()
+	return is_jailed()
+
+
+func lock_up() -> void:
+	jail_left = JAIL_SECONDS
+	warnings = 0
+	blackout_left = 0.0
+	changed.emit()
+
+
+## Umowa z ksiedzem: VOW_SECONDS bez promili za pay groszy.
+func can_vow() -> bool:
+	# Zegar trzezwosci juz tyka, a umowa nie moze byc niemozliwa do dotrzymania.
+	return can_act() and not vow_used and vow_pay == 0 and sober_seconds + VOW_SECONDS < SOBER_LIMIT - 30.0
+
+
+func take_vow(pay: int) -> bool:
+	if not can_vow():
+		return false
+	vow_used = true
+	vow_pay = pay
+	vow_left = VOW_SECONDS
+	changed.emit()
+	return true
+
+
+func vow_is_kept() -> bool:
+	return vow_pay > 0 and vow_left <= 0.0
+
+
+## Wyplata za dotrzymana umowe, w groszach.
+func finish_vow() -> int:
+	if not vow_is_kept() or not can_act():
+		return 0
+	var pay := vow_pay
+	vow_pay = 0
+	add_money(pay)
+	return pay
 
 
 func empties_count() -> int:
@@ -116,18 +211,26 @@ func tick(delta: float, sobering := 1.0) -> void:
 	else:
 		hangover = maxf(hangover - HANGOVER_RELIEF_PER_SEC * delta, 0.0)
 	hunger = minf(hunger + HUNGER_PER_SEC * delta, MAX_STAT)
+	if is_jailed():
+		# W izbie nie ma co pic, wiec zegar trzezwosci stoi.
+		jail_left = maxf(jail_left - delta, 0.0)
+		if not is_jailed():
+			changed.emit()
+		return
 	if promile > 0.0:
 		sober_seconds = 0.0
 		return
 	sober_seconds += delta
+	vow_left = maxf(vow_left - delta, 0.0)
 	if is_out():
+		vow_pay = 0
 		went_sober.emit()
 		changed.emit()
 
 
 ## Zwraca false, gdy reklamówka jest pełna albo gracz nie może nic robić.
 func collect(kind: StringName) -> bool:
-	if not can_act() or not Catalog.EMPTIES.has(kind) or empties_count() >= BAG_CAPACITY:
+	if not can_act() or not Catalog.EMPTIES.has(kind) or empties_count() >= bag_capacity():
 		return false
 	empties[kind] = empties.get(kind, 0) + 1
 	changed.emit()
@@ -155,7 +258,7 @@ func remove_empties(count: int) -> Dictionary:
 func steal_from(victim: RefCounted, count: int) -> int:
 	if victim == self or not can_act():
 		return 0
-	var loot: Dictionary = victim.remove_empties(mini(count, BAG_CAPACITY - empties_count()))
+	var loot: Dictionary = victim.remove_empties(mini(count, bag_capacity() - empties_count()))
 	var total := 0
 	for kind: StringName in loot:
 		empties[kind] = empties.get(kind, 0) + loot[kind]
@@ -231,6 +334,8 @@ func consume(product: StringName) -> bool:
 	promile += info["promile"]
 	if promile > 0.0:
 		sober_seconds = 0.0
+	if info["promile"] > 0.0:
+		vow_pay = 0
 	hunger = maxf(hunger - info["food"], 0.0)
 	if info["empty"] != &"":
 		collect(info["empty"])
@@ -249,6 +354,10 @@ func sleep_through_night() -> void:
 	sober_seconds = 0.0
 	promile = maxf(promile, morning[0]) if flask_halves > 0 else 0.0
 	hangover = morning[1]
+	if flask_halves > 0:
+		vow_pay = 0
+	vow_used = false
+	warnings = 0
 	flask_halves = 0
 	changed.emit()
 
@@ -279,7 +388,7 @@ func scrap_value() -> int:
 
 
 func add_scrap(kind: StringName) -> bool:
-	if not can_act() or not Catalog.SCRAP.has(kind) or scrap_weight() + Catalog.SCRAP[kind]["kg"] > SCRAP_CAPACITY:
+	if not can_act() or not Catalog.SCRAP.has(kind) or scrap_weight() + Catalog.SCRAP[kind]["kg"] > scrap_capacity():
 		return false
 	scrap[kind] = scrap.get(kind, 0) + 1
 	changed.emit()
@@ -310,9 +419,9 @@ func sway() -> float:
 
 ## Mnożnik prędkości: kac i głód spowalniają, każde najwyżej o 25%.
 func speed_multiplier() -> float:
-	if not can_act():
+	if is_down():
 		return 0.0
-	return 1.0 - 0.25 * hangover / MAX_STAT - 0.25 * hunger / MAX_STAT - SCRAP_SLOWDOWN * scrap_weight() / SCRAP_CAPACITY
+	return 1.0 - 0.25 * hangover / MAX_STAT - 0.25 * hunger / MAX_STAT - SCRAP_SLOWDOWN * scrap_weight() / scrap_capacity()
 
 
 func to_dict() -> Dictionary:
@@ -328,6 +437,12 @@ func to_dict() -> Dictionary:
 		"products": products.duplicate(),
 		"flask_halves": flask_halves,
 		"scrap": scrap.duplicate(),
+		"cart": cart,
+		"warnings": warnings,
+		"jail_left": jail_left,
+		"vow_pay": vow_pay,
+		"vow_left": vow_left,
+		"vow_used": vow_used,
 	}
 
 
@@ -343,6 +458,12 @@ func from_dict(data: Dictionary) -> void:
 	products = data["products"].duplicate()
 	flask_halves = data["flask_halves"]
 	scrap = data["scrap"].duplicate()
+	cart = data["cart"]
+	warnings = data["warnings"]
+	jail_left = data["jail_left"]
+	vow_pay = data["vow_pay"]
+	vow_left = data["vow_left"]
+	vow_used = data["vow_used"]
 	changed.emit()
 
 

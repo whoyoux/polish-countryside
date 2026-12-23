@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sprawdza gre bez okna, bez dzwieku i bez Steama: importuje projekt, laduje wszystkie skrypty i sceny,
-# a potem rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests, theft) i wszystkie skrypty
+# a potem w dwoch turach rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests, theft, law) i wszystkie skrypty
 # tests/*/test_*.gd. Uruchom przed kazdym pushem.
 # Uzycie: tools/check.sh [sciezka do Godota]
 set -euo pipefail
@@ -28,10 +28,19 @@ if [ ! -f .godot/global_script_class_cache.cfg ] || grep -E "SCRIPT ERROR|Parse 
 	exit 1
 fi
 
-tests=(load solo net join lost life trouble quests theft)
+tests=(load solo net join lost life trouble quests theft law)
 pids=()
 port=$((24600 + RANDOM % 300 * 16))
+# Test sieciowy to trzy albo cztery kopie gry. Wszystkie naraz potrafia zadlawic komputer i wtedy zawodza
+# przez sam brak czasu, wiec druga tura czeka na koniec pierwszej.
+second_wave=6
 for i in "${!tests[@]}"; do
+	if [ "$i" -eq "$second_wave" ]; then
+		for pid in "${pids[@]}"; do
+			# Zawieszony test nie moze blokowac w nieskonczonosc.
+			while kill -0 "$pid" 2> /dev/null && [ "$SECONDS" -lt 150 ]; do sleep 0.2; done
+		done
+	fi
 	name="${tests[$i]}"
 	"$GODOT" --headless --path . --audio-driver Dummy -- --no-steam --lang=pl --name=sedzia --auto-ready \
 		--settings-path="$logs/$name.cfg" --port=$((port + i)) --test="$name" > "$logs/$name.log" 2>&1 &

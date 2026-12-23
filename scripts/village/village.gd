@@ -9,6 +9,10 @@ extends Node3D
 ##   scrap_spot    miejsca na zlom; meta "house" to numer domu albo -1, gdy zlom jest niczyj
 ##   scrap_buyer   waga w skupie zlomu przy stodole
 ##   house_light   swiatlo w oknach domu, w kolejnosci HOUSES
+##   cart_shop     wozek na sprzedaz w skupie zlomu
+##   station_cell  srodek celi w izbie wytrzezwien
+##   station_desk  miejsce przed biurkiem na komisariacie
+##   station_exit  przed drzwiami komisariatu
 ##   npc           postacie, skrypt npc.gd
 ##
 ## Główna droga biegnie wzdłuż osi X, boczna na północ (-Z) do kościoła.
@@ -104,6 +108,13 @@ const LOOSE_SCRAP: Array[Vector2] = [
 const YARD_SCRAP: Array[Vector3] = [Vector3(-3, 0, -5.2), Vector3(5.6, 0, -1)]
 const SCALE := Vector3(7.5, 0, 30)
 
+## Podworko Burka: ogrodzone, z dwiema furtkami i z wieksza liczba puszek niz gdziekolwiek.
+const DOG_YARD := Rect2(47, -33, 15, 13.5)
+const DOG_CANS: Array[Vector2] = [
+	Vector2(49, -21), Vector2(49.5, -30), Vector2(52, -27), Vector2(55, -31), Vector2(58, -28), Vector2(60.5, -31.5), Vector2(60, -23), Vector2(56, -25),
+]
+const STATION := Vector3(18.5, 0, 13)
+
 const POND := Vector3(-38, 0, 42)
 const POND_RADIUS := 12.0
 const FIELD := Rect2(20, 27, 40, 32)
@@ -122,6 +133,8 @@ func _ready() -> void:
 	_build_church(Vector3(2, 0, -56))
 	_build_barn(Vector3(0, 0, 34))
 	_build_scrap_yard(SCALE)
+	_build_station(STATION)
+	_build_dog_yard()
 	_build_shrine(Vector3(-7, 0, 7))
 	_build_power_line()
 	_build_field()
@@ -335,6 +348,86 @@ func _build_scrap_yard(pos: Vector3) -> void:
 	B.box(yard, Vector3(3.5, 0.6, 0.08), Vector3(0, 2.1, -0.9), WHITE, false)
 	B.sign_text(yard, "SKUP ZŁOMU", Vector3(0, 2.4, -0.84), 0.4, Color("2b2b2b"))
 	_marker(yard, "Scale", Vector3.ZERO, "scrap_buyer")
+	_marker(yard, "CartForSale", Vector3(3.0, 0, 0.6), "cart_shop")
+
+
+## Komisariat z izba wytrzezwien. Front (+Z) jest zwrocony do drogi, cela jest po lewej, drzwi po prawej.
+func _build_station(pos: Vector3) -> void:
+	var blue := Color("2b4a80")
+	var plaster := Color("d5d8d2")
+	var station := B.group(self, "Station", pos, 180.0)
+	B.box(station, Vector3(9, 0.03, 7), Vector3.ZERO, Color("9a9c97"), false)
+	B.box(station, Vector3(9, 3.2, 0.2), Vector3(0, 0, -3.4), plaster)
+	for x: float in [-4.4, 4.4]:
+		B.box(station, Vector3(0.2, 3.2, 6.8), Vector3(x, 0, 0), plaster)
+	# Front: okno i otwarte drzwi przy x = 2.5.
+	B.box(station, Vector3(2.0, 3.2, 0.2), Vector3(-3.4, 0, 3.4), plaster)
+	B.box(station, Vector3(2.0, 1.0, 0.2), Vector3(-1.4, 0, 3.4), plaster)
+	B.box(station, Vector3(2.0, 0.8, 0.2), Vector3(-1.4, 2.4, 3.4), plaster)
+	B.box(station, Vector3(2.0, 1.4, 0.06), Vector3(-1.4, 1.0, 3.4), Color(GLASS, 0.35))
+	B.box(station, Vector3(2.0, 3.2, 0.2), Vector3(0.6, 0, 3.4), plaster)
+	B.box(station, Vector3(1.8, 0.8, 0.2), Vector3(2.5, 2.4, 3.4), plaster)
+	B.box(station, Vector3(1.0, 3.2, 0.2), Vector3(3.9, 0, 3.4), plaster)
+	B.box(station, Vector3(0.08, 2.35, 1.4), Vector3(3.45, 0, 4.2), blue)
+	B.box(station, Vector3(9.6, 0.3, 7.6), Vector3(0, 3.2, 0), METAL)
+	B.box(station, Vector3(9.05, 0.35, 7.05), Vector3(0, 2.85, 0), blue, false)
+	B.box(station, Vector3(5, 0.7, 0.12), Vector3(0, 3.5, 3.7), blue, false)
+	B.sign_text(station, "KOMISARIAT", Vector3(0, 3.85, 3.78), 0.5, Color.WHITE)
+	B.sign_text(station, "OBIEG PUSZEK POD KONTROLĄ", Vector3(-1.4, 0.55, 3.52), 0.13, blue)
+	B.glow(station, Vector3(0.35, 0.25, 0.35), Vector3(2.5, 3.5, 3.6), Color("4f8fff"))
+	B.box(station, Vector3(3, 0.02, 3), Vector3(2.5, 0, 5), CONCRETE, false)
+	# Cela: kraty z dwoch stron, w srodku prycza i kubel.
+	for i in 12:
+		B.cylinder(station, 0.03, 2.85, Vector3(-0.6, 0, -3.15 + i * 0.32), METAL, false)
+		B.cylinder(station, 0.03, 2.85, Vector3(-4.2 + i * 0.32, 0, 0.4), METAL, false)
+	var side_bars := BoxShape3D.new()
+	side_bars.size = Vector3(0.12, 3.2, 3.8)
+	B.collider(station, side_bars, Vector3(-0.6, 1.6, -1.45))
+	var front_bars := BoxShape3D.new()
+	front_bars.size = Vector3(3.8, 3.2, 0.12)
+	B.collider(station, front_bars, Vector3(-2.5, 1.6, 0.4))
+	B.box(station, Vector3(0.8, 0.4, 2.0), Vector3(-3.85, 0, -2.2), WOOD)
+	B.cylinder(station, 0.18, 0.35, Vector3(-1.1, 0, -3.0), blue, false)
+	B.sign_text(station, "IZBA WYTRZEŹWIEŃ", Vector3(-2.5, 2.5, 0.48), 0.24, MAGDA_RED)
+	B.sign_text(station, "BYŁEM TU. MIETEK", Vector3(-2.3, 1.5, -3.28), 0.16, Color("5a5a5a"))
+	# Biurko dyzurnego.
+	B.box(station, Vector3(2.4, 0.85, 0.8), Vector3(2.5, 0, -1.8), WOOD)
+	B.box(station, Vector3(0.4, 0.05, 0.3), Vector3(2.1, 0.85, -1.8), WHITE, false)
+	B.box(station, Vector3(0.25, 0.12, 0.2), Vector3(3.2, 0.85, -1.8), Color("2b2b2b"), false)
+	B.sign_text(station, "KAUCJA TYLKO GOTÓWKĄ", Vector3(2.5, 1.9, -3.28), 0.18, blue)
+	_marker(station, "Cell", Vector3(-2.2, 0, -1.4), "station_cell")
+	_marker(station, "Desk", Vector3(2.5, 0, -0.8), "station_desk")
+	_marker(station, "Exit", Vector3(2.5, 0, 5.4), "station_exit")
+
+
+func _build_dog_yard() -> void:
+	var yard := B.group(self, "DogYard", Vector3.ZERO)
+	var west := DOG_YARD.position.x
+	var east := DOG_YARD.end.x
+	var north := DOG_YARD.position.y
+	var south := DOG_YARD.end.y
+	_fence(yard, Vector2(west, north), Vector2(east, north))
+	_fence(yard, Vector2(east, north), Vector2(east, south))
+	_fence(yard, Vector2(west, north), Vector2(west, -28))
+	_fence(yard, Vector2(west, -24.5), Vector2(west, south))
+	_fence(yard, Vector2(west, south), Vector2(56.5, south))
+	_fence(yard, Vector2(60, south), Vector2(east, south))
+	B.box(yard, Vector3(0.06, 0.6, 1.0), Vector3(west - 0.1, 0.5, -23.6), WHITE, false)
+	var sign_plate := B.group(yard, "Sign", Vector3(west - 0.14, 0.8, -23.6), -90.0)
+	B.sign_text(sign_plate, "ZŁY PIES", Vector3(0, 0.1, 0), 0.2, MAGDA_RED)
+	B.sign_text(sign_plate, "WŁAŚCICIEL GORSZY", Vector3(0, -0.12, 0), 0.09, Color("2b2b2b"))
+
+
+## Prosty plot wzdluz jednej z osi.
+func _fence(parent: Node3D, from: Vector2, to: Vector2) -> void:
+	var length := from.distance_to(to)
+	var fence := B.group(parent, "Fence", Vector3(from.x, 0, from.y), -rad_to_deg((to - from).angle()))
+	B.box(fence, Vector3(length, 0.12, 0.08), Vector3(length / 2.0, 0.75, 0), WOOD, false)
+	for i in int(length / 0.5) + 1:
+		B.box(fence, Vector3(0.14, 1.0, 0.06), Vector3(i * 0.5, 0, 0.05), WOOD, false)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(length, 1.0, 0.15)
+	B.collider(fence, shape, Vector3(length / 2.0, 0.5, 0))
 
 
 func _build_shrine(pos: Vector3) -> void:
@@ -451,6 +544,8 @@ func _is_free_for_tree(spot: Vector2, taken: Array[Vector2]) -> bool:
 	for house in HOUSES:
 		if spot.distance_to(Vector2(house[0].x, house[0].z)) < 10.0:
 			return false
+	if spot.distance_to(Vector2(STATION.x, STATION.z)) < 9.0 or DOG_YARD.grow(2.5).has_point(spot):
+		return false
 	if spot.distance_to(Vector2(-14, -12)) < 12.0:
 		return false
 	for bin in BINS:
@@ -480,6 +575,8 @@ func _place_markers() -> void:
 	var cans := B.group(self, "CanSpots", Vector3.ZERO)
 	for i in CAN_SPOTS.size():
 		_marker(cans, "Can%d" % (i + 1), Vector3(CAN_SPOTS[i].x, 0, CAN_SPOTS[i].y), "can_spot")
+	for spot in DOG_CANS:
+		_marker(cans, "DogCan", Vector3(spot.x, 0, spot.y), "can_spot")
 	for spot in LOOSE_SCRAP:
 		_marker(cans, "Scrap", Vector3(spot.x, 0, spot.y), "scrap_spot").set_meta("house", -1)
 	var spawns := B.group(self, "Spawns", Vector3.ZERO)

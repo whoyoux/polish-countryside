@@ -122,6 +122,9 @@ func start_with_two() -> void:
 	Net.start_game()
 	for who: String in ["a", "b"]:
 		check(await ask(who, "ready") == true, "%s wszedl do gry" % who)
+	if main.world.life != null:
+		# Mietek nie moze okradac graczy w trakcie testow czego innego.
+		main.world.life.rival.next_theft = INF
 
 
 func _my_name() -> String:

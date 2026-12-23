@@ -34,8 +34,8 @@ const EMPTY_NAMES := {
 }
 ## Co lezy na ziemi i jak czesto (wagi).
 const LITTER := { &"can": 60, &"crushed_can": 10, &"plastic_bottle": 18, &"glass_bottle": 12 }
-const START_LITTER := 26
-const MAX_LITTER := 30
+const START_LITTER := 32
+const MAX_LITTER := 36
 const RESPAWN_SECONDS := 6.0
 ## Puszka nie pojawia sie na oczach gracza.
 const RESPAWN_DISTANCE := 10.0
@@ -57,6 +57,10 @@ var scrap: Scrap
 var rival: Rival
 var quests: Quests
 var theft: Theft
+var station: Station
+var cart: Cart
+var dog: GuardDog
+var vow: Vow
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 ## Rodzaj opakowania w kazdym miejscu albo &"".
@@ -93,6 +97,10 @@ func _ready() -> void:
 	rival = _add_module(Rival.new(), "Rival")
 	quests = _add_module(Quests.new(), "Quests")
 	theft = _add_module(Theft.new(), "Theft")
+	station = _add_module(Station.new(), "Station")
+	cart = _add_module(Cart.new(), "Cart")
+	dog = _add_module(GuardDog.new(), "GuardDog")
+	vow = _add_module(Vow.new(), "Vow")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -161,7 +169,7 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			request({ "a": "reset" })
 		return
-	if zul.is_passed_out():
+	if zul.is_passed_out() or zul.is_jailed():
 		player.hints = []
 		return
 	if Input.is_action_just_pressed("drink"):
@@ -187,7 +195,7 @@ func _apply_to_players() -> void:
 	for player: Player in world.players():
 		var zul := zul_of(player.peer_id)
 		if zul != null:
-			player.lying = not zul.can_act()
+			player.lying = zul.is_down()
 			player.speed_scale = zul.speed_multiplier()
 			player.sway = zul.sway()
 
@@ -218,7 +226,7 @@ func _find_target(player: Player) -> Dictionary:
 		if along < 0.2 or eye.distance_to(point) > float(entry.reach):
 			continue
 		var miss := (eye + aim * along).distance_to(point)
-		if miss > float(entry.size) + along * 0.06 or miss >= best_miss or not _sees(player, eye, point, float(entry.size)):
+		if miss > float(entry.size) + along * 0.06 or miss >= best_miss or not sees(player, eye, point, float(entry.size)):
 			continue
 		best = entry
 		best_miss = miss
@@ -244,7 +252,7 @@ func _candidates() -> Array[Dictionary]:
 	return found
 
 
-func _sees(player: Player, eye: Vector3, point: Vector3, size: float) -> bool:
+func sees(player: Player, eye: Vector3, point: Vector3, size: float) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(eye, point, Item.LAYER_WORLD, [player.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	return hit.is_empty() or (hit.position as Vector3).distance_to(point) <= size
@@ -287,7 +295,7 @@ func _host_tick(delta: float) -> void:
 	if nav == null:
 		# Dopiero teraz fizyka zna wszystkie budynki.
 		nav = Nav.new()
-		nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids())
+		nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids() + dog.npc_body().body_rids())
 	for module in _modules:
 		module.host_tick(delta)
 	_send_moves(delta)
@@ -331,7 +339,7 @@ func _handle_request(peer: int, message: Dictionary) -> void:
 				set_spot(index, &"")
 				Net.send_game({ "a": "spot", "i": index, "k": &"" })
 			elif zul.can_act():
-				tell(peer, { "a": "note", "t": "Reklamówka jest pełna. Oddaj puszki u pani Magdy." })
+				tell(peer, { "a": "note", "t": zul.full_bag_note() })
 		"search":
 			if index < 0 or index >= bins.size() or bins[index] > 0.0 or not zul.can_act() or not near(player, _bin_nodes[index]):
 				return
@@ -362,7 +370,7 @@ func _search_bin(peer: int, zul: ZulState) -> void:
 	for i in randi_range(1, 3):
 		if zul.collect(_random_litter()):
 			found += 1
-	tell(peer, { "a": "note", "t": "Coś się znalazło!" if found > 0 else "Reklamówka jest pełna. Oddaj puszki u pani Magdy." })
+	tell(peer, { "a": "note", "t": "Coś się znalazło!" if found > 0 else zul.full_bag_note() })
 
 
 func near(player: Player, node: Node3D) -> bool:
