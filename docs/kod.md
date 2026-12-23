@@ -21,9 +21,11 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/core/settings.gd`, `settings_options.gd` | Ustawienia i ich zapis |
 | `scripts/player/player.gd` | Ruch, kamera, podnoszenie i rzucanie, kukiełki |
 | `scripts/items/` | Przedmioty i ich synchronizacja |
-| `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana |
+| `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana, na której działają testy ruchu i przedmiotów |
 | `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`) |
-| `scripts/village/`, `scripts/gameplay/` | Mapa wsi i zasady gry (etap E02), jeszcze niepodłączone do świata gry |
+| `scripts/village/`, `scripts/npc/` | Mapa wsi i postacie. Miejsca na mapie (puszki, śmietniki, lada, start) znajduje się po grupach |
+| `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
+| `scripts/gameplay/` (reszta) | Same zasady i ceny, bez scen i sieci |
 | `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry |
 
 `Settings`, `SteamService`, `Net`, `UiSound` i `Voice` są dostępne z każdego skryptu (autoload).

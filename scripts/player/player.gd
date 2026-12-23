@@ -45,6 +45,9 @@ const OFFSET_RELAX := 0.002
 const SNAP_DISTANCE := 4.0
 ## Gracz, ktory wypadl ze swiata, wraca na miejsce startu.
 const FALL_LIMIT := -20.0
+## Po alkoholu: najwieksze zboczenie z drogi i przechyl kamery (radiany).
+const DRUNK_DRIFT := 0.6
+const DRUNK_ROLL := 0.16
 const LANDING_MIN_SPEED := 3.0
 const LANDING_FULL_SPEED := 14.0
 const SHAKE_LANDING := 0.42
@@ -102,6 +105,10 @@ var exhausted := false
 var sprinting := false
 var crouching := false
 var crouch_amount := 0.0
+## Ustawia Life: tempo chodu, bujanie po alkoholu (0-1) i lezenie bez przytomnosci.
+var speed_scale := 1.0
+var sway := 0.0
+var lying := false
 ## Ile razy gracz oberwal lecacym przedmiotem (testy).
 var hits_taken := 0
 
@@ -205,7 +212,7 @@ func _spawn_model() -> void:
 	_animation = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _animation != null:
 		# Import glTF nie zapetla animacji, a te musza sie powtarzac.
-		for looped in ["Idle", "Walking_A", "Running_A", "Jump_Idle"]:
+		for looped in ["Idle", "Walking_A", "Running_A", "Jump_Idle", "Lie_Idle"]:
 			if _animation.has_animation(looped):
 				_animation.get_animation(looped).loop_mode = Animation.LOOP_LINEAR
 	if is_local:
@@ -252,6 +259,11 @@ func _pad_look(delta: float) -> void:
 	_look(curved * PAD_LOOK_SPEED * delta)
 
 
+## Dla Life: czy klawisze steruja teraz postacia.
+func has_control() -> bool:
+	return _has_control()
+
+
 func _has_control() -> bool:
 	return not menu_open and (test_control or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 
@@ -282,7 +294,7 @@ func _local_move(delta: float) -> void:
 	var on_floor := is_on_floor()
 	if on_floor:
 		velocity.y = maxf(velocity.y, 0.0)
-		if control and Input.is_action_just_pressed("jump") and not crouching:
+		if control and Input.is_action_just_pressed("jump") and not crouching and not lying:
 			velocity.y = JUMP_VELOCITY
 	else:
 		velocity.y -= GRAVITY * delta
@@ -292,7 +304,8 @@ func _local_move(delta: float) -> void:
 	var top_speed := SPEED * SPRINT_MULTIPLIER if sprinting else SPEED
 	if crouching:
 		top_speed *= CROUCH_SPEED_SCALE
-	var wish := Vector3(move.x, 0.0, move.y).limit_length(1.0).rotated(Vector3.UP, yaw) * top_speed
+	top_speed *= speed_scale
+	var wish := Vector3(move.x, 0.0, move.y).limit_length(1.0).rotated(Vector3.UP, yaw + _drift()) * top_speed
 	# Rozpedzanie wzdluz calego kierunku ruchu, a nie osobno w X i Z, zeby po skosie szlo tak samo.
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(wish, (GROUND_ACCEL if on_floor else AIR_ACCEL) * delta)
 	velocity.x = flat.x
@@ -303,6 +316,11 @@ func _local_move(delta: float) -> void:
 		_on_landed()
 	if position.y < FALL_LIMIT:
 		teleport(spawn_point)
+
+
+## Pijany schodzi z prostej raz w lewo, raz w prawo.
+func _drift() -> float:
+	return sin(Time.get_ticks_msec() / 1000.0 * 1.3) * DRUNK_DRIFT * sway
 
 
 ## Przenosi lokalnego gracza bez przejazdu kamery przez pol mapy.
@@ -750,6 +768,11 @@ func _update_camera(delta: float) -> void:
 	camera.global_position = body.origin + Vector3.UP * head.position.y
 	var shake := _shake.update(delta) * float(Settings.value("camera_shake"))
 	camera.global_basis = Basis.from_euler(Vector3(pitch, yaw, 0.0) + shake)
+	# Suwak wstrzasow w ustawieniach wylacza tez bujanie.
+	var time := Time.get_ticks_msec() / 1000.0
+	var drunk := DRUNK_ROLL * sway * float(Settings.value("camera_shake"))
+	camera.rotate_object_local(Vector3.BACK, sin(time * 1.1) * drunk)
+	camera.rotate_object_local(Vector3.RIGHT, sin(time * 0.7) * drunk * 0.4)
 	var fov := float(Settings.value("fov")) + (SPRINT_FOV_BONUS if sprinting else 0.0)
 	camera.fov = lerpf(camera.fov, fov, 1.0 - exp(-8.0 * delta))
 
@@ -760,7 +783,9 @@ func _update_animation() -> void:
 	var speed := Vector2(velocity.x, velocity.z).length() if is_local else _remote_speed
 	var on_floor := is_on_floor() if is_local else _remote_on_floor
 	var wanted := "Idle"
-	if not on_floor:
+	if lying:
+		wanted = "Lie_Idle"
+	elif not on_floor:
 		wanted = "Jump_Idle"
 	elif speed > SPEED * 1.1:
 		wanted = "Running_A"

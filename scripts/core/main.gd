@@ -14,8 +14,8 @@ extends Node
 ##   --shot=plik.png      po --shot-delay sekundach (domyslnie 3) zapisuje zrzut ekranu i konczy,
 ##   --menu-screen=settings|credits  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
-##   --open-pause, --show-mic        stany HUD-u do zrzutow,
-##   --test=solo|net|join|lost       testy z tests/game, uruchamia je tools/check.sh.
+##   --open-pause, --open-shop, --show-mic        stany HUD-u do zrzutow,
+##   --test=solo|net|join|lost|life       testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
 
@@ -23,6 +23,8 @@ var menu: MainMenu
 var world: World
 var hud: Hud
 var pause: PauseMenu
+var life_hud: LifeHud
+var shop: ShopMenu
 var args := {}
 
 var _backdrop: MenuBackdrop
@@ -37,6 +39,7 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
+	World.use_test_field = args.has("test") and args.test != "life"
 	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -111,20 +114,31 @@ func _on_game_started() -> void:
 	hud.world = world
 	hud.force_mic = args.has("show-mic")
 	add_child(hud)
+	if world.life != null:
+		life_hud = LifeHud.new()
+		life_hud.life = world.life
+		add_child(life_hud)
+		shop = ShopMenu.new()
+		shop.life = world.life
+		add_child(shop)
 	pause = PauseMenu.new()
 	add_child(pause)
 	if args.has("view"):
 		_place_for_view(String(args.view).split_floats(","))
+	if args.has("open-shop") and shop != null:
+		shop.open()
 	if args.has("open-pause"):
 		pause.open()
 
 
 func _on_session_ended(message: String) -> void:
-	for node: Node in [pause, hud, world]:
+	for node: Node in [pause, shop, life_hud, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
 	pause = null
+	shop = null
+	life_hud = null
 	hud = null
 	world = null
 	Player.menu_open = false

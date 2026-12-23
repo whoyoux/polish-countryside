@@ -23,6 +23,8 @@ signal voice_received(peer_id: int, data: PackedByteArray, gain: float)
 signal item_message(peer_id: int, message: Dictionary)
 ## Polozenie przedmiotu od gracza, ktory liczy jego fizyke.
 signal item_state(peer_id: int, item_id: int, state: Dictionary)
+## Wiadomosc o puszkach, sklepie i stanie graczy. Odbiera ja Life.
+signal game_message(peer_id: int, message: Dictionary)
 
 enum Mode { NONE, STEAM, ENET }
 
@@ -379,6 +381,23 @@ func _item(message: Dictionary) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if players.has(id):
 		item_message.emit(id, message)
+
+
+## Jak send_item, ale dla Life.
+func send_game(message: Dictionary, to := 0) -> void:
+	if not is_online() or multiplayer.get_peers().is_empty():
+		return
+	if to == 0:
+		_game.rpc(message)
+	elif to != local_id():
+		_game.rpc_id(to, message)
+
+
+@rpc("any_peer", "reliable", "call_remote")
+func _game(message: Dictionary) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if players.has(id):
+		game_message.emit(id, message)
 
 
 ## Zwykle zawodnie i czesto; ostatni stan (przedmiot sie zatrzymal) pewnie.

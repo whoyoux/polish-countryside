@@ -16,6 +16,8 @@ const ACTIONS: Array[Dictionary] = [
 	{ "action": "interact", "label": "Podnieś i postaw" },
 	{ "action": "use", "label": "Użyj" },
 	{ "action": "alt_use", "label": "Rzuć" },
+	{ "action": "drink", "label": "Wypij" },
+	{ "action": "eat", "label": "Zjedz" },
 	{ "action": "voice", "label": "Mów (czat głosowy)" },
 	{ "action": "pause", "label": "Pauza" },
 ]

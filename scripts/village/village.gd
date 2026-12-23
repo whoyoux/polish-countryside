@@ -123,6 +123,7 @@ func _build_sky() -> void:
 	sun.light_color = Color("ffe9c4")
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
+	sun.name = "Sun"
 	sun.directional_shadow_max_distance = 90.0
 	add_child(sun)
 

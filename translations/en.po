@@ -836,3 +836,79 @@ msgstr "My late Staszek used to walk like that too. In zigzags."
 
 msgid "Pomodlę się za ciebie. Za tamtego Mietka też, ale krócej."
 msgstr "I'll pray for you. For that Mietek too, but shorter."
+
+# --- Życie żula
+msgid "Wypij"
+msgstr "Drink"
+
+msgid "Zjedz"
+msgstr "Eat"
+
+msgid "puszkę"
+msgstr "a can"
+
+msgid "zgniecioną puszkę"
+msgstr "a crushed can"
+
+msgid "plastikową butelkę"
+msgstr "a plastic bottle"
+
+msgid "szklaną butelkę"
+msgstr "a glass bottle"
+
+msgid "Zacznij od nowa"
+msgstr "Start over"
+
+msgid "Przeszukaj śmietnik"
+msgstr "Search the bin"
+
+msgid "Śmietnik jest pusty"
+msgstr "The bin is empty"
+
+msgid "Zakupy"
+msgstr "Shop"
+
+msgid "Zagadaj"
+msgstr "Talk"
+
+msgid "Reklamówka jest pełna. Oddaj puszki u pani Magdy."
+msgstr "Your bag is full. Return the cans to Mrs. Magda."
+
+msgid "Same obierki."
+msgstr "Nothing but peelings."
+
+msgid "Coś się znalazło!"
+msgstr "Found something!"
+
+msgid "Gdzie ja jestem? I gdzie moje puszki?"
+msgstr "Where am I? And where are my cans?"
+
+msgid "W cenie piwa jest 50 groszy kaucji. Oddasz puszkę, wrócą do ciebie."
+msgstr "Beer prices include a 50 groszy deposit. Return the can to get it back."
+
+msgid "Masz: %s"
+msgstr "You have: %s"
+
+msgid "Oddaj puszki i butelki (%d) za %s"
+msgstr "Return cans and bottles (%d) for %s"
+
+msgid "Promile"
+msgstr "Alcohol"
+
+msgid "Kac"
+msgstr "Hangover"
+
+msgid "Głód"
+msgstr "Hunger"
+
+msgid "Reklamówka: %d/%d"
+msgstr "Bag: %d/%d"
+
+msgid "Trzeźwiejesz! Napij się w ciągu %d:%02d"
+msgstr "You're sobering up! Have a drink within %d:%02d"
+
+msgid "Wytrzeźwiałeś na dobre. Koniec z tym życiem."
+msgstr "You're sober for good. This life is over."
+
+msgid "Urwał ci się film... Pobudka za %d s"
+msgstr "You blacked out... Waking up in %d s"
