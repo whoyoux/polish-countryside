@@ -18,7 +18,7 @@ const WALL_HEIGHT := 12.0
 const GROUND_HALF := 120.0
 
 const TABLE := Vector3(0.0, 0.85, -3.0)
-const TABLE_SIZE := Vector2(2.6, 1.0)
+const TABLE_SIZE := Vector2(3.4, 1.2)
 const DECK := Vector3(-7.0, 0.4, -5.0)
 const DECK_SIZE := Vector2(5.0, 4.0)
 ## Belka na dwoch slupach. Pod spodem przejdzie sie tylko w kucki.
@@ -30,10 +30,10 @@ const SPAWNS: Array[Vector3] = [
 
 ## Przedmioty na start gry: [typ z Items.make(), punkt na powierzchni, na ktorej przedmiot stoi].
 const ITEMS: Array = [
-	["mug", Vector3(-0.9, 0.85, -3.0)],
-	["mug", Vector3(-0.3, 0.85, -2.8)],
-	["mug", Vector3(0.3, 0.85, -3.1)],
-	["mug", Vector3(0.9, 0.85, -2.9)],
+	["crate", Vector3(-1.3, 0.85, -3.0)],
+	["crate", Vector3(-0.5, 0.85, -3.1)],
+	["crate", Vector3(0.3, 0.85, -3.0)],
+	["crate", Vector3(1.1, 0.85, -3.1)],
 	["crate", Vector3(3.0, 0.0, -1.5)],
 	["crate", Vector3(3.6, 0.0, -1.3)],
 	["crate", Vector3(-7.0, 0.4, -5.0)],

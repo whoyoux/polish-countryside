@@ -130,7 +130,7 @@ static func _apply(action: String, code: String) -> void:
 
 
 ## Pad (uklad Xbox, staly, bez zmiany w ustawieniach): dochodzi do kazdej akcji obok klawisza.
-## Lewa galka chodzi, prawa sie rozglada (Player), spusty to ciosy.
+## Lewa galka chodzi, prawa sie rozglada (Player), spusty uzywaja i rzucaja.
 const PAD := {
 	"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],

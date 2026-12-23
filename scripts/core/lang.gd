@@ -2,9 +2,9 @@ class_name Lang
 extends RefCounted
 ## Jezyk gry. Teksty w kodzie sa po polsku i sluza jako klucze tlumaczen (msgid w plikach
 ## translations/en.po). Kontrolki i Label3D tlumacza swoj tekst same (auto_translate), ale tekst
-## sklejany z liczbami trzeba przepuscic przez tr() PRZED formatowaniem: tr("Fala %d z %d") % [a, b].
+## sklejany z liczbami trzeba przepuscic przez tr() PRZED formatowaniem: tr("Dzień %d z %d") % [a, b].
 ## Tekst wysylany przez siec wysylamy po polsku (klucz) i tlumaczymy dopiero u odbiorcy.
-## Polskie formy liczby mnogiej (wróg / wrogi / wrogów) to osobne klucze, wiec kazda ma swoje
+## Polskie formy liczby mnogiej (gracz / gracze / graczy) to osobne klucze, wiec kazda ma swoje
 ## angielskie tlumaczenie i wybor formy po polsku wystarcza.
 
 ## Wartosc ustawienia "language": "auto" (jezyk systemu), "pl" albo "en".
@@ -27,7 +27,7 @@ static func apply(value: String) -> void:
 	TranslationServer.set_locale(locale_for(value))
 
 
-## Polska forma liczby mnogiej (1 wróg, 2 wrogi, 5 wrogów), od razu przetlumaczona.
+## Polska forma liczby mnogiej (1 gracz, 2 gracze, 5 graczy), od razu przetlumaczona.
 static func plural(count: int, one: String, few: String, many: String) -> String:
 	var form := many
 	if count == 1:

@@ -31,10 +31,10 @@ func _test_joining() -> void:
 	await expect("piaty gracz dostaje komunikat, ze gra jest pelna", func(): return ended_with("extra") == "Gra jest pełna.", 15.0)
 	check(Net.players.size() == 4, "a w grze dalej jest czterech")
 
-	# Gosc trzymajacy kufel wychodzi i wraca.
+	# Gosc trzymajacy skrzynke wychodzi i wraca.
 	var slot: int = Net.players[a].slot
 	await ask("a", "rejoin")
-	await expect("po wyjsciu goscia kufel zostaje", func(): return peer_named("a") == 0 and _item(2) != null and _item(2).holder == 0, 5.0)
+	await expect("po wyjsciu goscia skrzynka zostaje", func(): return peer_named("a") == 0 and _item(2) != null and _item(2).holder == 0, 5.0)
 	check(main.world.player_of(a) == null, "postac znika")
 	await expect("gosc wraca", func(): return peer_named("a") != 0, 10.0)
 	check(int(Net.players[peer_named("a")].slot) == slot, "na swoje stare miejsce")

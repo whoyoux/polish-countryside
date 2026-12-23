@@ -1,8 +1,8 @@
 class_name MenuBackdrop
 extends Node3D
-## Zywe tlo menu: ta sama polana co w grze, postaci przy stole i kamera, ktora powoli plynie.
+## Zywe tlo menu: ta sama polana co w grze, postaci na lace i kamera, ktora powoli plynie.
 
-## Kamera kolysze sie wokol tego punktu. Stol jest po prawej, bo po lewej stoi menu.
+## Kamera kolysze sie wokol tego punktu. Postaci sa po prawej, bo po lewej stoi menu.
 const CAMERA_BASE := Vector3(-1.6, 1.9, 2.6)
 const CAMERA_TARGET := Vector3(-1.7, 1.0, -3.0)
 const SWAY := Vector3(0.4, 0.1, 0.2)
@@ -20,10 +20,10 @@ func _ready() -> void:
 		var item := Items.make(entry[0])
 		item.position = (entry[1] as Vector3) + Vector3.UP * (item.bottom + 0.01)
 		add_child(item)
-	_person(0, Vector3(0.2, 0, -4.3), Vector3(0.4, 0, 0), "Idle", 0.2)
-	_person(1, Vector3(2.0, 0, -2.6), Vector3(0, 0, -3), "Cheer", 0.6)
-	_person(2, Vector3(-1.9, 0, -3.3), Vector3(0.4, 0, -2.6), "Idle", 1.3)
-	_person(3, Vector3(1.2, 0, -4.4), Vector3(0.2, 0, -3.4), "Interact", 0.4)
+	_person(0, Vector3(-0.5, 0, -1.6), Vector3(0.6, 0, 2), "Idle", 0.2)
+	_person(1, Vector3(1.0, 0, -1.4), Vector3(0.0, 0, 2), "Idle", 1.1)
+	_person(2, Vector3(2.4, 0, -2.2), Vector3(0.6, 0, 1), "Cheer", 0.6)
+	_person(3, Vector3(0.3, 0, -4.4), Vector3(0.3, 0, 0), "Interact", 0.4)
 	_camera = Camera3D.new()
 	_camera.fov = 58
 	# Rusza sie w _process, wiec interpolacja fizyki by jej tylko przeszkadzala.

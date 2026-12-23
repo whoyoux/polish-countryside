@@ -75,12 +75,8 @@ const CHARACTERS: Array[String] = [
 	"res://assets/characters/Rogue.glb",
 ]
 const CHARACTER_SCALE := 0.75
-## Bron, tarcze i inne rzeczy w rekach modeli KayKit. Nasze postaci chodza z pustymi rekami.
-const GEAR: Array[String] = [
-	"1H_Sword", "1H_Sword_Offhand", "2H_Sword", "Badge_Shield", "Rectangle_Shield", "Round_Shield", "Spike_Shield",
-	"1H_Axe", "1H_Axe_Offhand", "2H_Axe", "Barbarian_Round_Shield", "Spellbook", "Spellbook_open", "1H_Wand",
-	"2H_Staff", "Knife", "Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Throwable", "Mug",
-]
+## Z modeli KayKit zostaje samo cialo. Reszta (bron, tarcze, helmy, kapelusze, peleryny) jest ukryta.
+const BODY_PARTS: Array[String] = ["_Head", "_Body", "_ArmLeft", "_ArmRight", "_LegLeft", "_LegRight"]
 
 ## Otwarta pauza albo ustawienia: gracz nie steruje postacia, a klikniecie nie chowa kursora.
 static var menu_open := false
@@ -94,7 +90,7 @@ var display_name := ""
 var items: Items
 ## Miejsce startu, na ktore gracz wraca, gdy wypadnie ze swiata.
 var spawn_point := Vector3.ZERO
-## Podpowiedzi klawiszy dla HUD-u: pary [klawisz, opis], np. ["E", "Podnieś kufel"].
+## Podpowiedzi klawiszy dla HUD-u: pary [klawisz, opis], np. ["E", "Podnieś skrzynkę"].
 var hints: Array = []
 ## Przedmiot, na ktory gracz patrzy (w zasiegu rak).
 var focus: Item
@@ -192,10 +188,9 @@ func _on_speaking_changed(id: int, speaking: bool) -> void:
 
 
 static func hide_gear(model: Node) -> void:
-	for gear in GEAR:
-		var found := model.find_child(gear, true, false)
-		if found is Node3D:
-			(found as Node3D).visible = false
+	for mesh: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part := String(mesh.name)
+		(mesh as MeshInstance3D).visible = BODY_PARTS.any(func(ending: String) -> bool: return part.ends_with(ending))
 
 
 func _spawn_model() -> void:

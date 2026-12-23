@@ -212,29 +212,29 @@ func _test_items() -> void:
 		if item.global_position.distance_to(start) > 0.1:
 			check(false, "%s zostal na miejscu startowym (przesunal sie o %.2f m)" % [item.name, item.global_position.distance_to(start)])
 
-	var mug := items.item_by_id(1)
-	me.teleport(Vector3(mug.global_position.x, 0.05, Field.TABLE.z + 1.2))
-	look_at_point(me, mug.aim_center())
-	await expect("gracz widzi kufel", func(): return me.focus == mug, 1.0)
-	check(me.hints.size() == 1 and String(me.hints[0][1]).contains("kufel"), "podpowiedz podniesienia")
+	var crate := items.item_by_id(1)
+	me.teleport(Vector3(crate.global_position.x, 0.05, Field.TABLE.z + 1.2))
+	look_at_point(me, crate.aim_center())
+	await expect("gracz widzi skrzynke", func(): return me.focus == crate, 1.0)
+	check(me.hints.size() == 1 and String(me.hints[0][1]).contains("skrzynkę"), "podpowiedz podniesienia")
 	await tap("interact")
-	await expect("kufel w reku", func(): return mug.holder == 1, 1.0)
+	await expect("skrzynka w rekach", func(): return crate.holder == 1, 1.0)
 	await wait(0.2)
-	check(mug.global_position.distance_to(me.camera.global_position) < 1.2, "trzymany kufel jest przed kamera")
+	check(crate.global_position.distance_to(me.camera.global_position) < 1.2, "trzymana skrzynka jest przed kamera")
 
 	# Odstawienie na stol w innym miejscu.
-	var spot := Vector3(-0.6, Field.TABLE.y, Field.TABLE.z + 0.3)
+	var spot := Vector3(-1.2, Field.TABLE.y, Field.TABLE.z + 0.3)
 	look_at_point(me, spot)
 	await wait(0.1)
 	await tap("interact")
 	await wait(0.6)
-	check(mug.holder == 0 and absf(mug.global_position.y - Field.TABLE.y - mug.bottom) < 0.05, "kufel stoi na stole")
-	check(Vector2(mug.global_position.x - spot.x, mug.global_position.z - spot.z).length() < 0.2, "tam, gdzie patrzyl gracz")
+	check(crate.holder == 0 and absf(crate.global_position.y - Field.TABLE.y - crate.bottom) < 0.05, "skrzynka stoi na stole")
+	check(Vector2(crate.global_position.x - spot.x, crate.global_position.z - spot.z).length() < 0.2, "tam, gdzie patrzyl gracz")
 
-	look_at_point(me, mug.aim_center())
+	look_at_point(me, crate.aim_center())
 	await wait(0.1)
 	await tap("interact")
-	await until(func(): return mug.holder == 1, 1.0)
+	await until(func(): return crate.holder == 1, 1.0)
 	me.teleport(Vector3(0, 0.05, 6))
 	me.yaw = PI / 2.0
 	me.pitch = 0.2
@@ -242,15 +242,15 @@ func _test_items() -> void:
 	var thrown_from := me.global_position
 	await tap("alt_use")
 	await wait(0.4)
-	check(mug.holder == 0 and mug.linear_velocity.length() > 5.0, "rzut nadaje predkosc")
-	await expect("rzucony kufel sie zatrzymuje", func(): return mug.sleeping, 12.0)
-	check(mug.global_position.distance_to(thrown_from) > 5.0 and mug.global_position.y > -0.1, "kufel dolecial daleko i nie przebil ziemi")
-	check(absf(mug.global_position.x) < Field.HALF and absf(mug.global_position.z) < Field.HALF, "i zostal na lace")
-	check(me.hits_taken == 0, "rzucajacy nie obrywa wlasnym kuflem")
+	check(crate.holder == 0 and crate.linear_velocity.length() > 5.0, "rzut nadaje predkosc")
+	await expect("rzucona skrzynka sie zatrzymuje", func(): return crate.sleeping, 12.0)
+	check(crate.global_position.distance_to(thrown_from) > 5.0 and crate.global_position.y > -0.1, "skrzynka doleciala daleko i nie przebila ziemi")
+	check(absf(crate.global_position.x) < Field.HALF and absf(crate.global_position.z) < Field.HALF, "i zostala na lace")
+	check(me.hits_taken == 0, "rzucajacy nie obrywa wlasna skrzynka")
 
-	mug.global_position = Vector3(300, -30, 0)
-	mug.sleeping = false
-	await expect("przedmiot spoza swiata wraca na miejsce", func(): return mug.global_position.distance_to(mug.spawn_transform.origin) < 0.5, 3.0)
+	crate.global_position = Vector3(300, -30, 0)
+	crate.sleeping = false
+	await expect("przedmiot spoza swiata wraca na miejsce", func(): return crate.global_position.distance_to(crate.spawn_transform.origin) < 0.5, 3.0)
 
 
 func _test_pause() -> void:

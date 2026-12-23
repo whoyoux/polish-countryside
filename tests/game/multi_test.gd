@@ -141,7 +141,7 @@ func _same_items(what: String, others: Array) -> void:
 	for who: String in [_my_name()] + others:
 		var awake: Variant = await ask(who, "settle")
 		if awake != null and not awake.is_empty():
-			check(false, "%s: przedmioty u %s nie zasypiaja: %s" % [what, who, awake])
+			check(false, "%s: przedmioty u %s nie staja: %s" % [what, who, awake])
 	# Ostatni stan idzie siecia, a inni pokazuja go z opoznieniem.
 	await wait(0.5)
 	var mine := do_state()
@@ -204,11 +204,18 @@ func do_request(item_id: int) -> void:
 	main.world.items.request_pick(main.world.items.item_by_id(item_id))
 
 
-## Czeka, az zatrzymaja sie przedmioty, ktorych fizyke liczy ta kopia. Zwraca te, ktore dalej nie spia.
+## Czeka, az zatrzymaja sie przedmioty, ktorych fizyke liczy ta kopia. Zwraca te, ktore dalej sie ruszaja.
+## Przedmiot oparty o gracza (np. zostawiony na miejscu startu) stoi, ale nie zasypia. Wtedy liczy sie to,
+## ze wyslal juz swoj koncowy stan.
 func do_settle() -> Array:
-	var awake := func() -> Array: return main.world.items._items.values().filter(func(i: Item): return i.simulating() and not i.sleeping)
-	await until(func(): return awake.call().is_empty(), 12.0)
-	return awake.call().map(func(i: Item): return "%s w %s, %.3f m/s" % [i.name, i.global_position.snapped(Vector3.ONE * 0.001), i.linear_velocity.length()])
+	var moving := func() -> Array: return main.world.items._items.values().filter(func(i: Item): return i.simulating() and not i.sleeping and not i._rest_sent)
+	# Musza stac przez chwile bez przerwy, bo w szczycie odbicia przedmiot tez prawie sie nie rusza.
+	var moved_at := [Item.now()]
+	await until(func():
+		if not moving.call().is_empty():
+			moved_at[0] = Item.now()
+		return Item.now() - moved_at[0] > 0.3, 12.0)
+	return moving.call().map(func(i: Item): return "%s w %s, %.3f m/s" % [i.name, i.global_position.snapped(Vector3.ONE * 0.001), i.linear_velocity.length()])
 
 
 func do_rejoin() -> void:

@@ -60,7 +60,7 @@ var _rest_sent := false
 
 func _init() -> void:
 	mass = 0.6
-	# Opor toczenia: bez niego okragly przedmiot (kufel) turla sie po ziemi bez konca, nigdy nie
+	# Opor toczenia: bez niego okragly przedmiot turla sie po ziemi bez konca, nigdy nie
 	# zasypia i caly czas wysyla swoj stan przez siec.
 	angular_damp = 2.0
 	linear_damp = 0.3
@@ -115,7 +115,7 @@ func aim_bonus() -> float:
 	return 0.0
 
 
-## Podpowiedz dla LPM w rekach, np. "Zadzwoń". Pusta, gdy nie warto jej pokazywac.
+## Podpowiedz dla LPM w rekach, np. "Otwórz". Pusta, gdy nie warto jej pokazywac.
 func use_hint() -> String:
 	return ""
 
@@ -155,6 +155,9 @@ func set_released(peer: int, xf: Transform3D, linear: Vector3, angular: Vector3,
 	_released_at = now()
 	_hit_recently.clear()
 	_reset_snapshots()
+	# To, co wyslalismy przed podniesieniem, juz nie obowiazuje.
+	_sent_position = Vector3.INF
+	_rest_sent = false
 	global_transform = xf
 	_apply_mode()
 	if placed and is_inside_tree():

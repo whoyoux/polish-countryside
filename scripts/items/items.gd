@@ -22,8 +22,6 @@ static func make(type: String) -> Item:
 	match type:
 		"crate":
 			return Crate.new()
-		"mug":
-			return Mug.new()
 	return null
 
 

@@ -29,20 +29,20 @@ func _test_movement() -> void:
 func _test_items() -> void:
 	var a := peer_named("a")
 	await _same_items("na starcie", ["a", "b"])
-	await ask("a", "stand", [TABLE_SIDE + Vector3(-0.9, 0, 0), _item(1).aim_center()])
+	await ask("a", "stand", [TABLE_SIDE + Vector3(-1.3, 0, 0), _item(1).aim_center()])
 	await ask("a", "tap", ["interact"])
-	await expect("gosc podniosl kufel", func(): return _item(1).holder == a, 2.0)
+	await expect("gosc podniosl skrzynke", func(): return _item(1).holder == a, 2.0)
 	await ask("b", "request", [1])
 	await wait(0.3)
-	check(_item(1).holder == a, "drugi gosc nie wyrwie mu kufla z reki")
+	check(_item(1).holder == a, "drugi gosc nie wyrwie mu skrzynki z rak")
 	var puppet: Player = main.world.player_of(a)
-	check(_item(1).global_position.distance_to(puppet.global_position) < 1.2, "kufel jest w rekach postaci")
+	check(_item(1).global_position.distance_to(puppet.global_position) < 1.2, "skrzynka jest w rekach postaci")
 
 	await ask("a", "stand", [Vector3(0, 0.05, 7), Vector3(-6, 2.0, 3)])
 	await ask("a", "tap", ["alt_use"])
 	await expect("rzut goscia", func(): return _item(1).holder == 0, 2.0)
 	await _same_items("po rzucie goscia", ["a", "b"])
-	check(_item(1).owner_peer == a, "fizyke rzuconego kufla liczy rzucajacy")
+	check(_item(1).owner_peer == a, "fizyke rzuconej skrzynki liczy rzucajacy")
 
 	# Gospodarz tez podnosi i odstawia.
 	await do_stand(TABLE_SIDE + Vector3(0.3, 0, 0), _item(3).aim_center())
@@ -50,7 +50,7 @@ func _test_items() -> void:
 	await until(func(): return _item(3).holder == 1, 1.0)
 	await do_stand(TABLE_SIDE, Vector3(0.0, Field.TABLE.y, Field.TABLE.z + 0.35))
 	await do_tap("interact")
-	check(_item(3).holder == 0 and _item(3).global_position.y > Field.TABLE.y, "gospodarz odstawil kufel na stol")
+	check(_item(3).holder == 0 and _item(3).global_position.y > Field.TABLE.y, "gospodarz odstawil skrzynke na stol")
 	await _same_items("po odstawieniu przez gospodarza", ["a", "b"])
 
 

@@ -161,9 +161,6 @@ msgstr "Place on the ground"
 msgid "skrzynkę"
 msgstr "the crate"
 
-msgid "kufel"
-msgstr "the mug"
-
 msgid "przedmiot"
 msgstr "the item"
 
