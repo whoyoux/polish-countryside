@@ -14,3 +14,5 @@ Ta sama lista jest w grze, na ekranie „Twórcy”. Nowy zasób dopisz w obu mi
 | Godot Engine 4.7.2 | silnik | Juan Linietsky, Ariel Manzur i współtwórcy | MIT |
 
 Pliki z tekstami licencji leżą w folderach zasobów.
+
+Modele z `assets/models` są własne ([modele.md](modele.md)), więc nie ma ich na liście.

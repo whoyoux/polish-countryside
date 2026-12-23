@@ -28,6 +28,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek. Nowa część to klasa dziedzicząca po `LifeModule` |
 | `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
 | `scripts/gameplay/` (reszta) | Same zasady i ceny, bez scen i sieci |
+| `assets/models/`, `tools/models/` | Własne modele 3D i skrypty Blendera, z których powstają ([modele.md](modele.md)) |
 | `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry |
 
 `Settings`, `SteamService`, `Net`, `UiSound` i `Voice` są dostępne z każdego skryptu (autoload).
@@ -38,7 +39,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
 - **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.
-- **Model, dźwięk albo czcionka:** tylko z licencją, która pozwala na użycie w grze. Dopisz autora w `scripts/ui/credits_panel.gd` i w [licencje.md](licencje.md).
+- **Własny model 3D:** skrypt w `tools/models/`, a w grze `B.model(rodzic, "props/bench", pozycja)`. Zasady i polecenia są w [modele.md](modele.md).
+- **Cudzy model, dźwięk albo czcionka:** tylko z licencją, która pozwala na użycie w grze. Dopisz autora w `scripts/ui/credits_panel.gd` i w [licencje.md](licencje.md).
 - **Test:** plik `tests/<folder>/test_<nazwa>.gd` (skrypt `extends SceneTree`, który kończy się przez `quit(0)` albo `quit(1)`). `tools/check.sh` uruchomi go sam. Zachowanie w grze i przez sieć dopisz w `tests/game/`: testy sieciowe same uruchamiają kilka kopii gry i porównują, co widzi każda z nich.
 
 Po zmianie wiadomości wysyłanych przez sieć podnieś `PROTOCOL` w `steam_service.gd`. Dzięki temu gracze ze starszą wersją nie dołączą do niezgodnej gry.

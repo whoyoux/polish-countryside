@@ -35,6 +35,15 @@ static func box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, solid
 		collider(parent, shape, center)
 
 
+## Model z assets/models, np. "props/bench", bez kolizji. Kolizje daje osobno collider().
+static func model(parent: Node3D, path: String, pos: Vector3, turn_deg := 0.0) -> Node3D:
+	var node := (load("res://assets/models/%s.glb" % path) as PackedScene).instantiate() as Node3D
+	node.position = pos
+	node.rotation_degrees.y = turn_deg
+	parent.add_child(node, true)
+	return node
+
+
 ## Swiecaca bryla bez kolizji, np. okno, w ktorym pali sie swiatlo.
 static func glow(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> void:
 	var mesh := BoxMesh.new()

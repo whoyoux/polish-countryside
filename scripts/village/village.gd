@@ -276,9 +276,14 @@ func _build_shop_interior(shop: Node3D) -> void:
 
 
 func _build_bench(parent: Node3D, pos: Vector3) -> void:
-	B.box(parent, Vector3(1.8, 0.08, 0.45), pos + Vector3(0, 0.42, 0), WOOD)
+	B.model(parent, "props/bench", pos)
+	var seat := BoxShape3D.new()
+	seat.size = Vector3(1.8, 0.08, 0.45)
+	B.collider(parent, seat, pos + Vector3(0, 0.46, 0))
+	var leg := BoxShape3D.new()
+	leg.size = Vector3(0.12, 0.42, 0.4)
 	for x: float in [-0.7, 0.7]:
-		B.box(parent, Vector3(0.12, 0.42, 0.4), pos + Vector3(x, 0, 0), CONCRETE)
+		B.collider(parent, leg, pos + Vector3(x, 0.21, 0))
 
 
 func _build_bus_stop(pos: Vector3) -> void:
@@ -366,10 +371,13 @@ func _build_field() -> void:
 
 func _build_bins() -> void:
 	for i in BINS.size():
-		var bin := B.group(self, "TrashBin%d" % (i + 1), BINS[i])
+		# Przodem do głównej drogi.
+		var bin := B.group(self, "TrashBin%d" % (i + 1), BINS[i], 180.0 if BINS[i].z > 0.0 else 0.0)
 		bin.add_to_group("trash_bin")
-		B.box(bin, Vector3(0.8, 1.0, 0.8), Vector3.ZERO, Color("3f6b45"))
-		B.box(bin, Vector3(0.9, 0.1, 0.9), Vector3(0, 1.0, 0), Color("2f4f34"), false)
+		B.model(bin, "props/trash_bin", Vector3.ZERO)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(0.8, 1.0, 0.8)
+		B.collider(bin, shape, Vector3(0, 0.5, 0))
 
 
 func _build_trees() -> void:
