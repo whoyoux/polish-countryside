@@ -43,6 +43,7 @@ class Model:
         self._parts = {}
         self._bones = None
         self._axis = 1
+        self._split = SPLIT
         self._boneless = False
 
     # --- kości (tylko postacie) ---
@@ -51,15 +52,17 @@ class Model:
         """Kolejne klocki ruszają się sztywno z tą kością."""
         self._bones = [(0.0, name)]
 
-    def chain(self, axis, stops):
+    def chain(self, axis, stops, split=SPLIT):
         """Kolejne klocki gną się między kośćmi. `stops` to rosnące pary (współrzędna na osi, kość).
 
         Między dwoma punktami wpływ płynnie przechodzi z jednej kości na drugą. Nazwa z gwiazdką, np. "upperleg.*",
-        to lewa i prawa kość naraz, każda po swojej stronie. Tak dół spódnicy idzie za obiema nogami.
+        to lewa i prawa kość naraz, każda po swojej stronie. Tak dół spódnicy idzie za obiema nogami. `split` to szerokość
+        pasa pośrodku, w którym lewa strona przechodzi w prawą: szeroki daje miękki materiał, wąski osobne nogawki.
         """
         assert [at for at, _ in stops] == sorted(at for at, _ in stops), stops
         self._axis = "xyz".index(axis)
         self._bones = list(stops)
+        self._split = split
 
     # --- klocki ---
 
@@ -156,7 +159,7 @@ class Model:
         else:
             layers = [mesh.verts.layers.float.new(name) for name in JOINTS + WEIGHTS]
             for vert in mesh.verts:
-                shares = _shares(self._bones, vert.co[self._axis], vert.co.x)
+                shares = _shares(self._bones, vert.co[self._axis], vert.co.x, self._split)
                 shares += [(0, 0.0)] * (MAX_BONES - len(shares))
                 for layer, value in zip(layers, [joint for joint, _ in shares] + [share for _, share in shares]):
                     vert[layer] = value
@@ -271,7 +274,7 @@ def _shell(rings, sides, square, arcs, depth):
     return mesh
 
 
-def _shares(stops, at, x):
+def _shares(stops, at, x, split):
     """Pary (numer kości, udział) dla punktu o współrzędnej `at` na osi łańcucha."""
     named = [(stops[-1][1], 1.0)]
     if at <= stops[0][0]:
@@ -285,7 +288,7 @@ def _shares(stops, at, x):
     result = []
     for name, share in named:
         if name.endswith("*"):
-            left = min(max(x / SPLIT + 0.5, 0.0), 1.0)
+            left = min(max(x / split + 0.5, 0.0), 1.0)
             result += [(_joint(name[:-1] + "l"), share * left), (_joint(name[:-1] + "r"), share * (1.0 - left))]
         else:
             result.append((_joint(name), share))

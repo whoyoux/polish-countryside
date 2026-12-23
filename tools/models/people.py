@@ -7,15 +7,19 @@ głowa 1,24, uda (±0,17; 0,52), kolana 0,29, kostki 0,15. W pozie wyjściowej r
 
 import math
 
+import kit
+
 # Sylwetki. Przekroje tułowia: (wysokość, promień X, promień Z, przesunięcie Z).
 TORSO = {
     "slim": [(0.36, 0.2, 0.16, 0), (0.42, 0.28, 0.23, 0), (0.55, 0.3, 0.25, 0), (0.72, 0.285, 0.235, 0), (0.92, 0.3, 0.24, 0),
              (1.08, 0.29, 0.225, 0), (1.18, 0.21, 0.18, 0), (1.27, 0.13, 0.13, 0)],
     "stout": [(0.34, 0.22, 0.19, 0), (0.4, 0.33, 0.29, 0.01), (0.54, 0.395, 0.355, 0.03), (0.7, 0.385, 0.355, 0.035), (0.88, 0.36, 0.325, 0.03),
               (1.05, 0.325, 0.275, 0.015), (1.17, 0.23, 0.2, 0), (1.27, 0.14, 0.14, 0)],
+    "broad": [(0.36, 0.21, 0.18, 0), (0.42, 0.29, 0.25, 0), (0.55, 0.31, 0.265, 0.005), (0.72, 0.315, 0.265, 0.01), (0.9, 0.35, 0.285, 0.015),
+              (1.06, 0.34, 0.265, 0.01), (1.18, 0.23, 0.2, 0), (1.27, 0.14, 0.14, 0)],
 }
 # O ile grubsze są ręce i nogi.
-LIMBS = {"slim": 0.0, "stout": 0.02}
+LIMBS = {"slim": 0.0, "stout": 0.02, "broad": 0.02}
 SPINE = [(0.5, "hips"), (0.68, "spine"), (0.9, "spine"), (1.04, "chest")]
 # Dół koszuli idzie za nogami, żeby udo nie wychodziło przez niego przy chodzeniu i siedzeniu.
 HEM = [(0.33, "upperleg.*"), (0.55, "hips")]
@@ -87,16 +91,18 @@ def stud(m, surface, height, angle, size, color, sides=8, square=0.0):
            turn=(90 + turn[0], turn[1], 0), square=square)
 
 
-def body(m, top, legs, shoes, skin="skin", build="slim", sleeves=None, footwear="shoes"):
+def body(m, top, legs, shoes, skin="skin", build="slim", sleeves=None, footwear="shoes", gloves=None):
     """Tułów z rękawami, spodnie, buty i dłonie. `sleeves` to osobny kolor rękawów, na przykład kurtki włożonej na koszulę.
+    `shoes` to jeden kolor albo para (lewy, prawy).
 
     `footwear`: "shoes" to półbuty, "boots" gumowce z cholewą, a "slippers" kapcie z pomponem.
     """
     m.chain("y", HEM + SPINE[1:])
     m.loft(TORSO[build], (0, 0, 0), top, sides=14, square=SQUARE)
-    for side, name in ((1, "l"), (-1, "r")):
-        _arm(m, side, name, sleeves or top, skin, LIMBS[build])
-        _leg(m, side, name, legs, shoes, LIMBS[build], footwear)
+    pair = (shoes, shoes) if isinstance(shoes, str) else shoes
+    for side, name, shoe in ((1, "l", pair[0]), (-1, "r", pair[1])):
+        _arm(m, side, name, sleeves or top, gloves or skin, LIMBS[build])
+        _leg(m, side, name, legs, shoe, LIMBS[build], footwear)
 
 
 def _arm(m, side, name, top, skin, thick):
@@ -129,7 +135,7 @@ def _leg(m, side, name, legs, shoes, thick, footwear):
         m.ball((0.13, 0.11, 0.12), (side * 0.171, 0.15, 0.17), "white", sides=6, rings=4)
 
 
-def head(m, skin="skin", blush="skin_red", eyes="black", brows="hair_brown", mood=5, look="open", nose=(0.15, 0.13, 0.14), lift=(0, 0), ears=True):
+def head(m, skin="skin", blush="skin_red", eyes="black", brows="hair_brown", mood=5, look="open", nose=(0.15, 0.13, 0.14), lift=(0, 0), ears=True, nose_color=None):
     """Głowa z twarzą. Włosy, czapki i zarost nakłada się na nią osobno.
 
     `mood` to nachylenie brwi: dodatnie jest stanowcze, ujemne smutne, a `lift` podnosi osobno lewą i prawą brew.
@@ -149,7 +155,7 @@ def head(m, skin="skin", blush="skin_red", eyes="black", brows="hair_brown", moo
             m.ball((0.145, 0.105, 0.1), (side * 0.18, 1.625, 0.39), "skin_shade", sides=8, rings=5, turn=(0, 0, -7 * side), square=0.5)
         m.ball((0.14, 0.09, 0.05), (side * 0.27, 1.41, 0.34), blush, sides=8, rings=4, turn=(0, 32 * side, 0))
         m.box((0.17, 0.05, 0.06), (side * 0.18, 1.755 + up, 0.375), brows, bevel=0.015, turn=(0, 14 * side, mood * side))
-    m.ball(nose, (0, 1.44, 0.4 + (nose[2] - 0.14) * 0.35), skin, sides=8, rings=5)
+    m.ball(nose, (0, 1.44, 0.4 + (nose[2] - 0.14) * 0.35), nose_color or skin, sides=8, rings=5)
 
 
 def smile(m, color="skin_red", width=0.2):
@@ -263,8 +269,48 @@ def flat_cap(m, color):
     m.cylinder(0.05, 0.03, (0, 2.185, -0.14), color, top=0.035, sides=6, bevel=0)
 
 
-def glasses(m, color, radius=0.135):
-    """Okrągłe okulary w grubej oprawce."""
+def peaked_cap(m, color, band, visor="black", badge="gold"):
+    """Czapka od munduru: otok, szerokie denko zadarte z przodu i lakierowany daszek. Włosy pod nią rób z hair(hat=True)."""
+    m.bone("head")
+    m.loft([skull(1.79, 0.06), skull(1.83, 0.08), (1.95, 0.52, 0.48, 0), (2.02, 0.5, 0.47, 0), (2.03, 0.4, 0.4, 0)], (0, 0, 0), band, sides=16, square=HEAD_SQUARE)
+    m.loft([(0, 0.52, 0.48, 0), (0.12, 0.65, 0.62, 0), (0.17, 0.655, 0.625, 0), (0.22, 0.56, 0.53, 0), (0.24, 0, 0, 0)], (0, 1.93, 0), color,
+           sides=16, turn=(-9, 0, 0), square=0.15)
+    m.ball((0.72, 0.09, 0.5), (0, 1.8, 0.42), visor, sides=12, rings=4, turn=(20, 0, 0), square=0.3)
+    m.loft([(-0.025, 0.075, 0.09, 0), (0.01, 0.075, 0.09, 0), (0.025, 0.05, 0.06, 0)], (0, 2.055, 0.555), badge, sides=8, turn=(118, 0, 0))
+
+
+def beanie(m, color, cuff=None):
+    """Wełniana czapka z wywiniętym brzegiem, zsunięta na tył głowy. Włosy pod nią rób z hair(hat=True)."""
+    m.bone("head")
+    m.loft([skull(1.9, 0.05), (2.02, 0.5, 0.46, -0.01), (2.14, 0.42, 0.39, -0.05), (2.25, 0.27, 0.26, -0.11), (2.3, 0.12, 0.12, -0.15), (2.31, 0, 0, -0.15)],
+           (0, 0, 0), color, sides=16, square=HEAD_SQUARE)
+    m.loft([skull(1.81, 0.05), skull(1.82, 0.1), skull(1.89, 0.13), skull(1.96, 0.13), skull(1.98, 0.06)], (0, 0, 0), cuff or color, sides=16, square=HEAD_SQUARE)
+
+
+def biretta(m, color, pompom):
+    """Biret: sztywna czapka z trzema grzbietami i pomponem."""
+    m.bone("head")
+    m.loft([skull(1.84, 0.055), (1.95, 0.5, 0.45, 0), (2.17, 0.53, 0.48, 0), (2.18, 0.5, 0.45, 0)], (0, 0, 0), color, sides=16, square=0.6)
+    for turn in (0, 60, -60):
+        m.loft([(0, 0.06, 0.44, 0), (0.09, 0.045, 0.38, 0), (0.13, 0.02, 0.12, 0)], (0, 2.15, 0), color, sides=8, turn=(0, turn + 90, 0), square=0.4)
+    m.ball((0.2, 0.17, 0.2), (0, 2.25, 0), pompom, sides=8, rings=5)
+
+
+def beard(m, color):
+    """Gęsta, rozczochrana broda od ucha do ucha, z wąsami. Usta giną w środku."""
+    m.bone("head")
+    for side in (1, -1):
+        line = [(1.17, 0, 112), (1.24, 0, 112), (1.33, 24, 112), (1.42, 44, 104), (1.52, 60, 86), (1.62, 70, 86), (1.76, 76, 90)]
+        m.shell([skull(max(height, 1.21), 0.055 if height < 1.6 else 0.03) for height, _, _ in line], (0, 0, 0), color,
+                arc=[(near, far) if side > 0 else (-far, -near) for _, near, far in line], sides=8, depth=0.09, square=HEAD_SQUARE)
+    for x, y, z, size, lean in ((0, 0.98, 0.3, 0.36, 0), (0.2, 1.03, 0.27, 0.32, 20), (-0.2, 1.03, 0.27, 0.32, -20), (0.35, 1.11, 0.17, 0.28, 34), (-0.35, 1.11, 0.17, 0.28, -34)):
+        m.ball((size * 0.9, size, 0.26), (x, y, z), color, sides=7, rings=5, turn=(-10, 0, lean), wobble=0.06)
+    for side in (1, -1):
+        m.ball((0.3, 0.14, 0.15), (side * 0.12, 1.335, 0.38), color, sides=8, rings=4, turn=(0, 14 * side, -20 * side))
+
+
+def glasses(m, color, radius=0.135, lenses=None):
+    """Okrągłe okulary w grubej oprawce. Z kolorem `lenses` są przeciwsłoneczne."""
     m.bone("head")
     for side in (1, -1):
         points = []
@@ -273,6 +319,8 @@ def glasses(m, color, radius=0.135):
             x = 0.185 + math.cos(angle) * radius
             points.append((side * x, 1.63 + math.sin(angle) * radius, 0.475 - x * x * 0.45))
         m.tube(points, 0.02, color, sides=5, closed=True)
+        if lenses:
+            m.loft([(-0.01, radius, radius, 0), (0.012, radius * 0.95, radius * 0.95, 0)], (side * 0.185, 1.63, 0.46), lenses, sides=12, turn=(90, 9.5 * side, 0))
         end = 0.185 + radius
         m.tube([(side * end, 1.65, 0.475 - end * end * 0.45), (side * 0.47, 1.66, 0.24), (side * 0.5, 1.64, 0.0)], 0.018, color, sides=5)
     m.tube([(-0.055, 1.65, 0.472), (0, 1.665, 0.48), (0.055, 1.65, 0.472)], 0.018, color, sides=5)
@@ -300,26 +348,31 @@ def stubble(m, color):
             stud(m, on_skull(0.002), height, angle, (0.026, 0.026, 0.014), color, sides=4)
 
 
-def skirt(m, color, build="slim", bottom=0.2, flare=0.1):
-    """Spódnica do połowy łydki. Dół idzie za nogami."""
-    m.chain("y", SKIRT)
+def skirt(m, color, build="slim", bottom=0.2, flare=0.1, follow=SKIRT, split=kit.SPLIT):
+    """Spódnica do połowy łydki albo dół sutanny. Dół idzie za nogami, a `follow` i `split` mówią, jak bardzo
+    i jak szeroko (patrz kit.Model.chain).
+
+    Zwraca powierzchnię dla spot() i stud(), żeby dało się przypiąć guziki.
+    """
+    m.chain("y", follow, split=split)
     _, wide, deep, shift = torso(build, 0.44, 0.04)
-    m.loft([(bottom, wide + flare, deep + flare, shift * 0.5), (bottom + 0.04, wide + flare + 0.01, deep + flare + 0.01, shift * 0.5),
-            (0.44, wide, deep, shift), torso(build, 0.56, 0.028), torso(build, 0.7, 0.022), torso(build, 0.74, 0.005)], (0, 0, 0), color,
-           sides=16, square=SQUARE)
+    rings = [(bottom, wide + flare, deep + flare, shift * 0.5), (bottom + 0.04, wide + flare + 0.01, deep + flare + 0.01, shift * 0.5),
+            (0.44, wide, deep, shift), torso(build, 0.56, 0.028), torso(build, 0.7, 0.022), torso(build, 0.74, 0.005)]
+    m.loft(rings, (0, 0, 0), color, sides=16, square=SQUARE)
+    return (lambda height: between(rings, height)), SQUARE
 
 
-def jacket(m, color, build="slim", bottom=0.36, lapels=None, buttons=None, open_to=0.86, out=0.035):
+def jacket(m, color, build="slim", bottom=0.36, lapels=None, buttons=None, open_to=0.86, out=0.035, gap=0):
     """Marynarka, sweter albo kurtka rozpięta pod szyją. Rękawy robi body(sleeves=...), a koszulę pod spodem body(top=...).
 
     `lapels` to kolor klap, `buttons` kolor guzików, a `open_to` wysokość, do której sięga dekolt.
-    Na spódnicę daj większe `out` i `bottom`, żeby jej nie przecinała.
+    `gap` rozchyla kurtkę z przodu o tyle stopni na każdą stronę. Na spódnicę daj większe `out` i `bottom`, żeby jej nie przecinała.
     """
     m.chain("y", HEM + SPINE[1:])
     # Te same wysokości, co w tułowiu, bo inaczej koszula wychodziłaby spod kurtki przy siadaniu.
-    line = [(bottom, 4)] + [(height, 1) for height, *_ in TORSO[build] if bottom + 0.03 < height < 0.68] + [(0.7, 0.5), (open_to, 1), ((open_to + 1.14) / 2, 14), (1.14, 27), (1.23, 38)]
+    line = [(bottom, 2)] + [(height, 0.5) for height, *_ in TORSO[build] if bottom + 0.03 < height < 0.68] + [(0.7, 0.5), (open_to, 1), ((open_to + 1.14) / 2, 14), (1.14, 27), (1.23, 38)]
     m.shell([torso(build, height, out) for height, _ in line], (0, 0, 0), color,
-            arc=[(front, 360 - front) for _, front in line], sides=22, depth=0.05, square=SQUARE)
+            arc=[(max(front, gap), 360 - max(front, gap)) for _, front in line], sides=22, depth=0.05, square=SQUARE)
     if lapels:
         for side in (1, -1):
             edge = [(open_to - 0.03, 1, 6), ((open_to + 1.14) / 2, 13, 38), (1.1, 23, 50), (1.13, 25, 40), (1.22, 36, 62)]
@@ -358,6 +411,25 @@ def dungarees(m, color, build="slim", straps=(True, True), pocket=None):
             stud(m, on_torso(build, 0.035), 0.97, 27 * side, (0.065, 0.065, 0.03), "gold")
     if pocket:
         m.shell([torso(build, y, 0.042) for y in (0.8, 0.93)], (0, 0, 0), pocket, arc=(-24, 24), sides=4, square=SQUARE)
+
+
+def belt(m, color, build="slim", height=0.71, width=0.09, out=0.045, buckle=None):
+    """Pas z klamrą."""
+    m.chain("y", SPINE)
+    low, high = height - width / 2, height + width / 2
+    m.loft([torso(build, low - 0.005, out - 0.03), torso(build, low, out), torso(build, high, out), torso(build, high + 0.005, out - 0.03)], (0, 0, 0), color,
+           sides=16, square=SQUARE)
+    if buckle:
+        stud(m, on_torso(build, out + 0.008), height, 0, (0.13, width * 1.25, 0.035), buckle, square=0.7)
+
+
+def cross_belt(m, color, build="slim", out=0.045):
+    """Pas przez ramię, od prawego barku do lewego biodra. Do belt()."""
+    m.chain("y", SPINE)
+    for way in (1, -1):
+        middle = 0 if way > 0 else 180
+        m.tube([spot(on_torso(build, out), height, middle + way * angle)[0] for height, angle in ((1.23, -40), (1.12, -28), (0.98, -10), (0.85, 10), (0.73, 30))],
+               0.034, color, sides=6)
 
 
 def rope_belt(m, color="straw", build="slim", height=0.7, out=0.045):

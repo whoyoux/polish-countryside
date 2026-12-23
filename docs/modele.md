@@ -69,11 +69,11 @@ people.apron(m, "white", build="stout")
 
 | Część | Funkcje w `people.py` |
 |---|---|
-| Twarz | `head` (oczy `look="open"`, `"sleepy"` albo `"happy"`, wielkość nosa, brwi), `smile`, `stubble`, `mustache`, `big_mustache`, `glasses` |
+| Twarz | `head` (oczy `look="open"`, `"sleepy"` albo `"happy"`, wielkość nosa, brwi), `smile`, `stubble`, `mustache`, `big_mustache`, `beard`, `glasses` (z `lenses` przeciwsłoneczne) |
 | Włosy | `hair` (pod czapkę z `hat=True`), `bun`, `low_bun`, `curlers`, `comb_over` |
-| Nakrycia głowy | `cap`, `flat_cap`, `headscarf` |
-| Ubrania | `body` (osobny kolor rękawów `sleeves`), `jacket`, `tie`, `skirt`, `apron`, `dungarees`, `rope_belt` |
-| Buty | `body(footwear=...)`: `"shoes"`, `"boots"` albo `"slippers"` |
+| Nakrycia głowy | `cap`, `flat_cap`, `peaked_cap` (od munduru), `beanie`, `biretta`, `headscarf` |
+| Ubrania | `body` (osobny kolor rękawów `sleeves` i rękawiczek `gloves`), `jacket` (rozpięta z `gap`), `tie`, `skirt`, `apron`, `dungarees`, `belt`, `cross_belt`, `rope_belt` |
+| Buty | `body(footwear=...)`: `"shoes"`, `"boots"` albo `"slippers"`. Para kolorów w `shoes` daje dwa różne buty |
 
 ## Styl
 

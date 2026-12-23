@@ -45,6 +45,7 @@ COLORS = [
     # ubrania i twarze mieszkańców
     ("denim", "4f6d8a"), ("denim_dark", "3b4a5c"), ("cap_olive", "5b5b4a"), ("khaki", "8a8062"), ("trousers", "4a4238"),
     ("scarf_green", "5b7f6a"), ("plum", "55434a"), ("cloth_grey", "4b4b52"), ("hair_sandy", "7a5a3a"), ("skin_shade", "bd8d74"),
+    ("uniform", "2f4678"), ("parka", "5f6b45"), ("trousers_brown", "5a4a3a"), ("beanie", "7d3b34"), ("beard_grey", "6b6660"), ("plastic_bag", "d8dbe0"),
 ]
 
 INDEX = {name: i for i, (name, _) in enumerate(COLORS)}
