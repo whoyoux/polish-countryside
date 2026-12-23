@@ -45,6 +45,10 @@ func npc_body() -> Npc:
 	return _npc
 
 
+func is_busy(peer: int) -> bool:
+	return (duel != null and peer == Net.local_id()) or (state == State.DUEL and peer == _fighter)
+
+
 func can_fight() -> bool:
 	return cans > 0 and state != State.DUEL and state != State.KNOCKED
 
@@ -204,7 +208,7 @@ func _run_away(from: Player) -> void:
 func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bool:
 	match String(message.a):
 		"duel":
-			if can_fight() and zul.can_act() and _walker != null and player.global_position.distance_to(_walker.position) <= Life.HOST_REACH:
+			if can_fight() and zul.can_act() and not life.is_busy(peer) and _walker != null and player.global_position.distance_to(_walker.position) <= Life.HOST_REACH:
 				_fighter = peer
 				_walker.stop()
 				_set_state(State.DUEL, DUEL_LIMIT)

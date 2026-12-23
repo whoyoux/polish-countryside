@@ -1598,3 +1598,39 @@ msgstr "Missed! The block is still, you're the one swaying."
 
 msgid "%s zgarnia zapłatę: %s"
 msgstr "%s takes the pay: %s"
+
+msgid "Podkradnij puszki: %s"
+msgstr "Swipe cans from %s"
+
+msgid "Pilnuje reklamówki. Spróbuj za chwilę."
+msgstr "Guarding the bag. Try again in a moment."
+
+msgid "Patrzy na ciebie. Zajdź od tyłu."
+msgstr "Looking right at you. Sneak up from behind."
+
+msgid "Kitrasz puszki. Ani drgnij!"
+msgstr "You're swiping cans. Don't move a muscle!"
+
+msgid "%s trzyma reklamówkę. Nic z tego."
+msgstr "%s is holding on to the bag. No luck."
+
+msgid "Skitrane puszki: %d"
+msgstr "Cans swiped: %d"
+
+msgid "Łapy precz, %s! Puszki uratowane."
+msgstr "Hands off, %s! Your cans are safe."
+
+msgid "Za wcześnie! Zniknęły puszki: %d"
+msgstr "Too early! Cans gone: %d"
+
+msgid "Za późno! Zniknęły puszki: %d"
+msgstr "Too late! Cans gone: %d"
+
+msgid "Ktoś ci kitra puszki!"
+msgstr "Someone's swiping your cans!"
+
+msgid "Zamknij menu i łap za reklamówkę!"
+msgstr "Close the menu and grab your bag!"
+
+msgid "[%s] Łap za reklamówkę, gdy znacznik jest na zielonym"
+msgstr "[%s] Grab your bag when the marker is on green"

@@ -56,6 +56,7 @@ var day_cycle: DayCycle
 var scrap: Scrap
 var rival: Rival
 var quests: Quests
+var theft: Theft
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 ## Rodzaj opakowania w kazdym miejscu albo &"".
@@ -91,6 +92,7 @@ func _ready() -> void:
 	scrap = _add_module(Scrap.new(), "Scrap")
 	rival = _add_module(Rival.new(), "Rival")
 	quests = _add_module(Quests.new(), "Quests")
+	theft = _add_module(Theft.new(), "Theft")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -124,6 +126,10 @@ func zul_of(peer: int) -> ZulState:
 
 func local_zul() -> ZulState:
 	return zul_of(Net.local_id())
+
+
+func is_busy(peer: int) -> bool:
+	return _modules.any(func(module: LifeModule) -> bool: return module.is_busy(peer))
 
 
 func litter_count() -> int:
@@ -162,8 +168,8 @@ func _physics_process(delta: float) -> void:
 		_consume_first(zul, true)
 	elif Input.is_action_just_pressed("eat"):
 		_consume_first(zul, false)
-	# W pojedynku stoi i bije sie, zamiast uzywac rzeczy dookola.
-	if rival.duel != null:
+	# W pojedynku albo przy kradziezy stoi, zamiast uzywac rzeczy dookola.
+	if is_busy(player.peer_id):
 		player.speed_scale = 0.0
 		player.hints = []
 		return

@@ -60,7 +60,7 @@ func _physics_process(_delta: float) -> void:
 func _update_hints() -> void:
 	var player := life.world.local_player()
 	var zul := life.local_zul()
-	if player == null or zul == null or not zul.can_act() or not player.has_control() or life.rival.duel != null:
+	if player == null or zul == null or not zul.can_act() or not player.has_control() or life.is_busy(player.peer_id):
 		return
 	if hen_holder == Net.local_id():
 		player.hints.append([Keybinds.label_of("alt_use"), tr("Puść kurę")])

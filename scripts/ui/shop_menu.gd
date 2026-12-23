@@ -63,6 +63,10 @@ func _ready() -> void:
 	box.add_child(UiKit.button("Wyjdź", close, UiSound.Cue.BACK))
 	life.shop_opened.connect(open)
 	life.shop_said.connect(func(text: String): _speech.text = text)
+	# Z otwartym sklepem nie da sie zlapac zlodzieja za reke.
+	life.theft.warned.connect(func():
+		if is_open:
+			close())
 
 
 ## Wspolna kasa: kto chce, wchodzi i wplaca. Doklada sie sama, gdy komus brakuje na flaszke.

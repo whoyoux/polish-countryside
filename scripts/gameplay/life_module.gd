@@ -26,6 +26,11 @@ func use_target(_target: Dictionary) -> void:
 	pass
 
 
+## Gracz jest zajety czyms, przy czym stoi w miejscu i nie uzywa rzeczy dookola, np. pojedynkiem.
+func is_busy(_peer: int) -> bool:
+	return false
+
+
 ## U gospodarza, co krok fizyki.
 func host_tick(_delta: float) -> void:
 	pass

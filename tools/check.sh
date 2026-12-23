@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sprawdza gre bez okna, bez dzwieku i bez Steama: importuje projekt, laduje wszystkie skrypty i sceny,
-# a potem rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests) i wszystkie skrypty
+# a potem rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests, theft) i wszystkie skrypty
 # tests/*/test_*.gd. Uruchom przed kazdym pushem.
 # Uzycie: tools/check.sh [sciezka do Godota]
 set -euo pipefail
@@ -28,9 +28,9 @@ if [ ! -f .godot/global_script_class_cache.cfg ] || grep -E "SCRIPT ERROR|Parse 
 	exit 1
 fi
 
-tests=(load solo net join lost life trouble quests)
+tests=(load solo net join lost life trouble quests theft)
 pids=()
-port=$((24600 + RANDOM % 300 * 8))
+port=$((24600 + RANDOM % 300 * 16))
 for i in "${!tests[@]}"; do
 	name="${tests[$i]}"
 	"$GODOT" --headless --path . --audio-driver Dummy -- --no-steam --lang=pl --name=sedzia --auto-ready \

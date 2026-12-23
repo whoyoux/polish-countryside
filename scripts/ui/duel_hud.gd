@@ -3,14 +3,11 @@ extends CanvasLayer
 ## Pasek pojedynku z Mietkiem: zielone pole, biegajacy znacznik i wynik.
 
 const Duel := preload("res://scripts/gameplay/duel.gd")
-const WIDTH := 460.0
-const HEIGHT := 30.0
 
 var life: Life
 
 var _root: Control
-var _zone: ColorRect
-var _marker: ColorRect
+var _bar: TimingBar
 var _score: Label
 var _hint: Label
 
@@ -27,17 +24,8 @@ func _ready() -> void:
 	var box := UiKit.vbox(8)
 	_root.add_child(box)
 	_score = _text(box, 22)
-	var bar := ColorRect.new()
-	bar.color = Color(0.1, 0.06, 0.04)
-	bar.custom_minimum_size = Vector2(WIDTH, HEIGHT)
-	box.add_child(bar)
-	_zone = ColorRect.new()
-	_zone.color = UiKit.GOOD
-	_zone.size = Vector2(Duel.ZONE * WIDTH, HEIGHT)
-	bar.add_child(_zone)
-	_marker = ColorRect.new()
-	_marker.size = Vector2(6, HEIGHT + 10)
-	bar.add_child(_marker)
+	_bar = TimingBar.new(Duel.ZONE)
+	box.add_child(_bar)
 	_hint = _text(box, 16)
 
 
@@ -54,8 +42,6 @@ func _process(_delta: float) -> void:
 	_root.visible = duel != null and not Player.menu_open
 	if duel == null:
 		return
-	_zone.position.x = (duel.zone - Duel.ZONE / 2.0) * WIDTH
-	_marker.position = Vector2(duel.marker * WIDTH - 3.0, -5)
-	_marker.color = UiKit.CREAM if duel.last == 0 else (Color("8fe07a") if duel.last > 0 else Color("ff7a5c"))
+	_bar.show_state(duel.marker, duel.zone, UiKit.CREAM if duel.last == 0 else (TimingBar.HIT if duel.last > 0 else TimingBar.MISS))
 	_score.text = tr("Ty %d : %d Mietek") % [duel.my_hits, duel.his_hits]
 	_hint.text = tr("[%s] Bij, gdy znacznik jest na zielonym") % Keybinds.label_of("use")
