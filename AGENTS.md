@@ -6,6 +6,6 @@ W tym repo pracuje kilka osób i kilku agentów naraz. **Zanim zaczniesz pracę 
 2. **Najpierw zajmij, potem pisz kod.** Zajęcie to status `in-progress` wypchnięty na `main`. Dopóki push się nie uda, zadanie nie jest twoje.
 3. **Statusy czytaj z `origin/main` po `git fetch`**, nie z lokalnych plików, bo mogą być nieaktualne.
 4. **Nie ruszaj cudzych zadań** ze statusem `in-progress`, nawet jeśli wyglądają na porzucone. Zapytaj człowieka, z którym pracujesz.
-5. **Prosto na `main` trafiają tylko zmiany w `etapy/`** (zajęcie, zwolnienie, nowe zadania). Na nie masz stałą zgodę, nie pytaj o nią za każdym razem. Kod idzie przez gałąź zadania i pull request.
-6. **Pull request scala człowiek**, albo ty na jego wyraźną prośbę.
+5. **Wszystko idzie prosto na `main`, bez pull requestów.** Dotyczy to i statusów, i kodu. Masz na to stałą zgodę, nie pytaj o nią za każdym razem.
+6. **`main` ma zawsze działać.** Przed wypchnięciem kodu pobierz zmiany innych (`git fetch origin`, `git rebase origin/main`) i sprawdź, że gra się uruchamia.
 7. **Nigdy nie rób force push na `main`.** Skasowałby cudze zajęcia zadań.
