@@ -132,7 +132,7 @@ const FIELD := Rect2(20, 27, 40, 32)
 ## Kępy krzaków. Da się w nie wejść i kucnąć, żeby zniknąć dzielnicowemu z oczu.
 const BUSHES: Array[Vector2] = [
 	Vector2(-43, -13), Vector2(-25.5, -12), Vector2(12.5, -9), Vector2(31, -13), Vector2(48, -12),
-	Vector2(-45, 12), Vector2(-27.5, 12), Vector2(-9.5, 14), Vector2(28.5, 9), Vector2(39.5, 12),
+	Vector2(-45, 12), Vector2(-27.5, 12), Vector2(-9.5, 14), Vector2(20, 23), Vector2(39.5, 12),
 	Vector2(-8, -48), Vector2(11, -52), Vector2(9.5, 28), Vector2(-9.5, 40), Vector2(-23, 34), Vector2(-51, 31),
 ]
 const BUSH_SIZE := Vector3(3.2, 1.1, 2.8)
