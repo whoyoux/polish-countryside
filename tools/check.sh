@@ -33,14 +33,13 @@ pids=()
 port=$((24600 + RANDOM % 300 * 32))
 # Test sieciowy to trzy albo cztery kopie gry. Wszystkie naraz potrafia zadlawic komputer i wtedy zawodza
 # przez sam brak czasu, wiec kolejna tura czeka na koniec poprzedniej. Tu sa numery testow, od ktorych zaczynaja sie nastepne.
-second_wave=6
-third_wave=10
-fourth_wave=15
+waves=" 6 10 15 20 25 "
 for i in "${!tests[@]}"; do
-	if [ "$i" -eq "$second_wave" ] || [ "$i" -eq "$third_wave" ] || [ "$i" -eq "$fourth_wave" ]; then
+	if [[ "$waves" == *" $i "* ]]; then
+		deadline=$((SECONDS + 150))
 		for pid in "${pids[@]}"; do
 			# Zawieszony test nie moze blokowac w nieskonczonosc.
-			while kill -0 "$pid" 2> /dev/null && [ "$SECONDS" -lt 330 ]; do sleep 0.2; done
+			while kill -0 "$pid" 2> /dev/null && [ "$SECONDS" -lt "$deadline" ]; do sleep 0.2; done
 		done
 	fi
 	name="${tests[$i]}"
