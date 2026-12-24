@@ -3473,3 +3473,6 @@ msgstr "A dry toast doesn't count. You need something with alcohol in it."
 
 msgid "No to zdrowie! Od razu lżej na duszy i wątrobie."
 msgstr "Cheers! Easier on the soul and the liver already."
+
+msgid "BŁOTNICA"
+msgstr "BŁOTNICA"
