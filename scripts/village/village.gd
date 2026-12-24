@@ -450,7 +450,7 @@ func _build_scrap_yard(pos: Vector3) -> void:
 	B.box(yard, Vector3(3.5, 0.6, 0.08), Vector3(0, 2.1, -0.9), WHITE, false)
 	B.sign_text(yard, "SKUP ZŁOMU", Vector3(0, 2.4, -0.84), 0.4, Color("2b2b2b"))
 	_marker(yard, "Scale", Vector3.ZERO, "scrap_buyer")
-	_marker(yard, "CartForSale", Vector3(3.0, 0, 0.6), "cart_shop")
+	_marker(yard, "CartForSale", Vector3(4.6, 0, -1.7), "cart_shop")
 
 
 ## Komisariat z izba wytrzezwien. Front (+Z) jest zwrocony do drogi, cela jest po lewej, drzwi po prawej.
