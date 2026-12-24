@@ -11,6 +11,8 @@ const LIMITS := {"characters": 4500, "buildings": 3000, "props": 800, "nature": 
 const ANIMALS := {
 	"dog": ["Idle", "Walking_A", "Running_A", "Bark", "Bite", "Eat", "Scratch", "Dig", "Lie_Idle"],
 	"hen": ["Idle", "Peck", "Walking_A", "Running_A", "Carried"],
+	"cat": ["Idle", "Wash", "Walking_A", "Running_A", "Purr", "Lie_Idle"],
+	"stork": ["Idle", "Clatter", "Walking_A", "Peck", "Fly"],
 }
 
 var _failures := 0
