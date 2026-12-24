@@ -31,6 +31,7 @@ const Npc := preload("res://scripts/npc/npc.gd")
 ## Miejsca dobudowane pozniej: melina i reszta.
 const Outskirts := preload("res://scripts/village/outskirts.gd")
 const Roadside := preload("res://scripts/village/roadside.gd")
+const Yards := preload("res://scripts/village/yards.gd")
 
 const SEED := 1410
 ## Połowa boku obszaru, po którym się chodzi. Dalej rośnie las.
@@ -166,6 +167,7 @@ func _ready() -> void:
 	_build_ground()
 	for i in HOUSES.size():
 		_build_house(i)
+	Yards.build(self)
 	_build_shop(Vector3(-14, 0, -12))
 	_build_bus_stop(Vector3(10, 0, 6.5))
 	_build_church(Vector3(2, 0, -56))

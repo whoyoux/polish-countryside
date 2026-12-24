@@ -6,6 +6,9 @@ const QuestData := preload("res://scripts/quests/quest_data.gd")
 const QuestProps := preload("res://scripts/quests/quest_props.gd")
 
 const Village := preload("res://scripts/village/village.gd")
+## Metr za oknem z kaloryferem (Heist.WINDOW). Samego Heist nie da sie tu wczytac, bo potrzebuje sieci.
+const BEHIND_WINDOW := Vector3(0, 0, -5.3)
+const Yards := preload("res://scripts/village/yards.gd")
 
 const CELL := 0.5
 const REACH := 1.2
@@ -56,6 +59,10 @@ func _run() -> void:
 		for spot: Node3D in get_nodes_in_group("can_spot") + get_nodes_in_group("scrap_spot") + get_nodes_in_group("trash_bin"):
 			var away := Vector2(spot.global_position.x, spot.global_position.z).distance_to(bush)
 			_check(away > 2.2, "bush at %s does not hide %s (%.1f m)" % [bush, spot.name, away])
+	for i in Village.HOUSES.size():
+		var window := (village.get_node("House%d" % (i + 1)) as Node3D).global_transform * BEHIND_WINDOW
+		_check(_is_near(reached, window, CELL), "back window of house %d is reachable" % (i + 1))
+	_check_yards(village)
 	print("village: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -64,6 +71,38 @@ func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_failures += 1
 		printerr("FAIL: " + what)
+
+
+## Rzeczy na podwórkach nie wchodzą w nic innego, a sąsiedzi mają różne podwórka.
+func _check_yards(village: Node3D) -> void:
+	_check(Yards.YARDS.size() == Village.HOUSES.size(), "every house has a yard")
+	var space := village.get_world_3d().direct_space_state
+	for i in Yards.YARDS.size():
+		var yard := village.get_node("House%d/Yard" % (i + 1)) as Node3D
+		for k in yard.get_child_count():
+			var thing := yard.get_child(k) as Node3D
+			var own: Array[RID] = []
+			for body: CollisionObject3D in thing.find_children("*", "CollisionObject3D", true, false):
+				own.append(body.get_rid())
+			for part: Array in Yards.SOLIDS[Yards.YARDS[i][k][0]]:
+				var query := PhysicsShapeQueryParameters3D.new()
+				var box := BoxShape3D.new()
+				box.size = (part[0] as Vector3) - Vector3(0.05, 0.1, 0.05)
+				query.shape = box
+				query.exclude = own
+				query.transform = thing.global_transform * Transform3D(Basis.IDENTITY, (part[1] as Vector3) + Vector3.UP * ((part[0] as Vector3).y / 2.0 + 0.05))
+				var hits := space.intersect_shape(query, 1)
+				_check(hits.is_empty(), "yard %d: %s stands in %s" % [i + 1, Yards.YARDS[i][k][0], hits[0].collider.get_parent().name if not hits.is_empty() else ""])
+	for i in Village.HOUSES.size():
+		for j in i:
+			if (Village.HOUSES[i][0] as Vector3).distance_to(Village.HOUSES[j][0]) < 30.0:
+				_check(_things_in(i) != _things_in(j), "yards %d and %d are different" % [i + 1, j + 1])
+
+
+func _things_in(index: int) -> Array:
+	var names: Array = Yards.YARDS[index].map(func(item: Array) -> String: return item[0])
+	names.sort()
+	return names
 
 
 ## Rozlewa się po siatce wszędzie tam, gdzie mieści się stojący gracz.
