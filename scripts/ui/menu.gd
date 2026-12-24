@@ -3,7 +3,7 @@ extends Control
 ## Menu na tle wsi (MenuBackdrop): przelacza ekrany i odbiera zdarzenia z Net i Steama. Same ekrany sa
 ## w scripts/ui/menu/ i przy kazdej zmianie buduja sie od nowa. Stan graczy pochodzi z Net.players.
 
-enum Screen { MAIN, BROWSER, LOBBY, CONNECTING, SETTINGS }
+enum Screen { MAIN, BROWSER, LOBBY, CONNECTING, SETTINGS, WARDROBE }
 
 ## Ekran zakrywa tlo kartka, wiec tlo ma sie rozmyc.
 signal covered(yes: bool)
@@ -72,6 +72,10 @@ func _show(screen: Screen) -> void:
 			var settings := SettingsPanel.new()
 			settings.closed.connect(func(): _show(Screen.MAIN))
 			_root = settings
+		Screen.WARDROBE:
+			var wardrobe := WardrobePage.new()
+			wardrobe.closed.connect(func(): _show(Screen.MAIN))
+			_root = wardrobe
 	UiKit.full_rect(_root)
 	add_child(_root)
 	covered.emit(screen != Screen.MAIN)

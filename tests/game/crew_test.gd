@@ -11,6 +11,7 @@ func judge() -> void:
 	await _test_den()
 	await _test_haul()
 	await _test_heist()
+	await _test_wardrobe()
 	finish()
 
 
@@ -119,6 +120,35 @@ func _test_heist() -> void:
 	await expect("kaloryfer wychodzi oknem", func(): return _zul().stolen_scrap.has(&"radiator") and life.heist.emptied.has(HOUSE), 2.0)
 	await do_stand(door + house.global_basis.z * 9.0 + Vector3.UP * 0.05, door)
 	await expect("koniec rozmowy, a zlodziej dalej pod domem: pogon", func(): return life.scrap.is_chasing(HOUSE), 2.0)
+
+
+func _test_wardrobe() -> void:
+	var life := _life()
+	var wardrobe := life.wardrobe
+	check(str(Wear.clean([&"pot", &"cone", &"nose", &"glowa"])) == str([&"pot", &"nose"]), "jedna rzecz na jedno miejsce, a nieznane odpadaja")
+	check(Wear.owned().is_empty(), "szafa jest na poczatku pusta")
+	await do_stand(Wardrobe.FRIDGE + Vector3(0, -0.95, 1.6), Wardrobe.FRIDGE)
+	check(do_seen_hints().contains("Zajrzyj do lodówki"), "na wysypisku jest lodowka")
+	await do_tap("interact")
+	check(Wear.owned().size() == 1 and Wear.worn() == Wear.owned(), "a w niej ciuch, od razu zalozony")
+	await do_tap("interact")
+	check(Wear.owned().size() == 1, "raz dziennie")
+	await expect("gosc widzi go na postaci", func(): return main.world.player_of(1).worn == Wear.worn(), 3.0)
+	check(await ask("a", "worn_by", [1]) == Wear.worn(), "tak samo u siebie")
+	_zul().money = Wardrobe.PARCEL_PRICE
+	var mirror := wardrobe._mirror.global_position + Vector3.UP * 1.1
+	await ask("a", "stand", [life.den._center.global_transform * (Wardrobe.MIRROR + Vector3(1.5, 0.05, 0)), mirror])
+	await wait(0.3)
+	check(str(await ask("a", "seen_hints")).contains("Przebierz się"), "w melinie jest lustro")
+	await ask("a", "ask_life", [{ "a": "wear_parcel" }])
+	await expect("paczka z lumpeksu kosztuje", func(): return _zul().money == 0, 2.0)
+	await expect("a gospodarz widzi, co z niej wyszlo", func(): return (main.world.player_of(a) as Player).worn.size() == 1, 4.0)
+	var skeleton := (main.world.player_of(a) as Player).model_root.get_child(0).get_node("Rig/Skeleton3D")
+	check(skeleton.find_children("Wear_*", "BoneAttachment3D", false, false).size() == 1, "na postaci goscia")
+
+
+func do_worn_by(peer: int) -> Array:
+	return (main.world.player_of(peer) as Player).worn
 
 
 func do_den_paid() -> Dictionary:

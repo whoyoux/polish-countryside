@@ -8,10 +8,15 @@ def build(m):
     _pattern(m)
     people.head(m, brows="hair_red", mood=-10, nose=(0.15, 0.15, 0.26), lift=(-0.01, -0.01))
     people.hair(m, "hair_red", hat=True)
+    # Osobna część, bo gra zdejmuje ją, gdy gracz ma na głowie coś innego (Wardrobe).
+    m.part = "Hat"
     people.cap(m, "blue_bright", front="yellow_bright")
+    m.part = "Body"
+    m.part = "Glasses"
     people.glasses(m, "black", radius=0.13)
     m.bone("head")
     m.box((0.075, 0.075, 0.05), (0, 1.62, 0.462), "white", bevel=0.01)
+    m.part = "Body"
     _goatee(m)
 
 

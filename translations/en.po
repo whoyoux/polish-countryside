@@ -3488,3 +3488,78 @@ msgstr "Who's yanking that rope?! Mass is on Sunday!"
 
 msgid "To dzwon, nie dzwonek do drzwi! Już dzwonię po dzielnicowego!"
 msgstr "That's a church bell, not a doorbell! I'm calling the constable!"
+
+msgid "Na głowę"
+msgstr "On the head"
+
+msgid "Na twarz"
+msgstr "On the face"
+
+msgid "Na siebie"
+msgstr "On the body"
+
+msgid "Pachołek drogowy"
+msgstr "Traffic cone"
+
+msgid "Garnek po rosole"
+msgstr "Soup pot"
+
+msgid "Kask z budowy"
+msgstr "Hard hat"
+
+msgid "Korona z puszek"
+msgstr "Can crown"
+
+msgid "Moherowy beret"
+msgstr "Mohair beret"
+
+msgid "Słomkowy kapelusz"
+msgstr "Straw hat"
+
+msgid "Gniazdo z jajkami"
+msgstr "Nest with eggs"
+
+msgid "Okulary z odpustu"
+msgstr "Fairground shades"
+
+msgid "Opaska na oko"
+msgstr "Eye patch"
+
+msgid "Czerwony nos"
+msgstr "Red nose"
+
+msgid "Deska na szyję"
+msgstr "Toilet seat collar"
+
+msgid "Dmuchana kaczka"
+msgstr "Inflatable duck"
+
+msgid "Przebierz się"
+msgstr "Get changed"
+
+msgid "Zajrzyj do lodówki"
+msgstr "Look in the fridge"
+
+msgid "Światełko się nie pali, w środku nic nowego. Zajrzyj jutro."
+msgstr "The light is off and there's nothing new inside. Try again tomorrow."
+
+msgid "Lumpeks też chce pieniędzy. Nie masz tyle."
+msgstr "Even the thrift shop wants money. You don't have enough."
+
+msgid "Znowu to samo. Masz już całą szafę tej wsi."
+msgstr "Same old stuff. You already own the whole village wardrobe."
+
+msgid "Nowy ciuch: %s! Od razu na sobie, zmienisz przy lustrze w melinie."
+msgstr "New outfit: %s! Already on you. Change it at the mirror in the den."
+
+msgid "Szafa"
+msgstr "Wardrobe"
+
+msgid "Śmietniki, lodówka na wysypisku i wyścigi. Moda sama się nie znajdzie."
+msgstr "Bins, the fridge at the dump and races. Fashion won't find itself."
+
+msgid "Inna postać"
+msgstr "Other character"
+
+msgid "Paczka z lumpeksu"
+msgstr "Thrift shop parcel"

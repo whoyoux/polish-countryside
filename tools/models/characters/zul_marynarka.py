@@ -14,7 +14,10 @@ def build(m):
     people.head(m, brows="hair_grey", mood=-12, look="sleepy", nose=(0.23, 0.2, 0.22), nose_color="skin_red")
     people.hair(m, "hair_grey", bottom=1.24, hat=True)
     people.big_mustache(m, "hair_grey")
+    # Osobna część, bo gra zdejmuje ją, gdy gracz ma na głowie coś innego (Wardrobe).
+    m.part = "Hat"
     people.fedora(m, "wood", "wine")
+    m.part = "Body"
     _dandelion(m)
 
 

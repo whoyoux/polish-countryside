@@ -129,9 +129,12 @@ var fallen_until := 0.0
 var gesture := &""
 ## Otwarte kolko gestow zabiera ruch prawej galki pada.
 var look_locked := false
+## Zalozone ciuchy (Wear). Ustawia je Wardrobe przez dress().
+var worn: Array[StringName] = []
 ## Ile razy gracz oberwal lecacym przedmiotem (testy).
 var hits_taken := 0
 
+var _body_shown := true
 var _crouch_toggled := false
 var _speaking := false
 var _since_sprint := 0.0
@@ -253,8 +256,16 @@ func _spawn_model() -> void:
 	_play("Idle")
 
 
+func dress(ids: Array[StringName]) -> void:
+	worn = ids
+	Wear.dress(model_root.get_child(0), ids)
+	if is_local:
+		show_body(_body_shown)
+
+
 ## Wlasnego ciala nie widac, ale jego cien tak. Intro pokazuje cialo na chwile.
 func show_body(shown: bool) -> void:
+	_body_shown = shown
 	for mesh: Node in model_root.find_children("*", "GeometryInstance3D", true, false):
 		(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 

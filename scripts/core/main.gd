@@ -39,6 +39,7 @@ var emote_wheel: EmoteWheel
 var jobs_board: JobsBoard
 var front_page: FrontPage
 var finale_page: FinalePage
+var wardrobe_menu: WardrobeMenu
 var first_steps: FirstSteps
 var transition: Transition
 var args := {}
@@ -101,6 +102,8 @@ func _run_args() -> void:
 			menu.show_settings()
 		"credits":
 			menu.show_credits()
+		"wardrobe":
+			menu._show(MainMenu.Screen.WARDROBE)
 		"browser":
 			menu._show(MainMenu.Screen.BROWSER)
 			menu._on_lobby_list([{ "id": 1, "name": "Zenek", "members": 2, "max": 4 }, { "id": 2, "name": "Ekipa spod sklepu", "members": 4, "max": 4 }])
@@ -188,6 +191,9 @@ func _on_game_started() -> void:
 		finale_page = FinalePage.new()
 		finale_page.life = world.life
 		add_child(finale_page)
+		wardrobe_menu = WardrobeMenu.new()
+		wardrobe_menu.life = world.life
+		add_child(wardrobe_menu)
 		dispute_hud = DisputeHud.new()
 		dispute_hud.life = world.life
 		add_child(dispute_hud)
@@ -239,7 +245,7 @@ func _on_session_ended(message: String) -> void:
 	if _shows_off() and world != null:
 		transition.cover(true)
 		transition.reveal(false)
-	for node: Node in [first_steps, pause, shop, dispute_menu, dispute_hud, finale_page, front_page, emote_wheel, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
+	for node: Node in [first_steps, pause, shop, dispute_menu, dispute_hud, wardrobe_menu, finale_page, front_page, emote_wheel, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
@@ -250,6 +256,7 @@ func _on_session_ended(message: String) -> void:
 	dispute_hud = null
 	front_page = null
 	finale_page = null
+	wardrobe_menu = null
 	jobs_board = null
 	emote_wheel = null
 	duel_hud = null

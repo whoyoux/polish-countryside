@@ -11,7 +11,10 @@ def build(m):
     people.scarf(m, "teal", build=BUILD)
     people.head(m, brows="hair_brown", mood=-6, look="sleepy", nose=(0.22, 0.19, 0.2), nose_color="skin_red")
     people.hair(m, "hair_brown", bottom=1.4, hat=True)
+    # Osobna część, bo gra zdejmuje ją, gdy gracz ma na głowie coś innego (Wardrobe).
+    m.part = "Hat"
     people.ushanka(m, "khaki", "fur")
+    m.part = "Body"
     people.stubble(m, "hair_brown")
     m.bone("head")
     # Szeroki uśmiech z jednym zębem.

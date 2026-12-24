@@ -51,6 +51,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/village/daylight.gd`, `assets/shaders/village_sky.gdshader` | Pora dnia: słońce, niebo, mgła, latarnie i telewizory w oknach. Liczy wszystko z godziny i `gloom` (chmury), a kolory są w tabeli `HOURS`. Do zrzutów służy `--hour=20.5` |
 | `scripts/village/clouds.gd`, `laundry.gd` | Chmury i pranie na wietrze. Tylko do patrzenia, są też w tle menu |
 | `scripts/gameplay/bus.gd`, `village_cat.gd`, `wildlife.gd` | PKS według rozkładu (`RUNS`), kot Puszek i ptaki. Położenie autobusu, kota i bociana wynika z samej godziny, więc nic nie idzie przez sieć. Wróble każdy komputer liczy sobie |
+| `scripts/characters/wear.gd`, `scripts/gameplay/wardrobe.gd`, `scripts/ui/wardrobe_page.gd` | Ciuchy z wysypiska: lista dodatków, zapis szafy gracza i ubieranie modelu (`Wear`), skąd się biorą i kto co ma na sobie (`Wardrobe`, `LifeModule`) oraz ekran w menu i przy lustrze w melinie |
 | `scripts/gameplay/bells.gd` | Zegar na wieży, bicie w południe i o 18:00 oraz sznur od dzwonu, który budzi całą wieś |
 | `scripts/gameplay/scratch_card.gd`, `scratching.gd` | Zdrapki u Magdy: szanse, cena i wypłata bez sieci (`scratch_card.gd`) oraz zakup przez sieć i kartonik w rękach kumpla (`Scratching`, `LifeModule`) |
 | `scripts/ui/scratch_menu.gd`, `parts/scratch_foil.gd` | Ekran zdrapki, otwiera się sam, gdy gracz ma niezdrapaną (`ScratchMenu`), i srebrna farba schodząca pod kursorem (`ScratchFoil`) |
@@ -83,6 +84,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
 - **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.
 - **Własny model 3D:** skrypt w `tools/models/`, a w grze `B.model(rodzic, "props/bench", pozycja)`. Zasady i polecenia są w [modele.md](modele.md).
+- **Ciuch:** model `props/wear_<id>` zrobiony na głowie albo tułowiu z `people.py` (przód to +Z, spód na zerze) i wpis w `Wear.ITEMS`, gdzie `y` to wysokość spodu na postaci. Czapka i okulary, które postać ma na stałe, to osobne części modelu `Hat` i `Glasses`, więc gra chowa je pod nowymi.
 - **Światło, które pali się wieczorem:** `daylight.add_evening_light()` wołane w `_add_evening_lights()` w `village.gd`. Żółte światło w oknie domu jest zajęte: znaczy, że właściciel patrzy.
 - **Drobinki:** rodzaj w `Effects.Kind` z kolorami i kształtem, a wywołanie w `life_effects.gd`, na podstawie wiadomości albo zmiany stanu gracza. Dzięki temu widzą je wszyscy.
 - **Cudzy model, dźwięk albo czcionka:** tylko z licencją, która pozwala na użycie w grze. Dopisz autora w `scripts/ui/credits_panel.gd` i w [licencje.md](licencje.md).

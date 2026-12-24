@@ -177,6 +177,7 @@ func _finish(winner: int) -> void:
 	if winner != 0 and (not alone or seconds < record):
 		prize = _pot
 		life.zul_of(winner).add_money(prize)
+		life.wardrobe.give(winner)
 		life.send_zul(winner)
 	var best := minf(record, seconds) if winner != 0 else record
 	life.broadcast({ "a": "race_end", "w": winner, "n": prize, "t": seconds, "r": best })

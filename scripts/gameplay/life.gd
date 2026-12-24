@@ -90,6 +90,7 @@ var music: LifeMusic
 var ambience: Ambience
 var inspector: Inspector
 var bells: Bells
+var wardrobe: Wardrobe
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -161,6 +162,7 @@ func _ready() -> void:
 	inspector = _add_module(Inspector.new(), "Inspector")
 	_add_module(Scratching.new(), "Scratching")
 	bells = _add_module(Bells.new(), "Bells")
+	wardrobe = _add_module(Wardrobe.new(), "Wardrobe")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -468,6 +470,7 @@ func _search_bin(peer: int, zul: ZulState) -> void:
 		if zul.collect(_random_litter()):
 			found += 1
 	tell(peer, { "a": "note", "t": "Coś się znalazło!" if found > 0 else zul.full_bag_note() })
+	wardrobe.maybe_from_bin(peer)
 
 
 func bin_position(index: int) -> Vector3:
