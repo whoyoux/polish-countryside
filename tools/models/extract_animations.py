@@ -1,6 +1,7 @@
 """Robi assets/animations/people.glb: sam szkielet i animacje, wyjęte z dowolnej postaci KayKit Adventurers.
 
 Użycie: python3 tools/models/extract_animations.py Knight.glb
+Samych postaci nie ma w repo. Paczkę (CC0) pobierzesz ze strony autora: kaylousberg.itch.io/kaykit-adventurers.
 Potrzebny tylko wtedy, gdy brakuje jakiejś animacji: usuń ją z SKIP i uruchom skrypt jeszcze raz.
 """
 

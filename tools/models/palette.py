@@ -54,6 +54,8 @@ COLORS = [
     ("yellow_bright", "f4c935"),
     # światło
     ("light_warm", "fff0c8"), ("light_cold", "eaf4ff"),
+    # gracze: ortalion, waciak, futro
+    ("shell_teal", "2fa39a"), ("shell_pink", "c93a7c"), ("quilt", "94683c"), ("fur", "5c3f2a"), ("suit", "ddd3b8"), ("hair_blond", "d2a551"),
 ]
 
 INDEX = {name: i for i, (name, _) in enumerate(COLORS)}

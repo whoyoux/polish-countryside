@@ -95,7 +95,8 @@ def body(m, top, legs, shoes, skin="skin", build="slim", sleeves=None, footwear=
     """Tułów z rękawami, spodnie, buty i dłonie. `sleeves` to osobny kolor rękawów, na przykład kurtki włożonej na koszulę.
     `shoes` to jeden kolor albo para (lewy, prawy).
 
-    `footwear`: "shoes" to półbuty, "boots" gumowce z cholewą, a "slippers" kapcie z pomponem.
+    `footwear`: "shoes" to półbuty, "boots" gumowce z cholewą, "slippers" kapcie z pomponem, a "sandals" sandały
+    na białych skarpetach.
     """
     m.chain("y", HEM + SPINE[1:])
     m.loft(TORSO[build], (0, 0, 0), top, sides=14, square=SQUARE)
@@ -125,11 +126,17 @@ def _leg(m, side, name, legs, shoes, thick, footwear):
     m.lathe([(0.132 + thick, 0.1), (0.13 + thick, 0.2), (0.126 + thick, 0.3), (0.13 + thick, 0.4), (0.13 + thick, 0.52), (0.06, 0.6)],
             (side * 0.171, 0, 0), legs, sides=10)
     m.chain("z", [(0.07, f"foot.{name}"), (0.13, f"toes.{name}")])
-    m.ball((0.24 + thick, 0.19, 0.4), (side * 0.171, 0.0, 0.08), shoes, sides=8, rings=5, square=0.45)
+    foot = "white" if footwear == "sandals" else shoes
+    m.ball((0.24 + thick, 0.19, 0.4), (side * 0.171, 0.0, 0.08), foot, sides=8, rings=5, square=0.45)
     if footwear == "boots":
         m.bone(f"lowerleg.{name}")
         m.lathe([(0.12, 0.06), (0.158 + thick, 0.12), (0.16 + thick, 0.25), (0.18 + thick, 0.255), (0.18 + thick, 0.295), (0.14 + thick, 0.3)],
                 (side * 0.171, 0, 0), shoes, sides=10)
+    elif footwear == "sandals":
+        m.loft([(0, 0.13 + thick / 2, 0.215, 0), (0.05, 0.135 + thick / 2, 0.22, 0)], (side * 0.171, 0, 0.08), shoes, sides=10, square=0.45)
+        for z, high in ((0.17, 0.165), (0.03, 0.2)):
+            m.tube([(side * 0.171 + x, y, z) for x, y in ((-0.125 - thick / 2, 0.04), (-0.095, high - 0.03), (0, high), (0.095, high - 0.03), (0.125 + thick / 2, 0.04))],
+                   0.026, shoes, sides=4)
     elif footwear == "slippers":
         m.bone(f"foot.{name}")
         m.ball((0.13, 0.11, 0.12), (side * 0.171, 0.15, 0.17), "white", sides=6, rings=4)
@@ -194,6 +201,18 @@ def bun(m, color):
     m.ball((0.46, 0.4, 0.44), (0, 2.09, -0.1), color, sides=10, rings=6, square=0.15)
 
 
+def mullet(m, color):
+    """Krótko z przodu, długo z tyłu. Do włosów z hair()."""
+    m.bone("head")
+    m.shell([(1.0, 0.36, 0.42, -0.05), (1.12, 0.39, 0.42, -0.03), (1.26, 0.42, 0.42, -0.01), skull(1.42, 0.06), skull(1.6, 0.03)], (0, 0, 0), color,
+            arc=[(128, 232), (120, 240), (112, 248), (110, 250), (110, 250)], sides=10, depth=0.09, square=HEAD_SQUARE)
+    for angle in (142, 161, 180, 199, 218):
+        x, z = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+        m.ball((0.17, 0.26, 0.12), (x * 0.45, 0.87 + abs(x) * 0.05, z * 0.4 - 0.05), color, sides=6, rings=4, turn=(10, angle - 180, 0))
+    for x, y, turn in ((-0.25, 1.75, 46), (-0.09, 1.76, 26), (0.1, 1.76, 34)):
+        m.ball((0.2, 0.28, 0.14), (x + 0.06, y, 0.415 - abs(x) * 0.2), color, sides=7, rings=5, turn=(-14, x * 60, turn))
+
+
 def low_bun(m, color):
     """Kok z tyłu głowy. Do włosów z hair()."""
     m.bone("head")
@@ -252,12 +271,16 @@ def headscarf(m, color, dots=None, hair_color=None):
                 stud(m, surface, height, angle, (0.095, 0.095, 0.03), dots, sides=7)
 
 
-def cap(m, color):
-    """Czapka z daszkiem."""
+def cap(m, color, front=None):
+    """Czapka z daszkiem. `front` to kolor wypukłego przodu, jak w czapkach z reklamą."""
     m.bone("head")
     m.loft([skull(1.78, 0.07), skull(1.86, 0.085), skull(1.97, 0.1), (2.1, 0.41, 0.36, -0.01), (2.19, 0.26, 0.23, -0.02), (2.22, 0, 0, -0.02)],
            (0, 0, 0), color, sides=16, square=HEAD_SQUARE)
-    m.box((0.6, 0.06, 0.32), (0, 1.79, 0.52), color, bevel=0.025, turn=(12, 0, 0), top=(0.92, 0.95))
+    m.ball((0.68, 0.08, 0.62), (0, 1.8, 0.45), color, sides=12, rings=4, turn=(12, 0, 0), square=0.45)
+    m.cylinder(0.045, 0.03, (0, 2.205, -0.02), color, top=0.03, sides=6, bevel=0)
+    if front:
+        m.shell([skull(1.79, 0.09), skull(1.86, 0.105), skull(1.97, 0.12), (2.1, 0.43, 0.385, -0.01), (2.15, 0.34, 0.31, -0.015)], (0, 0, 0), front, arc=[(-48, 48), (-46, 46), (-42, 42), (-36, 36), (-30, 30)],
+                sides=6, square=HEAD_SQUARE)
 
 
 def flat_cap(m, color):
@@ -267,6 +290,27 @@ def flat_cap(m, color):
            (0, 0, 0), color, sides=16, square=HEAD_SQUARE)
     m.ball((0.74, 0.1, 0.56), (0, 1.81, 0.42), color, sides=12, rings=4, turn=(12, 0, 0), square=0.35)
     m.cylinder(0.05, 0.03, (0, 2.185, -0.14), color, top=0.035, sides=6, bevel=0)
+
+
+def ushanka(m, cloth, fur):
+    """Uszanka z nausznikami, których nikt nie zawiązał, więc sterczą na boki. Włosy pod nią rób z hair(hat=True)."""
+    m.bone("head")
+    m.loft([skull(1.84, 0.08), (1.95, 0.52, 0.48, -0.01), (2.12, 0.5, 0.46, -0.02), (2.21, 0.38, 0.35, -0.03), (2.25, 0, 0, -0.03)], (0, 0, 0), cloth,
+           sides=14, square=HEAD_SQUARE)
+    m.shell([skull(1.73, 0.05), skull(1.76, 0.12), skull(1.9, 0.14), (2.0, 0.55, 0.52, 0)], (0, 0, 0), fur, arc=(96, 264), sides=10, depth=0.09, square=HEAD_SQUARE)
+    m.ball((0.82, 0.34, 0.2), (0, 1.83, 0.42), fur, sides=9, rings=5, turn=(-10, 0, 0), wobble=0.04, square=0.35)
+    for side in (1, -1):
+        m.ball((0.2, 0.52, 0.42), (side * 0.52, 1.93, -0.02), fur, sides=8, rings=5, turn=(0, 0, side * -112), wobble=0.05, square=0.3)
+        m.tube([(side * 0.92, 1.72, 0), (side * 0.97, 1.6, 0.03), (side * 0.94, 1.47, 0.02)], [0.018, 0.018, 0.026], cloth, sides=4)
+
+
+def fedora(m, color, band):
+    """Pogięty kapelusz z rondem. Włosy pod nim rób z hair(hat=True)."""
+    m.bone("head")
+    m.loft([(-0.02, 0.5, 0.46, 0), (-0.035, 0.76, 0.72, 0), (0.0, 0.78, 0.74, 0), (0.035, 0.52, 0.48, 0)], (0, 1.86, 0), color, sides=18, turn=(-6, 0, -5), square=0.1)
+    m.loft([(0, 0.51, 0.47, 0), (0.1, 0.5, 0.46, 0)], (0, 1.87, 0), band, sides=16, turn=(-6, 0, -5), square=0.2)
+    m.loft([(0.09, 0.485, 0.445, 0), (0.3, 0.43, 0.38, -0.02), (0.39, 0.33, 0.3, -0.04), (0.35, 0.18, 0.2, -0.04), (0.33, 0, 0, -0.04)], (0, 1.87, 0), color,
+           sides=14, turn=(-6, 0, -5), square=0.2)
 
 
 def peaked_cap(m, color, band, visor="black", badge="gold"):
@@ -346,6 +390,45 @@ def stubble(m, color):
     for height, angles in ((1.38, (-50, -34, 34, 50)), (1.32, (-56, -42, 42, 56)), (1.265, (-48, -30, -12, 6, 24, 42))):
         for angle in angles:
             stud(m, on_skull(0.002), height, angle, (0.026, 0.026, 0.014), color, sides=4)
+
+
+def stripes(m, color, build="slim", sleeves=True, legs=True):
+    """Lampasy dresu: wzdłuż rękawów i nogawek, na zewnątrz."""
+    thick = LIMBS[build]
+    for side, name in ((1, "l"), (-1, "r")):
+        if sleeves:
+            m.bone(f"upperarm.{name}")
+            m.box((0.25, 0.03, 0.07), (side * 0.33, 1.235 + thick, 0), color, bevel=0)
+            m.bone(f"lowerarm.{name}")
+            m.box((0.17, 0.03, 0.07), (side * 0.55, 1.22 + thick, 0), color, bevel=0)
+        if legs:
+            m.chain("y", [(0.23, f"lowerleg.{name}"), (0.36, f"upperleg.{name}")])
+            m.box((0.03, 0.34, 0.075), (side * (0.29 + thick), 0.12, 0), color, bevel=0)
+
+
+def padded(m, color, build="stout", buttons=None, open_to=1.0):
+    """Waciak: pikowana kurtka z grubych wałków. Kolor rękawów podaj w body(sleeves=...), a wałki na nich są tutaj."""
+    m.chain("y", HEM + SPINE[1:])
+    edges = (0.34, 0.52, 0.7, 0.87, 1.03, 1.19)
+    for low, high in zip(edges, edges[1:]):
+        middle, gap = (low + high) / 2, 18 if low >= open_to else 1
+        m.shell([torso(build, y, out) for y, out in ((max(low, TORSO[build][0][0]), 0.03), (low + 0.05, 0.066), (high - 0.05, 0.066), (high, 0.03))],
+                (0, 0, 0), color, arc=(gap, 360 - gap), sides=12, depth=0.05, square=SQUARE)
+        if buttons and low < open_to:
+            stud(m, on_torso(build, 0.07), middle, 7, (0.07, 0.07, 0.035), buttons, sides=5)
+    for side, name in ((1, "l"), (-1, "r")):
+        for at, bone in ((0.27, "upperarm"), (0.48, "lowerarm")):
+            m.bone(f"{bone}.{name}")
+            thick = LIMBS[build]
+            m.lathe([(0.12 + thick, 0), (0.158 + thick, 0.035), (0.158 + thick, 0.09), (0.12 + thick, 0.125)], (side * at, 1.107, 0), color, sides=8, turn=(0, 0, -90 * side))
+
+
+def scarf(m, color, build="slim"):
+    """Szalik okręcony wokół szyi, z jednym końcem na piersi."""
+    m.bone("chest")
+    m.loft([torso(build, 1.08, 0.05), torso(build, 1.1, 0.1), torso(build, 1.17, 0.13), torso(build, 1.24, 0.1), torso(build, 1.26, 0.03)], (0, 0, 0), color,
+           sides=10, square=SQUARE)
+    m.shell([torso(build, y, out) for y, out in ((0.78, 0.1), (0.95, 0.105), (1.12, 0.125))], (0, 0, 0), color, arc=(16, 40), sides=2, square=SQUARE)
 
 
 def skirt(m, color, build="slim", bottom=0.2, flare=0.1, follow=SKIRT, split=kit.SPLIT):

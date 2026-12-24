@@ -22,8 +22,9 @@ static var _kept: Array[Resource] = []
 
 func _ready() -> void:
 	if _kept.is_empty():
-		for path in Player.CHARACTERS:
-			_kept.append(load(path))
+		_kept.append(load(CharacterModel.ANIMATIONS))
+		for id in Player.CHARACTERS:
+			_kept.append(load(CharacterModel.FOLDER % id))
 	GameSound.preload_all()
 	var map: Node3D = Field.new() if use_test_field else VILLAGE_SCENE.instantiate()
 	map.name = "Map"

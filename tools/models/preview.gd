@@ -3,7 +3,7 @@ extends SceneTree
 ## skalę. Postać jest pokazana w pozach z gry. Uruchamia go tools/models/preview.sh.
 
 const B := preload("res://scripts/village/builder.gd")
-const PERSON := "res://assets/characters/Barbarian.glb"
+const PERSON := "zul_waciak"
 
 const PANEL := Vector2i(640, 640)
 const COLUMNS := 3
@@ -74,7 +74,7 @@ func _stage(path: String, shot: Array, last: bool) -> SubViewport:
 		view.add_child(model)
 		seen = bounds(model)
 		if last:
-			seen = seen.merge(_add_kaykit(view, seen.position.x - 0.8))
+			seen = seen.merge(_add_person(view, seen.position.x - 0.8))
 
 	var camera := Camera3D.new()
 	camera.fov = 30
@@ -85,13 +85,10 @@ func _stage(path: String, shot: Array, last: bool) -> SubViewport:
 	return view
 
 
-func _add_kaykit(view: SubViewport, x: float) -> AABB:
-	# Świat i gracz odwołują się do siebie nawzajem. Bez świata wczytanego najpierw Godot zgłasza błąd.
-	load("res://scripts/world/world.gd")
-	var player: GDScript = load("res://scripts/player/player.gd")
-	var person := (load(PERSON) as PackedScene).instantiate() as Node3D
-	player.hide_gear(person)
-	person.scale = Vector3.ONE * player.CHARACTER_SCALE
+func _add_person(view: SubViewport, x: float) -> AABB:
+	var characters: GDScript = load("res://scripts/characters/character_model.gd")
+	var person: Node3D = characters.make(PERSON)
+	person.scale = Vector3.ONE * characters.SCALE
 	person.position.x = x
 	view.add_child(person)
 	_pose(person, "Idle", 0.0)

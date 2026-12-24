@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c10yapkjkfro8"
-path="res://.godot/imported/Mage.glb-0f2a6ce37f463a7a25a1937582903e3a.scn"
+uid="uid://ce0bad8g7u3is"
+path="res://.godot/imported/zul_waciak.glb-d6830088b4afe8bbe83fc709eb8bf28d.scn"
 
 [deps]
 
-source_file="res://assets/characters/Mage.glb"
-dest_files=["res://.godot/imported/Mage.glb-0f2a6ce37f463a7a25a1937582903e3a.scn"]
+source_file="res://assets/models/characters/zul_waciak.glb"
+dest_files=["res://.godot/imported/zul_waciak.glb-d6830088b4afe8bbe83fc709eb8bf28d.scn"]
 
 [params]
 

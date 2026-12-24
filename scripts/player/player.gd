@@ -70,16 +70,8 @@ const CROUCH_STEP_DB := -8.0
 ## Cialo z tej grupy brzmi pod nogami jak drewno, reszta jak trawa.
 const WOOD_GROUP := "wood"
 
-## Postaci KayKit, po jednej na slot gracza. Modele maja ok. 2,4 j., gra liczy w metrach.
-const CHARACTERS: Array[String] = [
-	"res://assets/characters/Knight.glb",
-	"res://assets/characters/Barbarian.glb",
-	"res://assets/characters/Mage.glb",
-	"res://assets/characters/Rogue.glb",
-]
-const CHARACTER_SCALE := CharacterModel.SCALE
-## Z modeli KayKit zostaje samo cialo. Reszta (bron, tarcze, helmy, kapelusze, peleryny) jest ukryta.
-const BODY_PARTS: Array[String] = ["_Head", "_Body", "_ArmLeft", "_ArmRight", "_LegLeft", "_LegRight"]
+## Zule z assets/models/characters, po jednym na slot gracza.
+const CHARACTERS: Array[String] = ["zul_dres", "zul_waciak", "zul_sweter", "zul_marynarka"]
 
 ## Otwarta pauza albo ustawienia: gracz nie steruje postacia, a klikniecie nie chowa kursora.
 static var menu_open := false
@@ -136,6 +128,7 @@ var _current_animation := ""
 var _animation_lock := 0.0
 ## Rece przed soba, gdy postac cos niesie (widac to u innych graczy).
 var _carry_pose: CarryPose
+var _sip_pose: SipPose
 var _aim_shape: SphereShape3D
 var _step_distance := 0.0
 var _last_feet := Vector3.INF
@@ -198,27 +191,15 @@ func _on_speaking_changed(id: int, speaking: bool) -> void:
 		name_label.modulate = Color("8fe07a") if _speaking else Color.WHITE
 
 
-static func hide_gear(model: Node) -> void:
-	for mesh: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var part := String(mesh.name)
-		(mesh as MeshInstance3D).visible = BODY_PARTS.any(func(ending: String) -> bool: return part.ends_with(ending))
-
-
 func _spawn_model() -> void:
-	var scene := load(CHARACTERS[slot % CHARACTERS.size()]) as PackedScene
-	var model := scene.instantiate() as Node3D
+	var model := CharacterModel.make(CHARACTERS[slot % CHARACTERS.size()])
 	model_root.add_child(model)
-	model.scale = Vector3.ONE * CHARACTER_SCALE
-	# Modele KayKit patrza w +Z, a przod gracza to -Z.
+	model.scale = Vector3.ONE * CharacterModel.SCALE
+	# Modele patrza w +Z, a przod gracza to -Z.
 	model.rotation.y = PI
-	hide_gear(model)
 	_carry_pose = CarryPose.attach(model)
-	_animation = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if _animation != null:
-		# Import glTF nie zapetla animacji, a te musza sie powtarzac.
-		for looped in ["Idle", "Walking_A", "Running_A", "Jump_Idle", "Lie_Idle"]:
-			if _animation.has_animation(looped):
-				_animation.get_animation(looped).loop_mode = Animation.LOOP_LINEAR
+	_sip_pose = SipPose.attach(model)
+	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
 	if is_local:
 		# Wlasnego ciala nie widac, ale jego cien tak.
 		for mesh: Node in model.find_children("*", "GeometryInstance3D", true, false):
@@ -729,6 +710,7 @@ func _process(delta: float) -> void:
 	if _carry_pose != null:
 		# Jednorazowe animacje maja wlasny ruch rak, wiec na ich czas poza puszcza.
 		var busy := Time.get_ticks_msec() / 1000.0 < _animation_lock
+		_carry_pose.pushing = pushing
 		_carry_pose.holding = not busy and (carrying or pushing or (items != null and items.held_by(peer_id) != null))
 	_update_steps(delta)
 
@@ -801,6 +783,17 @@ func _update_animation() -> void:
 ## Jednorazowa animacja pracy, np. rabanie. Widza ja inni gracze.
 func play_action(animation_name: String, seconds: float) -> void:
 	_play_once(animation_name, seconds)
+
+
+## Lyk albo kes. `product` to id z Catalog.PRODUCTS, jego model widac w dloni.
+func sip(product: StringName) -> void:
+	if _sip_pose == null:
+		return
+	var prop := SipPose.make_prop(product)
+	if prop != null and is_local:
+		for mesh: Node in prop.find_children("*", "GeometryInstance3D", true, false):
+			(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	_sip_pose.start(prop)
 
 
 func _play_once(animation_name: String, seconds: float) -> void:

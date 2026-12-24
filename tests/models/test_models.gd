@@ -74,6 +74,7 @@ func _check_character(path: String, model: Node3D) -> void:
 				_check(String(target).begins_with("Rig/Skeleton3D:") and skeleton.find_bone(target.get_concatenated_subnames()) >= 0,
 					"%s: %s moves %s" % [path, animation, target])
 		_check(CarryPose.attach(person) != null, "%s can carry things" % path)
+		_check(SipPose.attach(person) != null, "%s can drink" % path)
 	person.free()
 
 

@@ -7,6 +7,9 @@ const CAMERA_BASE := Vector3(0, 1.75, 6)
 const CAMERA_TARGET := Vector3(0, 1.35, -3.0)
 const SWAY := Vector3(0.5, 0.08, 0.3)
 const SWAY_SPEED := 0.08
+## Czterej gracze stoja na drodze po prawej, bo tam menu zostawia wolne miejsce. Miejsce, animacja, sekunda startu.
+const DRUNKS: Array[Array] = [[Vector3(3.6, 0, -0.9), "Idle", 0.0], [Vector3(5.25, 0, -0.8), "Idle", 0.7],
+	[Vector3(6.85, 0, -1.3), "Cheer", 0.3], [Vector3(7.65, 0, -0.7), "Idle", 0.4]]
 const COVER := "shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform float strength;
@@ -22,6 +25,8 @@ func _ready() -> void:
 	# Scena w tle jest lekka, wiec rysujemy ja w pelnej rozdzielczosci.
 	Settings.force_native = true
 	add_child(VILLAGE.instantiate())
+	for i in DRUNKS.size():
+		_stand(Player.CHARACTERS[i], DRUNKS[i][0], DRUNKS[i][1], DRUNKS[i][2])
 	_camera = Camera3D.new()
 	_camera.fov = 70
 	# Rusza sie w _process, wiec interpolacja fizyki by jej tylko przeszkadzala.
@@ -42,6 +47,17 @@ func _ready() -> void:
 	_cover.visible = false
 	layer.add_child(_cover)
 	_process(0.0)
+
+
+func _stand(id: String, at: Vector3, animation: String, start: float) -> void:
+	var person := CharacterModel.make(id)
+	person.scale = Vector3.ONE * CharacterModel.SCALE
+	person.position = at
+	person.rotation.y = atan2(CAMERA_BASE.x - at.x, CAMERA_BASE.z - at.z) * 0.7
+	add_child(person)
+	var player := person.get_node("AnimationPlayer") as AnimationPlayer
+	player.play(animation)
+	player.seek(start)
 
 
 func _exit_tree() -> void:

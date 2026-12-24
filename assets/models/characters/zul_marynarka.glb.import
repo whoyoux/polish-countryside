@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://chpf7ofcaagaq"
-path="res://.godot/imported/Barbarian.glb-ffb45b7414b733fd395c586d03bb877e.scn"
+uid="uid://d0jkfk4rfxhpk"
+path="res://.godot/imported/zul_marynarka.glb-af80b4004beb025d88c8072ec3cd86c3.scn"
 
 [deps]
 
-source_file="res://assets/characters/Barbarian.glb"
-dest_files=["res://.godot/imported/Barbarian.glb-ffb45b7414b733fd395c586d03bb877e.scn"]
+source_file="res://assets/models/characters/zul_marynarka.glb"
+dest_files=["res://.godot/imported/zul_marynarka.glb-af80b4004beb025d88c8072ec3cd86c3.scn"]
 
 [params]
 

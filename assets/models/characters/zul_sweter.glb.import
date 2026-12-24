@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bnn4uu0ef7lio"
-path="res://.godot/imported/Rogue.glb-1fe4a76c947c7e5aa3d37f83703a18d3.scn"
+uid="uid://bw6vt2mnv84hq"
+path="res://.godot/imported/zul_sweter.glb-c08b8dbaaf3d590828be6daa6fdea309.scn"
 
 [deps]
 
-source_file="res://assets/characters/Rogue.glb"
-dest_files=["res://.godot/imported/Rogue.glb-1fe4a76c947c7e5aa3d37f83703a18d3.scn"]
+source_file="res://assets/models/characters/zul_sweter.glb"
+dest_files=["res://.godot/imported/zul_sweter.glb-c08b8dbaaf3d590828be6daa6fdea309.scn"]
 
 [params]
 

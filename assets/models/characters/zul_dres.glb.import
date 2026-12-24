@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://eop6cweuga43"
-path="res://.godot/imported/Knight.glb-93800918eebab6d0b93030f3462171f6.scn"
+uid="uid://cy3wb1gcj0ivv"
+path="res://.godot/imported/zul_dres.glb-fcf7621ff7c81329812d6d7077d8e9e5.scn"
 
 [deps]
 
-source_file="res://assets/characters/Knight.glb"
-dest_files=["res://.godot/imported/Knight.glb-93800918eebab6d0b93030f3462171f6.scn"]
+source_file="res://assets/models/characters/zul_dres.glb"
+dest_files=["res://.godot/imported/zul_dres.glb-fcf7621ff7c81329812d6d7077d8e9e5.scn"]
 
 [params]
 

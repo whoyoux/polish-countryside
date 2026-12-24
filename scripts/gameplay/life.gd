@@ -5,7 +5,7 @@ extends Node3D
 ## - prosby: "collect", "search", "sell", "buy", "consume", "reset",
 ## - "sync": caly stan, gdy ktos wchodzi do gry,
 ## - "spot" i "bin": zmiana w jednym miejscu z puszka albo w smietniku,
-## - "zul": stan jednego gracza, "said": kwestia postaci, "note": komunikat, "move": pobudka gdzie indziej.
+## - "zul": stan jednego gracza, "said": kwestia postaci, "note": komunikat, "sip": ktos pije albo je, "move": pobudka gdzie indziej.
 ## Zasady i liczby sa w ZulState, Catalog i DayRules.
 
 const ZulState := preload("res://scripts/gameplay/zul_state.gd")
@@ -358,7 +358,8 @@ func _handle_request(peer: int, message: Dictionary) -> void:
 				return
 			magda_says(peer, "sold" if zul.buy(product) else "no_money")
 		"consume":
-			zul.consume(product)
+			if zul.consume(product):
+				broadcast({ "a": "sip", "o": peer, "p": product })
 		"reset":
 			if zul.is_out():
 				zul.reset()
@@ -556,6 +557,10 @@ func _apply(message: Dictionary) -> void:
 			var player := world.local_player()
 			if player != null:
 				player.teleport(message.p)
+		"sip":
+			var drinker := world.player_of(int(message.o))
+			if drinker != null:
+				drinker.sip(StringName(message.p))
 		"fined":
 			fined.emit(int(message.n))
 		"note":

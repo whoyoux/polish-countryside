@@ -4,7 +4,7 @@ Ta sama lista jest w grze, na ekranie „Twórcy”. Nowy zasób dopisz w obu mi
 
 | Zasób | Folder | Autor | Licencja |
 |---|---|---|---|
-| KayKit Adventurers (postaci, szkielet i animacje) | `assets/characters`, `assets/animations` | Kay Lousberg, [kaylousberg.com](https://kaylousberg.com) | CC0 |
+| KayKit Adventurers (szkielet i animacje ludzi) | `assets/animations` | Kay Lousberg, [kaylousberg.com](https://kaylousberg.com) | CC0 |
 | KayKit Forest Nature Pack (drzewa, krzaki, trawa) | `assets/forest` | Kay Lousberg | CC0 |
 | Interface Sounds, UI Audio | `assets/sounds/ui` | Kenney, [kenney.nl](https://kenney.nl) | CC0 |
 | Impact Sounds | `assets/sounds/game` | Kenney | CC0 |

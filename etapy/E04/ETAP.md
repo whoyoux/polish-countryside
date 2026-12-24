@@ -17,7 +17,7 @@ Wieś, sklep i postacie wyglądają jak jedna gra, a nie jak pudełka. Dziś gra
 
 - Modele robią skrypty Blendera z `tools/models/`, a w repo leży też gotowy plik `.glb`. Do uruchomienia gry i do testów Blender nie jest potrzebny.
 - Gotowe modele leżą w `assets/models/characters`, `buildings`, `props` i `nature`. Kolory biorą z jednej wspólnej palety.
-- 1 jednostka to 1 metr, model stoi na wysokości 0, a przodem jest +Z. Wyjątkiem są postacie: zostają w skali szkieletu KayKit, a gra zmniejsza je przez `CHARACTER_SCALE`.
+- 1 jednostka to 1 metr, model stoi na wysokości 0, a przodem jest +Z. Wyjątkiem są postacie: zostają w skali szkieletu KayKit, a gra zmniejsza je przez `CharacterModel.SCALE`.
 - Górna granica trójkątów: postać 4500 (tyle co dzisiejsze ciała KayKit), budynek 3000, większy przedmiot 800, puszka albo butelka 150.
 - Kolizje zostają prostymi bryłami z `builder.gd`. Model podmienia tylko wygląd.
 - Napisy (szyldy, ceny) zostają w kodzie, żeby dało się je tłumaczyć i zmieniać. W modelu jest tylko pusta tablica.
