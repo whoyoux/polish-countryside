@@ -2231,3 +2231,9 @@ msgstr "Someone's taking your cart!"
 
 msgid "Zamknij menu i łap za wózek!"
 msgstr "Close the menu and grab your cart!"
+
+msgid "Muzyka"
+msgstr "Music"
+
+msgid "Menu, radio pani Magdy i pościgi."
+msgstr "Menu, Mrs Magda's radio and chases."

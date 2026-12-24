@@ -26,6 +26,7 @@ SteamService="*res://scripts/core/steam_service.gd"
 Net="*res://scripts/core/net.gd"
 UiSound="*res://scripts/ui/ui_sound.gd"
 Voice="*res://scripts/core/voice.gd"
+Music="*res://scripts/core/music.gd"
 
 [display]
 

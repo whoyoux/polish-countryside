@@ -319,7 +319,6 @@ func apply(message: Dictionary) -> void:
 			var player := life.world.player_of(int(message.o))
 			if player != null:
 				player.play_action(CHOP_ANIMATION, CHOP_SECONDS)
-			GameSound.play(GameSound.Kind.ITEM_KNOCK if message.h else GameSound.Kind.ITEM_BUMP, self, Data.WOOD_BLOCK + Vector3.UP * 0.5)
 		"q_paid":
 			if int(message.o) != Net.local_id():
 				life.subtitle.emit("", tr("%s zgarnia zapłatę: %s") % [_player_name(int(message.o)), reward_text(message.q)])

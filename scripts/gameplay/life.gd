@@ -63,6 +63,9 @@ var dog: GuardDog
 var vow: Vow
 var officer: Officer
 var dispute: Dispute
+var sounds: LifeSounds
+var music: LifeMusic
+var ambience: Ambience
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 ## Rodzaj opakowania w kazdym miejscu albo &"".
@@ -105,6 +108,9 @@ func _ready() -> void:
 	vow = _add_module(Vow.new(), "Vow")
 	officer = _add_module(Officer.new(), "Officer")
 	dispute = _add_module(Dispute.new(), "Dispute")
+	sounds = _add_module(LifeSounds.new(), "LifeSounds")
+	music = _add_module(LifeMusic.new(), "LifeMusic")
+	ambience = _add_module(Ambience.new(), "Ambience")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -376,6 +382,10 @@ func _search_bin(peer: int, zul: ZulState) -> void:
 		if zul.collect(_random_litter()):
 			found += 1
 	tell(peer, { "a": "note", "t": "Coś się znalazło!" if found > 0 else zul.full_bag_note() })
+
+
+func bin_position(index: int) -> Vector3:
+	return _bin_nodes[index].global_position
 
 
 func near(player: Player, node: Node3D) -> bool:

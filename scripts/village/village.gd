@@ -5,6 +5,7 @@ extends Node3D
 ##   player_spawn  miejsca startu graczy
 ##   can_spot      miejsca, w których może leżeć puszka albo butelka
 ##   trash_bin     śmietniki do przeszukania
+##   radio         stad gra muzyka w sklepie
 ##   shop_counter  miejsce przed ladą w sklepie „Magda”
 ##   scrap_spot    miejsca na zlom; meta "house" to numer domu albo -1, gdy zlom jest niczyj
 ##   scrap_buyer   waga w skupie zlomu przy stodole
@@ -288,6 +289,7 @@ func _build_shop_interior(shop: Node3D) -> void:
 	B.solid(shop, Vector3(0.5, 0.5, 0.25), Vector3(-0.6, 1.06, -1.3))
 	B.model(shop, "props/notebook", Vector3(1.0, 1.06, -1.08), -8.0)
 	B.model(shop, "props/radio", Vector3(-0.72, 1.06, -3.1), 50.0)
+	_marker(shop, "Radio", Vector3(-0.72, 1.2, -3.1), "radio")
 	B.model(shop, "props/flypaper", Vector3(0.8, 2.6, -2.7))
 	B.model(shop, "props/calendar", Vector3(-0.68, 1.62, -3.79))
 	_marker(shop, "Counter", Vector3(2.0, 0, 0), "shop_counter")

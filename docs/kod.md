@@ -19,6 +19,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/core/steam_service.gd` | Konto Steam, lobby, zaproszenia |
 | `scripts/core/voice.gd` | Czat głosowy |
 | `scripts/core/settings.gd`, `settings_options.gd` | Ustawienia i ich zapis |
+| `scripts/core/music.gd`, `game_sound.gd` | Muzyka i dźwięki w miejscu zdarzenia ([dzwiek.md](dzwiek.md)) |
 | `scripts/player/player.gd` | Ruch, kamera, podnoszenie i rzucanie, kukiełki |
 | `scripts/items/` | Przedmioty i ich synchronizacja |
 | `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana, na której działają testy ruchu i przedmiotów |

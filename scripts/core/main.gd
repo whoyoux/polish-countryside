@@ -104,6 +104,10 @@ func _run_args() -> void:
 
 
 func _show_backdrop(shown: bool) -> void:
+	if shown:
+		Music.play("menu", -4.0)
+	else:
+		Music.play("")
 	if shown and _backdrop == null:
 		_backdrop = MenuBackdrop.new()
 		add_child(_backdrop)

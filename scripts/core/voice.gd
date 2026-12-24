@@ -52,6 +52,11 @@ func is_speaking(peer_id: int) -> bool:
 	return _speaking.get(peer_id, false)
 
 
+## Ktos mowi, wiec muzyka ma sciszyc.
+func anyone_speaking() -> bool:
+	return _speaking.values().has(true)
+
+
 func mode() -> Mode:
 	return int(Settings.value("voice_mode")) as Mode
 

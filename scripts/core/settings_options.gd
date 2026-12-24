@@ -20,7 +20,8 @@ const CONTROLS := 2
 ## Nazwy szyn dzwieku dodawanych przy starcie (glosnosc z ustawienia o tej nazwie).
 const BUS_SFX := "SFX"
 const BUS_UI := "UI"
-const BUSES := { BUS_SFX: "sfx_volume", BUS_UI: "ui_volume" }
+const BUS_MUSIC := "Music"
+const BUSES := { BUS_SFX: "sfx_volume", BUS_UI: "ui_volume", BUS_MUSIC: "music_volume" }
 
 const OPTIONS: Array[Dictionary] = [
 	{ "key": "language", "default": "auto", "tab": GRAPHICS, "type": "choice", "font": 14,
@@ -34,6 +35,8 @@ const OPTIONS: Array[Dictionary] = [
 		"options": [[-1, "Auto"], [0, "Wył."], [1, "FXAA"], [2, "2×"], [3, "4×"]] },
 	{ "key": "show_fps", "default": false, "tab": GRAPHICS, "type": "toggle",
 		"title": "Licznik klatek", "hint": "W prawym dolnym rogu ekranu." },
+	{ "key": "music_volume", "default": 0.7, "tab": AUDIO, "type": "slider", "min": 0.0, "max": 1.0, "step": 0.01, "format": "percent",
+		"title": "Muzyka", "hint": "Menu, radio pani Magdy i pościgi." },
 	{ "key": "sfx_volume", "default": 1.0, "tab": AUDIO, "type": "slider", "min": 0.0, "max": 1.0, "step": 0.01, "format": "percent",
 		"title": "Efekty", "hint": "Kroki, uderzenia i przedmioty." },
 	{ "key": "ui_volume", "default": 1.0, "tab": AUDIO, "type": "slider", "min": 0.0, "max": 1.0, "step": 0.01, "format": "percent",

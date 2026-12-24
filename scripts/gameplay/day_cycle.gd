@@ -50,10 +50,13 @@ func _physics_process(delta: float) -> void:
 			life.subtitle.emit("", "Zaraz wieczór, a ty bez flaszki. Leć do pani Magdy!")
 
 
+func hour() -> float:
+	return lerpf(MORNING_HOUR, EVENING_HOUR, time / DayRules.DAY_SECONDS)
+
+
 ## Godzina do pokazania, np. "14:30". Skacze co 10 minut.
 func clock_text() -> String:
-	var hour := lerpf(MORNING_HOUR, EVENING_HOUR, time / DayRules.DAY_SECONDS)
-	var minutes := int(hour * 6.0) * 10
+	var minutes := int(hour() * 6.0) * 10
 	return "%d:%02d" % [int(minutes / 60.0), minutes % 60]
 
 

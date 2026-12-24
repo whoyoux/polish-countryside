@@ -1,0 +1,39 @@
+# Muzyka i dźwięki
+
+Muzyka i większość odgłosów są nasze: liczą je skrypty Pythona, bez nagrań i bez cudzych próbek. Kroki, uderzenia i kliknięcia przycisków są z paczek Kenneya ([licencje.md](licencje.md)).
+
+| Plik | Co jest w środku |
+|---|---|
+| `tools/audio/synth.py` | Instrumenty, perkusja i efekty |
+| `tools/audio/songs.py` | Utwory: melodie zapisane nutami, akordy i aranżacje |
+| `tools/audio/sounds.py` | Odgłosy: puszki, picie, kasa, zwierzęta, dzwon, pogoda |
+| `scripts/core/music.gd` | Odtwarza jeden utwór naraz i dżingle (`Music.play`, `Music.jingle`) |
+| `scripts/core/game_sound.gd` | Odtwarza dźwięk w miejscu zdarzenia (`GameSound.play`) |
+| `scripts/gameplay/life_music.gd` | Decyduje, co gra we wsi: radio, spacer, pościg |
+| `scripts/gameplay/life_sounds.gd` | Podpina odgłosy do tego, co robią gracze i postacie |
+| `scripts/gameplay/ambience.gd` | Tło: wiatr, ptaki, świerszcze, żaby, dzwon |
+
+## Budowanie
+
+```bash
+tools/audio/build.sh                 # wszystko
+tools/audio/build.sh menu can_pick   # tylko wybrane
+```
+
+Skrypt sam zakłada środowisko w `tools/audio/.venv`. Gotowe pliki `.ogg` są w repo, więc do samej gry nie trzeba niczego budować.
+
+## Nowy odgłos
+
+1. Funkcja w `sounds.py` i wpis w `SOUNDS` (ile wersji, jak głośno).
+2. Rodzaj w `GameSound.Kind`, `FILES` i `LEVELS_DB`.
+3. Wywołanie. Gdy dźwięk wynika ze stanu gracza albo z wiadomości, dopisz go w `life_sounds.gd`, a nie w kodzie zasad. Wtedy słyszą go wszyscy.
+
+## Nowy utwór
+
+Melodia to napis, na przykład `"E5/.75 r/.25 C5/1"`: nuta i czas w uderzeniach. Akordy to lista nazw, po jednym na takt. Wzorem jest najkrótszy utwór, `reward()`. Melodie muszą być nasze: nie przepisujemy znanych piosenek.
+
+## Głośność
+
+- Utwory mają podobną średnią głośność (`SONGS`), a gra dodatkowo je ścisza (`Music.play(utwór, decybele)`).
+- Gdy ktoś mówi przez mikrofon albo gra dżingiel, muzyka sama cichnie.
+- Częste dźwięki są ciche, a rzadkie i ważne głośne.

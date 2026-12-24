@@ -17,3 +17,7 @@ mono_crash.*.json
 # System
 .DS_Store
 Thumbs.db
+
+# Biblioteki do budowania dzwiekow
+tools/audio/.venv/
+__pycache__/

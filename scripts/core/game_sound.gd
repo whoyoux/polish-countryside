@@ -1,9 +1,11 @@
 class_name GameSound
 extends RefCounted
-## Dzwieki w swiecie gry (Kenney "Impact Sounds", CC0). Kazdy rodzaj to kilka nagran losowanych
+## Dzwieki w swiecie gry: kroki i uderzenia (Kenney "Impact Sounds", CC0) i wlasne odglosy z tools/audio/sounds.py. Kazdy rodzaj to kilka nagran losowanych
 ## z lekko inna wysokoscia, zeby kroki nie brzmialy jak automat. Dzwiek gra w miejscu zdarzenia.
 
-enum Kind { STEP_WOOD, STEP_GRASS, LAND, ITEM_PICK, ITEM_KNOCK, ITEM_BUMP, HIT }
+enum Kind { STEP_WOOD, STEP_GRASS, LAND, ITEM_PICK, ITEM_KNOCK, ITEM_BUMP, HIT,
+	CAN_PICK, CAN_DROP, CAN_CRUSH, CAN_OPEN, GLASS_PICK, BAG, GULP, BURP_SMALL, BURP_BIG, EAT, HICCUP, SNORE, COINS, REGISTER,
+	SHOP_BELL, CHOP, WHISTLE, STAMP, CELL_DOOR, PAGE, DICE, CARD, WHOOSH, TUMBLE, SPLASH, BARK, CLUCK, SQUAWK, POP }
 
 ## Nazwy plikow w assets/sounds/game bez numeru (np. footstep_wood_000.ogg).
 const FILES := {
@@ -14,10 +16,42 @@ const FILES := {
 	Kind.ITEM_KNOCK: "impact_wood_medium",
 	Kind.ITEM_BUMP: "impact_wood_light",
 	Kind.HIT: "impact_punch_medium",
+	Kind.CAN_PICK: "can_pick",
+	Kind.CAN_DROP: "can_drop",
+	Kind.CAN_CRUSH: "can_crush",
+	Kind.CAN_OPEN: "can_open",
+	Kind.GLASS_PICK: "glass_pick",
+	Kind.BAG: "bag",
+	Kind.GULP: "gulp",
+	Kind.BURP_SMALL: "burp_small",
+	Kind.BURP_BIG: "burp_big",
+	Kind.EAT: "eat",
+	Kind.HICCUP: "hiccup",
+	Kind.SNORE: "snore",
+	Kind.COINS: "coins",
+	Kind.REGISTER: "register",
+	Kind.SHOP_BELL: "shop_bell",
+	Kind.CHOP: "chop",
+	Kind.WHISTLE: "whistle",
+	Kind.STAMP: "stamp",
+	Kind.CELL_DOOR: "cell_door",
+	Kind.PAGE: "page",
+	Kind.DICE: "dice",
+	Kind.CARD: "card",
+	Kind.WHOOSH: "whoosh",
+	Kind.TUMBLE: "tumble",
+	Kind.SPLASH: "splash",
+	Kind.BARK: "bark",
+	Kind.CLUCK: "cluck",
+	Kind.SQUAWK: "squawk",
+	Kind.POP: "pop",
 }
 const LEVELS_DB := {
 	Kind.STEP_WOOD: -10.0, Kind.STEP_GRASS: -8.0, Kind.LAND: -8.0, Kind.ITEM_PICK: -8.0,
 	Kind.ITEM_KNOCK: -4.0, Kind.ITEM_BUMP: -6.0, Kind.HIT: -2.0,
+	Kind.CAN_PICK: -9.0, Kind.CAN_DROP: -10.0, Kind.CAN_CRUSH: -8.0, Kind.CAN_OPEN: -9.0, Kind.GLASS_PICK: -10.0, Kind.BAG: -8.0, Kind.GULP: -14.0, Kind.BURP_SMALL: -13.0, Kind.BURP_BIG: -9.0, Kind.EAT: -7.0,
+	Kind.HICCUP: -14.0, Kind.SNORE: -9.0, Kind.COINS: -9.0, Kind.REGISTER: -8.0, Kind.SHOP_BELL: -10.0, Kind.CHOP: -3.0, Kind.WHISTLE: -5.0, Kind.STAMP: -4.0, Kind.CELL_DOOR: -5.0, Kind.PAGE: -8.0,
+	Kind.DICE: -6.0, Kind.CARD: -8.0, Kind.WHOOSH: -10.0, Kind.TUMBLE: -4.0, Kind.SPLASH: -6.0, Kind.BARK: -5.0, Kind.CLUCK: -10.0, Kind.SQUAWK: -6.0, Kind.POP: -10.0,
 }
 const VARIANTS := 5
 const PITCH_RANGE := 1.1
@@ -110,3 +144,17 @@ static func play(kind: Kind, where: Node3D, position: Vector3, gain_db := 0.0, p
 	voice.pitch_scale = pitch
 	voice.global_position = position
 	voice.play()
+
+
+## Dzwiek bez konca z assets/sounds/ambient. Kto go zrobil, ten dodaje go do swiata i steruje glosnoscia.
+static func make_loop(file: String, unit_size: float, max_distance: float) -> AudioStreamPlayer3D:
+	var stream: AudioStreamOggVorbis = load("res://assets/sounds/ambient/%s.ogg" % file)
+	stream.loop = true
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.unit_size = unit_size
+	player.max_distance = max_distance
+	player.volume_db = -60.0
+	player.bus = SettingsOptions.BUS_SFX
+	player.autoplay = true
+	return player

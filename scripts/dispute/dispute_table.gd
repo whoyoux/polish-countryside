@@ -165,7 +165,7 @@ func _show_cards(side: int, cards: Array) -> void:
 		node.position = to + Vector3(0, 0.25, toward * (0.45 if i >= before.size() else 0.0))
 		var tween := node.create_tween()
 		tween.tween_property(node, "position", to, CARD_SECONDS).set_delay(i * 0.08 if before.is_empty() else 0.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	GameSound.play(GameSound.Kind.ITEM_PICK, self, global_position + Vector3.UP * TOP, -4.0, 1.8)
+	GameSound.play(GameSound.Kind.CARD, self, global_position + Vector3.UP * TOP)
 
 
 static func _make_card(card: int) -> Node3D:
