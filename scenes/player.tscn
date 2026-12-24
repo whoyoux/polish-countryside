@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="FontVariation" path="res://assets/fonts/name_tag.tres" id="2_name_tag"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_stand"]
 radius = 0.4
@@ -38,6 +39,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
 billboard = 1
 no_depth_test = true
 fixed_size = true
-pixel_size = 0.0012
-font_size = 28
-outline_size = 8
+pixel_size = 0.0006
+font = ExtResource("2_name_tag")
+font_size = 66
+outline_size = 18

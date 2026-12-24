@@ -245,6 +245,7 @@ func _build_name_tag(height: float) -> void:
 	var tag := Label3D.new()
 	tag.text = display_name
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font = preload("res://assets/fonts/name_tag.tres")
 	tag.font_size = 48
 	tag.pixel_size = 0.0035
 	tag.outline_size = 12

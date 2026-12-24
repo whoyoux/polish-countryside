@@ -176,6 +176,7 @@ func _build() -> void:
 	_cluck = Label3D.new()
 	_cluck.text = "Ko ko ko!"
 	_cluck.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_cluck.font = preload("res://assets/fonts/name_tag.tres")
 	_cluck.font_size = 44
 	_cluck.pixel_size = 0.0035
 	_cluck.outline_size = 12

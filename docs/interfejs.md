@@ -27,7 +27,7 @@ Makiety mają wymiary gry, czyli 1280×720. Otwórz [makieta.html](interfejs/mak
 ## Pismo
 
 - **Sofia Sans Extra Condensed**, najgrubsza (900): nagłówki, ceny, liczby i przyciski. Pochylona tylko w tytułach i alarmach.
-- **Sofia Sans** (500 i 800): zdania, opisy i podpisy.
+- **Sofia Sans** (500 i 800): zdania, opisy i podpisy. Imiona nad postaciami biorą ją z `assets/fonts/name_tag.tres`.
 - Najmniejsze pismo ma 14 px przy 1280×720.
 
 ## Części
