@@ -168,3 +168,205 @@ def crate(m, pos, color, bottles=0, turn=0.0, missing=()):
             for j in range(3):
                 if (i, j) not in missing:
                     bottle(m, (-wide / 2 + (i + 0.5) * wide / bottles, tall * 0.55, (j - 1) * 0.1), "bottle_brown", sides=5, size=1.15)
+
+
+# --- dachy ---
+
+
+def roof_side(m, width, length, kind, color="tint"):
+    """Jedna połać. Zaczyna się w kalenicy i idzie w +Z. `kind`: "sheet" to blacha, "eternit" falisty azbest,
+    "tile" dachówka, "shingle" gonty."""
+    if kind in ("eternit", "tile"):
+        rows = 3 if kind == "tile" else 1
+        waves = round(width / (0.7 if kind == "tile" else 0.44))
+        step = width / waves / 2
+        deep = 0.1 if kind == "tile" else 0.07
+        top = [(-width / 2 + i * step, deep if i % 2 else 0.0) for i in range(waves * 2 + 1)]
+        for row in range(rows):
+            long = length / rows
+            # Każdy rząd leży na następnym, więc jego dół odstaje.
+            m.prism([(-width / 2, -0.07), (width / 2, -0.07), *reversed(top)], long + 0.04, (0, 0.02, (row + 0.5) * long), color,
+                    turn=(-2.5 if rows > 1 else 0, 0, 0))
+    elif kind == "shingle":
+        rows = round(length / 0.52)
+        long = length / rows
+        for row in range(rows):
+            m.box((width - 0.05 * (row % 2), 0.07, long + 0.12), (0.02 * (row % 3 - 1), -0.02, (row + 0.5) * long), color, bevel=0, turn=(-5, 0, 0))
+    else:
+        m.box((width, 0.07, length), (0, -0.05, length / 2), color, bevel=0)
+        ribs = round(width / 0.62)
+        for i in range(ribs + 1):
+            m.box((0.05, 0.05, length), (-width / 2 + 0.03 + i * (width - 0.06) / ribs, 0.02, length / 2), color, bevel=0)
+
+
+def gable_roof(m, width, depth, height, pos, kind="tile", over=(0.4, 0.5), trim="white", part="Roof"):
+    """Dach dwuspadowy z kalenicą wzdłuż X. `pos` to środek podstawy, `width` i `depth` to wymiary ścian,
+    a `over` okap z boku i z przodu. Połacie trafiają do części `part`, którą gra maluje na swój kolor."""
+    x, y, z = pos
+    slope = math.atan2(height, depth / 2)
+    length = (depth / 2 + over[1]) / math.cos(slope)
+    wide = width + 2 * over[0]
+    before = m.part
+    for turn in (0, 180):
+        with m.at((x, y + height + 0.06, z), (0, turn, 0)), m.at((0, 0, 0), (math.degrees(slope), 0, 0)):
+            m.part = part
+            roof_side(m, wide, length, kind)
+            m.part = before
+            # Deski na krawędziach dachu.
+            for side in (-1, 1):
+                m.box((0.07, 0.17, length + 0.02), (side * (wide / 2 + 0.02), -0.13, length / 2), trim, bevel=0)
+            m.box((wide, 0.13, 0.05), (0, -0.15, length - 0.03), trim, bevel=0)
+    m.part = part
+    m.box((wide + 0.06, 0.13, 0.3), (x, y + height + 0.03, z), "tint", bevel=0, top=(1, 0.5))
+    m.part = before
+
+
+def gables(m, width, depth, height, pos, color="tint", part="Walls", planks=None):
+    """Trójkąty ścian pod dachem z kalenicą wzdłuż X, na obu końcach. `planks` obija je pionowymi deskami w tym kolorze."""
+    x, y, z = pos
+    before = m.part
+    for side in (-1, 1):
+        with m.at((x + side * (width / 2 - 0.1), y, z), (0, 90 * side, 0)):
+            m.part = part
+            m.prism([(-depth / 2, 0), (depth / 2, 0), (0, height)], 0.2, (0, 0, 0), color)
+            m.part = before
+            if planks:
+                count = 11
+                step = depth / count
+                for i in range(count):
+                    at = -depth / 2 + (i + 0.5) * step
+                    half = step / 2 - 0.015
+                    tall = [max(height * (1 - abs(at + shift) / (depth / 2)), 0) for shift in (half, -half)]
+                    m.prism([(-half, 0), (half, 0), (half, tall[0]), (-half, tall[1])], 0.05, (at, 0, 0.115),
+                            planks if i % 4 else "wood_grey")
+
+
+def chimney(m, pos, height=1.5, color="brick", size=0.62, cap="concrete"):
+    x, y, z = pos
+    m.box((size, height, size), pos, color, bevel=0.025)
+    m.box((size + 0.16, 0.12, size + 0.16), (x, y + height - 0.06, z), cap, bevel=0.02)
+    m.cylinder(0.1, 0.22, (x, y + height + 0.05, z), "roof_red", top=0.085, sides=7, bevel=0)
+
+
+def gutter(m, width, pos, color="metal"):
+    """Rynna wzdłuż okapu, od przodu domu."""
+    x, y, z = pos
+    m.rod((x - width / 2, y, z), (x + width / 2, y, z), 0.07, color, sides=5)
+
+
+def antenna(m, pos, height=1.6):
+    """Antena telewizyjna, jak na każdym dachu."""
+    x, y, z = pos
+    m.rod(pos, (x + 0.05, y + height, z), 0.028, "metal_dark", sides=4)
+    for i, wide in enumerate((0.3, 0.44, 0.58)):
+        at = y + height - 0.1 - i * 0.2
+        m.rod((x + 0.04, at, z - wide), (x + 0.04, at, z + wide), 0.016, "metal_light", sides=3, caps=False)
+
+
+# --- okna i drzwi domów ---
+
+HOLE = 0.2
+
+
+def home_window(m, pos, width, height, frame_color="white", curtain="white", bars=(0,), sill="concrete", flowers=None, shutters=None):
+    """Okno domu: rama, szyba, firanki i ciemny pokój. `pos` to środek dołu otworu na licu ściany, która patrzy na +Z.
+    Światło w środku jest w części LightWindows, żeby gra mogła je zapalić."""
+    x, y, z = pos
+    back = z - HOLE
+    before = m.part
+    m.tile((width, height), (x, y + height / 2, back), "navy", tone=0.45, turn=(90, 0, 0))
+    m.part = "LightWindows"
+    m.tile((width, height), (x, y + height / 2, back + 0.01), "window_light", tone=0.9, turn=(90, 0, 0))
+    m.part = before
+    # Firanka: zazdrostka u góry i dwie poły po bokach, każda trochę inaczej zebrana.
+    if curtain:
+        half = width / 2
+        for side in (-1, 1):
+            gather = half * m.random.uniform(0.42, 0.62)
+            m.flat([(side * half, 0.02), (side * (half - gather * 0.6), 0.02), (side * (half - gather * 0.45), height * 0.4),
+                    (side * (half - gather * 1.35), height * 0.8), (side * (half - gather * 1.5), height), (side * half, height)],
+                   (x, y, back + 0.04 + side * 0.005), curtain)
+    m.ring((width, height), 0.09, 0.1, (x, y, z - 0.05), frame_color)
+    for bar in bars:
+        m.box((0.07, height - 0.16, 0.08), (x + bar, y + 0.08, z - 0.05), frame_color, bevel=0)
+    if sill:
+        m.box((width + 0.2, 0.07, 0.24), (x, y - 0.06, z + 0.04), sill, bevel=0)
+    if flowers:
+        m.box((width * 0.8, 0.14, 0.17), (x, y + 0.01, z + 0.1), "roof_red", bevel=0)
+        for i in range(4):
+            at = x + (i - 1.5) * width * 0.2
+            m.ball((0.27, 0.2, 0.2), (at, y + 0.11, z + 0.1), "leaves", sides=5, rings=3, wobble=0.12)
+            m.ball((0.14, 0.12, 0.14), (at + 0.03, y + 0.24, z + 0.13), flowers, sides=4, rings=3)
+    if shutters:
+        for side in (-1, 1):
+            at = x + side * (width / 2 + 0.27)
+            m.box((0.46, height + 0.04, 0.05), (at, y - 0.02, z + 0.03), shutters, bevel=0)
+            for low in (0.12, 0.56):
+                m.tile((0.3, height * 0.3), (at, y + height * (low + 0.15), z + 0.058), "white", tone=0.8, turn=(90, 0, 0))
+    m.part = "Glass"
+    m.tile((width - 0.1, height - 0.1), (x, y + height / 2, z - 0.04), "blue_light", turn=(90, 0, 0))
+    m.part = before
+
+
+def home_door(m, pos, width=1.1, height=2.1, color="wood", trim="white", glass=True):
+    """Drzwi wejściowe w licu ściany z futryną, klamką i okienkiem. Wchodzą na 0.1 w ścianę, więc otwór nie jest potrzebny."""
+    x, y, z = pos
+    frame(m, width + 0.2, height + 0.1, (x, y, z + 0.02), trim, thick=0.1, depth=0.14, bevel=0, sill=False)
+    # Skrzydło wystaje przed cokół domu, inaczej dół drzwi migocze.
+    z += 0.03
+    m.box((width, height, 0.08), (x, y, z), color, bevel=0)
+    m.box((width * 0.72, height * 0.3, 0.05), (x, y + height * 0.08, z + 0.03), color, bevel=0.02)
+    if glass:
+        m.box((width * 0.72, height * 0.42, 0.04), (x, y + height * 0.48, z + 0.03), trim, bevel=0)
+        m.tile((width * 0.6, height * 0.36), (x, y + height * 0.69, z + 0.055), "sky", tone=0.4, turn=(90, 0, 0))
+    else:
+        m.box((width * 0.72, height * 0.42, 0.05), (x, y + height * 0.48, z + 0.03), color, bevel=0.02)
+    m.rod((x + width * 0.4, y + height * 0.47, z + 0.09), (x + width * 0.28, y + height * 0.47, z + 0.09), 0.02, "gold", sides=5)
+
+
+def steps(m, pos, width, count=2, rise=0.09, tread=0.32, color="concrete"):
+    """Niskie schodki przed drzwiami, najwyższy przy ścianie w `pos`. Nie mają kolizji, więc nie mogą być wysokie."""
+    x, y, z = pos
+    for i in range(count):
+        deep = tread * (count - i)
+        m.box((width + 0.3 * (count - 1 - i), rise, deep), (x, y + i * rise, z + deep / 2), color, bevel=0.015)
+
+
+def satellite_dish(m, pos, size=0.42, turn=(0, 0, 0)):
+    """Talerz na ścianie. Patrzy na południe, bo tam jest satelita, a nie tam, gdzie ładniej."""
+    with m.at(pos, turn):
+        m.rod((0, -0.15, 0), (0, 0, 0.25), 0.025, "metal_dark", sides=4)
+        with m.at((0, 0, 0.27), (62, 0, 0)):
+            m.lathe([(size * 0.25, 0), (size * 0.75, 0.05), (size, 0.14), (size * 0.93, 0.15), (size * 0.3, 0.05), (0, 0.04)],
+                    (0, 0, 0), "metal_light", sides=12)
+            m.rod((0, 0.04, size * 0.7), (0, size * 0.95, 0), 0.014, "metal_dark", sides=3)
+            m.box((0.1, 0.12, 0.1), (0, size * 0.9, 0), "grey_dark", bevel=0)
+
+
+def blocks(m, width, height, pos, color="block", mortar="block_dark", rows=None):
+    """Lico z gołych pustaków: ciemna fuga i cegły w wiązaniu. Leży na ścianie, przodem do +Z."""
+    x, y, z = pos
+    rows = rows or round(height / 0.36)
+    tall = height / rows
+    count = round(width / 0.72)
+    wide = width / count
+    m.tile((width, height), (x, y + height / 2, z), mortar, tone=0.5, turn=(90, 0, 0))
+    for row in range(rows):
+        shift = 0.5 if row % 2 else 0.0
+        for i in range(count + (1 if row % 2 else 0)):
+            left = max(-width / 2, -width / 2 + (i - shift) * wide)
+            right = min(width / 2, -width / 2 + (i + 1 - shift) * wide)
+            if right - left > 0.05:
+                m.tile((right - left - 0.05, tall - 0.05), (x + (left + right) / 2, y + (row + 0.5) * tall, z + 0.008), color,
+                       tone=0.62 + m.random.uniform(-0.22, 0.22), turn=(90, 0, 0))
+
+
+def path(m, color="concrete", start=4.75, end=7.9, width=1.3):
+    """Ścieżka z nierównych płyt od drzwi do furtki."""
+    rows = 4
+    deep = (end - start) / rows
+    for row in range(rows):
+        split = m.random.uniform(-0.16, 0.16)
+        for left, right in ((-width / 2, split), (split, width / 2)):
+            m.tile((right - left - 0.06, deep - 0.08), ((left + right) / 2, 0.02, start + (row + 0.5) * deep), color,
+                   tone=0.6 + m.random.uniform(-0.2, 0.25), turn=(0, m.random.uniform(-3, 3), 0))

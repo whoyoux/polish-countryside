@@ -59,6 +59,8 @@ COLORS = [
     # towar, te same kolory co rysunki w sklepie (product_art.gd)
     ("can_orange", "e8762b"), ("can_green", "3f9a4c"), ("can_red", "d0342c"), ("can_yellow", "e9b52a"), ("can_blue", "2f74c0"),
     ("can_green_dark", "24642f"), ("mustard_dark", "6b4300"), ("glass_clear", "b4d3e2"), ("crust", "a8652a"), ("sausage", "b34a32"),
+    # domy: biel, którą gra maluje na kolor z tabeli, pustaki, okno nocą
+    ("tint", "ffffff"), ("block", "b8aa9b"), ("block_dark", "94867a"), ("window_light", "ffd46b"),
 ]
 
 INDEX = {name: i for i, (name, _) in enumerate(COLORS)}

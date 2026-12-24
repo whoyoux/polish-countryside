@@ -187,6 +187,28 @@ class Model:
             vert.co = Vector((math.sin(angle) * out + math.cos(angle) * along, vert.co.y, math.cos(angle) * out - math.sin(angle) * along))
         self._add(mesh, pos, turn, color, 0.0, 1, closed=False, tone=0.8, ordered=True)
 
+    def flat(self, outline, pos, color):
+        """Sam przód płaskiego kształtu, widoczny od +Z: firanka, plama. Tańszy od `prism`, bo nie ma grubości."""
+        mesh = bmesh.new()
+        turned = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(outline, outline[1:] + outline[:1])) > 0
+        mesh.faces.new([mesh.verts.new((x, y, 0)) for x, y in (outline if turned else outline[::-1])])
+        self._add(mesh, pos, (0, 0, 0), color, 0.0, 1, closed=False)
+
+    def ring(self, size, thick, depth, pos, color):
+        """Prostokątna rama bez pleców: okno, obraz. `pos` to środek dolnej krawędzi, a `size` wymiar z zewnątrz."""
+        mesh = bmesh.new()
+
+        def loop(shrink, z):
+            wide, low, high = size[0] / 2 - shrink, shrink, size[1] - shrink
+            return [mesh.verts.new((x, y, z)) for x, y in ((-wide, low), (wide, low), (wide, high), (-wide, high))]
+
+        rows = [loop(0, -depth / 2), loop(0, depth / 2), loop(thick, depth / 2), loop(thick, -depth / 2)]
+        for near, far in zip(rows, rows[1:]):
+            for i in range(4):
+                j = (i + 1) % 4
+                mesh.faces.new([near[i], near[j], far[j], far[i]])
+        self._add(mesh, pos, (0, 0, 0), color, 0.0, 1, closed=False)
+
     def tile(self, size, pos, color, tone=0.75, turn=(0, 0, 0)):
         """Sam prostokąt widoczny z góry, dwa trójkąty: kafel, płyta chodnika, a z `turn=(90, 0, 0)` cegła na ścianie.
         `tone` od 0 do 1 rozjaśnia go w ramach koloru."""

@@ -2,6 +2,7 @@ extends RefCounted
 ## Proste klocki, z których składa się wieś. Pozycja to zawsze środek podstawy.
 
 static var _materials := {}
+static var _tints := {}
 static var _sign_font: FontVariation
 
 
@@ -146,6 +147,17 @@ static func many_models(parent: Node3D, path: String, transforms: Array[Transfor
 			placed.append(place * part.transform)
 		many(parent, part.mesh, placed)
 	sample.free()
+
+
+## Maluje czesc modelu na podany kolor. W modelu musi byc zrobiona z koloru "tint", wtedy gradient zostaje.
+static func tint(model: Node3D, part: String, color: Color) -> void:
+	for node: Node in model.find_children(part + "*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		if not _tints.has(color):
+			var mat := piece.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+			mat.albedo_color = color
+			_tints[color] = mat
+		piece.material_override = _tints[color]
 
 
 static func _mesh(parent: Node3D, mesh: Mesh, center: Vector3, color: Color) -> MeshInstance3D:

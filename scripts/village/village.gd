@@ -62,20 +62,20 @@ const PEOPLE: Array[Array] = [
 	[&"jadzia", Vector3(-5.2, 0, 5.2), 200.0],
 ]
 
-## Pozycja, obrót, kolor ścian, kolor dachu.
+## Pozycja, obrót, kolor ścian, kolor dachu, model (buildings/house_...) i płot (props/fence_...).
 const HOUSES: Array[Array] = [
-	[Vector3(-52, 0, -13), 0.0, Color("d9c08a"), Color("8c3f2c")],
-	[Vector3(-34, 0, -13), 0.0, Color("b9b7ae"), Color("4d4a48")],
-	[Vector3(22, 0, -13), 0.0, Color("c98f6b"), Color("6b3427")],
-	[Vector3(40, 0, -13), 0.0, Color("a9bf9a"), Color("4d4a48")],
-	[Vector3(56, 0, -13), 0.0, Color("e0d6bd"), Color("8c3f2c")],
-	[Vector3(-54, 0, 13), 180.0, Color("c7cbd0"), Color("6b3427")],
-	[Vector3(-36, 0, 13), 180.0, Color("d8a9a0"), Color("4d4a48")],
-	[Vector3(-19, 0, 13), 180.0, Color("d9c08a"), Color("6b3427")],
-	[Vector3(30, 0, 13), 180.0, Color("b9b7ae"), Color("8c3f2c")],
-	[Vector3(49, 0, 13), 180.0, Color("d6c9a5"), Color("4d4a48")],
-	[Vector3(-10, 0, -32), 90.0, Color("c98f6b"), Color("4d4a48")],
-	[Vector3(14, 0, -32), -90.0, Color("a9bf9a"), Color("8c3f2c")],
+	[Vector3(-52, 0, -13), 0.0, Color("d9c08a"), Color("8c3f2c"), "plaster", "wood"],
+	[Vector3(-34, 0, -13), 0.0, Color("b9b7ae"), Color("4d4a48"), "cube", "mesh"],
+	[Vector3(22, 0, -13), 0.0, Color("c98f6b"), Color("6b3427"), "annex", "concrete"],
+	[Vector3(40, 0, -13), 0.0, Color("a9bf9a"), Color("4d4a48"), "wood", "wood"],
+	[Vector3(56, 0, -13), 0.0, Color("e0d6bd"), Color("8c3f2c"), "gable", "mesh"],
+	[Vector3(-54, 0, 13), 180.0, Color("c7cbd0"), Color("6b3427"), "block", "concrete"],
+	[Vector3(-36, 0, 13), 180.0, Color("d8a9a0"), Color("4d4a48"), "gable", "concrete"],
+	[Vector3(-19, 0, 13), 180.0, Color("d9c08a"), Color("6b3427"), "cube", "wood"],
+	[Vector3(30, 0, 13), 180.0, Color("b9b7ae"), Color("8c3f2c"), "block", "mesh"],
+	[Vector3(49, 0, 13), 180.0, Color("d6c9a5"), Color("4d4a48"), "annex", "mesh"],
+	[Vector3(-10, 0, -32), 90.0, Color("c98f6b"), Color("4d4a48"), "wood", "wood"],
+	[Vector3(14, 0, -32), -90.0, Color("a9bf9a"), Color("8c3f2c"), "plaster", "concrete"],
 ]
 
 const BINS: Array[Vector3] = [
@@ -204,29 +204,34 @@ func _build_ground() -> void:
 func _build_house(index: int) -> void:
 	var data := HOUSES[index]
 	var house := B.group(self, "House%d" % (index + 1), data[0], data[1])
-	var light := B.group(house, "Light", Vector3.ZERO)
+	var model := B.model(house, "buildings/house_%s" % data[4], Vector3.ZERO)
+	B.tint(model, "Walls", data[2])
+	B.tint(model, "Roof", data[3])
+	B.solid(house, Vector3(9, 3.2, 8), Vector3.ZERO)
+	var light := model.get_node("LightWindows") as Node3D
 	light.add_to_group("house_light")
 	light.visible = false
 	for spot in YARD_SCRAP:
 		_marker(house, "Scrap", spot, "scrap_spot").set_meta("house", index)
-	var walls: Color = data[2]
-	B.box(house, Vector3(9, 3.2, 8), Vector3.ZERO, walls)
-	B.roof(house, Vector3(9.8, 2.8, 9), Vector3(0, 3.2, 0), data[3])
-	B.box(house, Vector3(0.7, 1.6, 0.7), Vector3(2.5, 4.8, -1.2), Color("7d4a3a"), false)
-	B.box(house, Vector3(1.1, 2.1, 0.1), Vector3(0, 0, 4.03), WOOD, false)
-	for x: float in [-2.8, 2.8]:
-		for z: float in [4.02, -4.02]:
-			B.box(house, Vector3(1.5, 1.4, 0.06), Vector3(x, 0.95, z), WHITE, false)
-			B.box(house, Vector3(1.2, 1.1, 0.1), Vector3(x, 1.1, z), GLASS, false)
-			B.glow(light, Vector3(1.22, 1.12, 0.14), Vector3(x, 1.1, z), Color("ffd46b"))
-	# Płot z furtką na wprost drzwi.
+	# Płot z furtką na wprost drzwi. Furtka jest zawsze otwarta i oparta o płot od środka.
 	for x: float in [-4.25, 4.25]:
-		B.box(house, Vector3(6.0, 0.12, 0.08), Vector3(x, 0.75, 8), WOOD, false)
-		for i in 13:
-			B.box(house, Vector3(0.14, 1.0, 0.06), Vector3(x - 3.0 + i * 0.5, 0, 8.05), WOOD, false)
-		var shape := BoxShape3D.new()
-		shape.size = Vector3(6.1, 1.0, 0.15)
-		B.collider(house, shape, Vector3(x, 0.5, 8))
+		_fence_line(house, data[5], Vector3(x - 3.0, 0, 8), Vector3(x + 3.0, 0, 8))
+		B.solid(house, Vector3(6.1, 1.0, 0.15), Vector3(x, 0, 8))
+	B.model(house, "props/gate_wood" if data[5] == "wood" else "props/gate_iron", Vector3(1.32, 0, 7.84), 4.0)
+	var mailbox := B.model(house, "props/mailbox", Vector3(-1.5, 0, 8.14))
+	B.sign_text(mailbox, str(index + 1), Vector3(0, 1.13, 0.125), 0.17, Color.WHITE)
+
+
+## Sam wyglad plotu, z dwumetrowych przesel dopasowanych do dlugosci. `kind` to props/fence_...
+func _fence_line(parent: Node3D, kind: String, from: Vector3, to: Vector3) -> void:
+	var length := from.distance_to(to)
+	var count := maxi(1, roundi(length / 2.0))
+	var along := (to - from) / length
+	var turn := Basis(along * (length / count / 2.0), Vector3.UP, along.cross(Vector3.UP))
+	var places: Array[Transform3D] = []
+	for i in count:
+		places.append(Transform3D(turn, from + along * length * (i + 0.5) / count))
+	B.many_models(parent, "props/fence_%s" % kind, places)
 
 
 func _build_shop(pos: Vector3) -> void:
@@ -513,16 +518,13 @@ func _build_dog_yard() -> void:
 	B.sign_text(sign_plate, "WŁAŚCICIEL GORSZY", Vector3(0, -0.12, 0), 0.09, Color("2b2b2b"))
 
 
-## Prosty plot wzdluz jednej z osi.
+## Plot z siatki wzdluz jednej z osi, razem z kolizja.
 func _fence(parent: Node3D, from: Vector2, to: Vector2) -> void:
 	var length := from.distance_to(to)
-	var fence := B.group(parent, "Fence", Vector3(from.x, 0, from.y), -rad_to_deg((to - from).angle()))
-	B.box(fence, Vector3(length, 0.12, 0.08), Vector3(length / 2.0, 0.75, 0), WOOD, false)
-	for i in int(length / 0.5) + 1:
-		B.box(fence, Vector3(0.14, 1.0, 0.06), Vector3(i * 0.5, 0, 0.05), WOOD, false)
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(length, 1.0, 0.15)
-	B.collider(fence, shape, Vector3(length / 2.0, 0.5, 0))
+	var start := Vector3(from.x, 0, from.y)
+	_fence_line(parent, "mesh", start, Vector3(to.x, 0, to.y))
+	var fence := B.group(parent, "Fence", start, -rad_to_deg((to - from).angle()))
+	B.solid(fence, Vector3(length, 1.0, 0.15), Vector3(length / 2.0, 0, 0))
 
 
 func _build_shrine(pos: Vector3) -> void:

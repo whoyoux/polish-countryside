@@ -48,6 +48,8 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 | `m.shell(rings, pos, color, arc)` | Płat leżący na takiej bryle: fartuch, włosy, klapa kurtki |
 | `m.prism(outline, depth, pos, color)` | Płaski kształt o dowolnym obrysie: szczyt domu, łuk, ząbek markizy |
 | `m.tile(size, pos, color, tone, turn)` | Prostokąt z dwóch trójkątów: kafel, płyta chodnika, cegła na ścianie |
+| `m.flat(outline, pos, color)` | Płaski kształt o dowolnym obrysie, bez boków: firanka, serce, okrągłe okienko |
+| `m.ring(size, thick, depth, pos, color)` | Prostokątna ramka z jednego kawałka, tańsza niż cztery deski |
 | `m.wrap(outline, pos, radius, sides, color)` | Naklejka na walcu: etykieta, znaczek. Promień i liczba boków takie jak w bryle pod spodem |
 | `with m.at(pos, turn):` | Klocki w środku stoją w nowym układzie: okno na bocznej ścianie, krzywy szyld |
 | `with m.shade(low, high):` | Jeden gradient na kilka klocków, żeby ściana z kawałków nie miała widocznych łączeń |
@@ -57,7 +59,7 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 
 ## Budynki
 
-Gotowe części są w `parts.py`, a wzorem jest `buildings/shop.py`. Wszystkie budują przodem do +Z, na inną ścianę przestawia je `m.at`.
+Gotowe części są w `parts.py`, a wzorem są `buildings/shop.py` (z wnętrzem) i `buildings/house_gable.py` (sam dom). Wszystkie budują przodem do +Z, na inną ścianę przestawia je `m.at`.
 
 | Część | Co robi |
 |---|---|
@@ -65,9 +67,15 @@ Gotowe części są w `parts.py`, a wzorem jest `buildings/shop.py`. Wszystkie b
 | `parts.window`, `parts.frame`, `parts.sun_grille` | Okno z szybą i parapetem, sama rama, krata w słoneczko |
 | `parts.awning`, `parts.downpipe`, `parts.bare_brick` | Markiza w pasy, rynna, dziura w tynku z cegłami |
 | `parts.tiles`, `parts.planks` | Podłoga z kafli albo płyt, boazeria i drzwi z desek |
+| `parts.gable_roof`, `parts.gables` | Dach dwuspadowy z blachy, eternitu, dachówki albo gontu (`kind`) i szczyty, gładkie albo z desek |
+| `parts.home_window`, `parts.home_door`, `parts.steps` | Okno z firankami, kwiatami i okiennicami, drzwi, schodki. Okno samo dokłada światło do `LightWindows` |
+| `parts.chimney`, `parts.gutter`, `parts.antenna`, `parts.satellite_dish` | Komin, rynna pod okapem, antena i talerz |
+| `parts.blocks`, `parts.path` | Ściana z gołych pustaków, płyty od furtki do drzwi |
 | `parts.crate`, `parts.bottle` | Skrzynka na piwo i góra butelki |
 
 - **Kolizje:** otwory w modelu muszą pasować do brył w `village.gd`, bo model ich nie zmienia.
+- **Kolor z gry:** części `Walls` i `Roof` zbuduj z koloru `tint`, a gra pomaluje je przez `B.tint(model, "Walls", kolor)`. Dzięki temu jeden model daje domy w różnych kolorach.
+- **Domy** wybiera tabela `HOUSES` w `village.gd`: miejsce, kolor ścian i dachu, model i płot. Nowy dom musi mieć 9 na 8 metrów, drzwi na środku frontu i część `LightWindows`.
 - **Wnętrze** to osobny model (`shop_inside`), a meble i sprzęty to osobne pliki w `props`. Każdy ma wtedy własny limit trójkątów.
 - **Prętom, których końce chowają się w czymś innym, daj `caps=False`.** Cienki pręt ma wtedy o jedną trzecią trójkątów mniej.
 
