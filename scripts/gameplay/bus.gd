@@ -1,12 +1,12 @@
 class_name Bus
 extends LifeModule
-## PKS, ktory trzy razy dziennie przejezdza przez wies. Jadacy na wschod staje na przystanku, a na zachod tylko trabi.
-## Polozenie wynika z godziny, wiec kazda kopia gry liczy je sama. Kto stoi na drodze, ten leci daleko,
+## PKS: rano i po poludniu zabiera na wschod, do miasta, a po kilku godzinach wraca i wysadza po drugiej stronie drogi.
+## Kto wsiada i co robi w miescie, pilnuje BusTrip. Polozenie wynika z godziny, wiec kazda kopia gry liczy je sama. Kto stoi na drodze, ten leci daleko,
 ## ale nic nie traci. O potraceniu decyduje gospodarz.
 
 const B := preload("res://scripts/village/builder.gd")
 
-## [godzina, kierunek]: 1 to na wschod, z postojem.
+## [godzina, kierunek]: 1 to na wschod, do miasta. Po kazdym takim kursie jest powrotny.
 const RUNS: Array[Array] = [[9.0, 1.0], [13.5, -1.0], [17.0, 1.0], [20.6, -1.0]]
 const FAR := 137.0
 const STOP_X := 11.0
@@ -79,31 +79,53 @@ static func _until_stop(since: float, goal: float) -> float:
 	return goal - BRAKE + SPEED * braking - SPEED * SPEED / (4.0 * BRAKE) * braking * braking
 
 
+## Tyle sekund trwa przejazd tych metrow razem z hamowaniem.
+static func _seconds_to(goal: float) -> float:
+	return (goal - BRAKE) / SPEED + 2.0 * BRAKE / SPEED
+
+
+## Sekundy dnia, o ktorych ten kurs staje na przystanku i z niego odjezdza.
+static func stands(run: int) -> Vector2:
+	var arrives := Train.seconds_at(RUNS[run][0]) + _seconds_to(FAR + STOP_X * RUNS[run][1])
+	return Vector2(arrives, arrives + DWELL)
+
+
+## Sekunda dnia, o ktorej ten kurs znika za wsia.
+static func ends(run: int) -> float:
+	return stands(run).y + _seconds_to(FAR - STOP_X * RUNS[run][1])
+
+
 ## [numer kursu, x, predkosc, kierunek] o tej sekundzie dnia. Numer -1, gdy autobusu nie ma.
 func where(time: float) -> Array:
 	for i in RUNS.size():
-		var since := time - Train.seconds_at(RUNS[i][0])
+		if time < Train.seconds_at(RUNS[i][0]) or time >= ends(i):
+			continue
 		var way: float = RUNS[i][1]
-		if since < 0.0:
-			continue
-		if way < 0.0:
-			if since < FAR * 2.0 / SPEED:
-				return [i, FAR - since * SPEED, SPEED, way]
-			continue
-		var goal := FAR + STOP_X
-		var arrive := (goal - BRAKE) / SPEED + 2.0 * BRAKE / SPEED
-		var rest := FAR - STOP_X
-		if since < arrive:
+		var stop := stands(i)
+		if time < stop.x:
+			var goal := FAR + STOP_X * way
+			var since := time - Train.seconds_at(RUNS[i][0])
 			var at := _until_stop(since, goal)
-			return [i, at - FAR, (_until_stop(since + 0.05, goal) - at) / 0.05, way]
-		if since < arrive + DWELL:
+			return [i, (at - FAR) * way, (_until_stop(since + 0.05, goal) - at) / 0.05, way]
+		if time < stop.y:
 			return [i, STOP_X, 0.0, way]
 		# Ruszanie to hamowanie puszczone od tylu.
-		var left := (rest - BRAKE) / SPEED + 2.0 * BRAKE / SPEED - (since - arrive - DWELL)
-		if left > 0.0:
-			var at := _until_stop(left, rest)
-			return [i, FAR - at, (_until_stop(left + 0.05, rest) - at) / 0.05, way]
+		var rest := FAR - STOP_X * way
+		var left := ends(i) - time
+		var at := _until_stop(left, rest)
+		return [i, (FAR - at) * way, (_until_stop(left + 0.05, rest) - at) / 0.05, way]
 	return [-1, -FAR, 0.0, 1.0]
+
+
+## Numer kursu do miasta, ktory wlasnie stoi z otwartymi drzwiami, albo -1.
+func boarding(time: float) -> int:
+	var now := where(time)
+	return now[0] if now[3] > 0.0 and now[2] == 0.0 else -1
+
+
+## Miejsce w autobusie (os Z do przodu, drzwi po stronie -X) w swiecie. `smooth` liczy je miedzy krokami fizyki, do rysowania.
+func seat(place: Vector3, smooth := false) -> Vector3:
+	return (_model.get_global_transform_interpolated() if smooth else _model.global_transform) * place
 
 
 func _physics_process(delta: float) -> void:
@@ -112,7 +134,9 @@ func _physics_process(delta: float) -> void:
 		_run = now[0]
 		_hit.clear()
 		if _run >= 0:
-			_sign.text = "BŁOTNICA" if now[3] > 0.0 else "ZJAZD"
+			_sign.text = "MIASTO" if now[3] > 0.0 else "BŁOTNICA"
+			if now[3] > 0.0:
+				life.subtitle.emit("", "PKS do miasta podjeżdża na przystanek! Przodem z biletem, tyłem na gapę.")
 	_model.visible = _run >= 0
 	speed = now[2]
 	_solid.set_deferred("disabled", _run < 0 or speed > 0.4)
@@ -139,7 +163,7 @@ func _run_over(way: float) -> void:
 	for player: Player in life.world.players():
 		var peer := player.peer_id
 		var to := player.global_position - _model.position
-		if _hit.has(peer) or absf(to.z) > HALF_WIDTH + 0.35 or absf(to.x) > LENGTH / 2.0 + 0.4 or to.y > 2.5:
+		if _hit.has(peer) or life.trip.is_away(peer) or absf(to.z) > HALF_WIDTH + 0.35 or absf(to.x) > LENGTH / 2.0 + 0.4 or to.y > 2.5:
 			continue
 		var side := 1.0 if to.z >= 0.0 else -1.0
 		if life.slapstick.run_over(peer, Vector3(PUSH.x * way, PUSH.y, PUSH.z * side) * clampf(speed / SPEED, 0.4, 1.0)):
@@ -156,6 +180,8 @@ func _sound(delta: float, way: float) -> void:
 	if _horn_in > 0.0 or speed < 4.0:
 		return
 	for player: Player in life.world.players():
+		if life.trip.is_away(player.peer_id):
+			continue
 		var ahead := (player.global_position.x - _model.position.x) * way
 		if ahead > 0.0 and ahead < WARN * 1.9 and absf(player.global_position.z - _model.position.z) < 2.0:
 			_horn_in = 2.2

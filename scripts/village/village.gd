@@ -447,9 +447,9 @@ func _build_bus_stop(pos: Vector3) -> void:
 	B.solid(post, Vector3(0.1, 2.9, 0.1), Vector3(0, 0, -0.03))
 	B.sign_text(post, "PKS", Vector3(0, 2.35, 0.04), 0.12, Color.WHITE)
 	B.sign_text(post, "ODJAZDY", Vector3(0, 1.76, 0.052), 0.14, Color("2b2b2b"))
-	var times := B.sign_text(post, "MIASTO 5:40\nMIASTO 5:45\nPOTEM JUTRO", Vector3(0, 1.46, 0.05), 0.13, Color("2b2b2b"))
+	var times := B.sign_text(post, "MIASTO 9:00\nMIASTO 17:00\nPOTEM JUTRO", Vector3(0, 1.46, 0.05), 0.13, Color("2b2b2b"))
 	times.line_spacing = -10.0
-	B.sign_text(post, "Z PUSZKAMI NIE ZABIERAMY", Vector3(-0.04, 1.15, 0.05), 0.053, MAGDA_RED)
+	B.sign_text(post, "WÓZEK PŁACI JAK CZŁOWIEK", Vector3(-0.04, 1.15, 0.05), 0.053, MAGDA_RED)
 
 
 func _build_church(pos: Vector3) -> void:

@@ -123,6 +123,8 @@ var lying := false
 var carrying := false
 ## Pcha wozek przed soba. Ustawia Cart.
 var pushing := false
+## Siedzi w autobusie. Ustawia BusTrip.
+var in_bus := false
 ## Siedzi na traktorze: nie bierze rzeczy z ziemi, a oczy ma nizej. Ustawia Tractor.
 var seated := false
 ## Do kiedy trwa wywrotka (GameClock). Zaczyna ja Slapstick.
@@ -449,7 +451,7 @@ func _aim() -> Vector3:
 func _update_interaction() -> void:
 	focus = null
 	hints = []
-	if items == null or not _has_control() or is_fallen() or seated:
+	if items == null or not _has_control() or is_fallen() or seated or in_bus:
 		_show_place(null)
 		return
 	var held := items.held_by(peer_id)
@@ -933,7 +935,7 @@ func _update_steps(delta: float) -> void:
 		_last_feet = feet
 	var moved := Vector2(feet.x - _last_feet.x, feet.z - _last_feet.z).length()
 	_last_feet = feet
-	if moved > SNAP_DISTANCE:
+	if moved > SNAP_DISTANCE or seated or in_bus:
 		return
 	var gain := (OWN_STEP_DB if is_local else 0.0) + (CROUCH_STEP_DB if crouch_amount > 0.5 else 0.0)
 	if not on_floor:
@@ -1014,6 +1016,8 @@ func _update_animation() -> void:
 	var wanted := "Idle"
 	if lying:
 		wanted = "Lie_Idle"
+	elif in_bus:
+		wanted = "Sit_Chair_Idle"
 	elif gesture == &"sit" or seated:
 		wanted = "Sit_Floor_Idle"
 	elif not on_floor:

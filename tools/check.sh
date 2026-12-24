@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sprawdza gre bez okna, bez dzwieku i bez Steama: importuje projekt, laduje wszystkie skrypty i sceny,
-# a potem w kilku turach rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests, theft, law, officer, dispute, cart, event, living, crew, trade, season, outskirts, intro, slapstick, gestures, traffic, shift, tractor, chores) i wszystkie skrypty
+# a potem w kilku turach rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests, theft, law, officer, dispute, cart, event, town, living, crew, trade, season, outskirts, intro, slapstick, gestures, traffic, shift, tractor, chores) i wszystkie skrypty
 # tests/*/test_*.gd. Uruchom przed kazdym pushem.
 # Uzycie: tools/check.sh [sciezka do Godota]
 set -euo pipefail
@@ -28,14 +28,14 @@ if [ ! -f .godot/global_script_class_cache.cfg ] || grep -E "SCRIPT ERROR|Parse 
 	exit 1
 fi
 
-tests=(load solo net join lost life trouble quests theft law officer dispute cart event living crew trade season outskirts intro slapstick gestures traffic shift tractor chores)
+tests=(load solo net join lost life trouble quests theft law officer dispute cart event town living crew trade season outskirts intro slapstick gestures traffic shift tractor chores)
 pids=()
 port=$((24600 + RANDOM % 300 * 32))
 # Test sieciowy to trzy albo cztery kopie gry. Wszystkie naraz potrafia zadlawic komputer i wtedy zawodza
 # przez sam brak czasu, wiec kolejna tura czeka na koniec poprzedniej. Tu sa numery testow, od ktorych zaczynaja sie nastepne.
 second_wave=6
 third_wave=10
-fourth_wave=14
+fourth_wave=15
 for i in "${!tests[@]}"; do
 	if [ "$i" -eq "$second_wave" ] || [ "$i" -eq "$third_wave" ] || [ "$i" -eq "$fourth_wave" ]; then
 		for pid in "${pids[@]}"; do

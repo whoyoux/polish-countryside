@@ -60,6 +60,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/village/yards.gd` | Podwórka: co stoi przy którym domu i jakie ma kolizje |
 | `scripts/gameplay/odd_jobs.gd` | Fuchy przy tablicy sołtysa: płot, łąka i gnój, wspólna robota, jakość z paska i podział zapłaty |
 | `scripts/gameplay/babble.gd` | Głosy mieszkańców (`Babble`). Każda kwestia z `life.subtitle` z imieniem postaci sama dostaje bełkot, który słyszą też inni. Nowa postać potrzebuje wpisu w `VOICES` |
+| `scripts/gameplay/bus_trip.gd`, `town_rules.gd` | Kurs PKS-em do miasta: wsiadanie, jazda, kanar i powrót (`BusTrip`, `LifeModule`) oraz ceny i zajęcia w mieście bez sieci (`town_rules.gd`). Ekran miasta to `scripts/ui/town_menu.gd` |
 | `scripts/gameplay/scratch_card.gd`, `scratching.gd` | Zdrapki u Magdy: szanse, cena i wypłata bez sieci (`scratch_card.gd`) oraz zakup przez sieć i kartonik w rękach kumpla (`Scratching`, `LifeModule`) |
 | `scripts/ui/scratch_menu.gd`, `parts/scratch_foil.gd` | Ekran zdrapki, otwiera się sam, gdy gracz ma niezdrapaną (`ScratchMenu`), i srebrna farba schodząca pod kursorem (`ScratchFoil`) |
 | `scripts/gameplay/chronicle_rules.gd`, `chronicle.gd` | Kronika wsi: tytuły za uczynki (`chronicle_rules.gd`) i rozsyłanie ich przez gospodarza (`Chronicle`, `LifeModule`). Stronę w gazetce rysują `parts/chronicle_page.gd` i `parts/chronicle_table.gd` w `scripts/ui/` |
@@ -87,6 +88,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Kara od dzielnicowego:** u gospodarza `life.station.warn(peer, &"zigzag")` daje pouczenie, a trzecie jednego dnia samo zamyka gracza w izbie na 5 minut. `life.station.lock_up(peer)` zamyka od razu. Gracz w izbie ma `zul.is_jailed()`, więc `can_act()` zwraca `false`.
 - **Kradzież, którą ktoś może zobaczyć:** u gospodarza `life.residents.saw_crime(peer)`. Resztę (opinia, donos, dzielnicowy) robi `Residents`.
 - **Chodząca postać:** jej kolizje muszą być pominięte przy budowie dróg (`nav.build` w `Life._host_tick`), inaczej zablokuje miejsce, w którym stała na początku.
+- **Zajęcie w mieście:** wpis w `PLACES` w `town_rules.gd`, cena w `cost()`, powód odmowy w `refusal()`, wynik w `finish()`, a w `town_menu.gd` rysunek w `ART` i zdanie w `_about()`.
+- **Gracz poza wsią:** wycieczka leży w `ZulState.trip`, a `life.trip.is_away(peer)` mówi, że gracza nie ma we wsi. Kto szuka graczy po położeniu, na przykład żeby kogoś gonić, ma o to zapytać. Przez cały ten czas gracz jest też zajęty (`is_busy`).
 - **Kryjówka przed dzielnicowym:** `_cover()` w `village.gd` z rozmiarem. Kto kucnie w środku albo za nią, tego nie widać z daleka, o ile kryjówka jest wyższa niż oczy kucającego (0,95 m). Krzaki dopisuje się w `BUSHES`.
 - **Uczynek do kroniki:** u gospodarza `zul.note_deed("nazwa")`, a tytuł za niego to wpis w `TITLES` w `chronicle_rules.gd`.
 - **Ekran albo tabliczka w grze:** części z `scripts/ui/parts/` i `UiKit` (`sheet`, `badge`, `head`, `keycap`), bez własnych kolorów i czcionek. Nowy towar potrzebuje rysunku w `product_art.gd`.

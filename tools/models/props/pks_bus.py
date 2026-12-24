@@ -26,7 +26,8 @@ def body(m):
         m.box((2.0, 0.3, 9.0), (0, 0.42, 0), "metal_dark", bevel=0)
         for low, high in ((-4.6, -2.98), (-1.72, 2.12), (3.38, 4.6)):
             m.box((2.44, 0.75, high - low), (0, 0.4, (low + high) / 2), "red", bevel=0)
-        m.box((2.44, 0.5, 9.2), (0, 1.1, 0), "red", bevel=0)
+        # O włos niżej niż biały pas, bo pasażer widzi oba od środka.
+        m.box((2.44, 0.48, 9.2), (0, 1.1, 0), "red", bevel=0)
         m.box((2.46, 0.3, 9.22), (0, 1.3, 0), "white", bevel=0)
         m.box((2.44, 0.42, 9.2), (0, 2.5, 0), "white", bevel=0)
         m.box((2.44, 0.18, 9.2), (0, 2.92, 0), "white", bevel=0, top=(0.86, 0.97))
@@ -53,7 +54,8 @@ def glass(m):
     # Oparcia siedzeń i kierowca, który nie wydaje reszty: sama kierownica i kabina.
     for i in range(7):
         for turn in (0, 180):
-            plate(m, (2.0, 0.45), (0, 1.5, -3.9 + i * 0.95), "blue" if i % 3 else "wine", turn, 0.4 if turn else 0.7)
+            # Dwie strony w tym samym miejscu rzucałyby cień na siebie.
+            plate(m, (2.0, 0.45), (0, 1.5, -3.9 + i * 0.95 + (-0.03 if turn else 0.03)), "blue" if i % 3 else "wine", turn, 0.4 if turn else 0.7)
     m.tube([(0.6 + x * 0.2, 1.72 + y * 0.12, 3.95 - y * 0.12) for x, y in ((1, 0), (0.5, 0.86), (-0.5, 0.86), (-1, 0), (-0.5, -0.86), (0.5, -0.86))], 0.02, "black", sides=3, closed=True)
 
 

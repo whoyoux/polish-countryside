@@ -3269,11 +3269,11 @@ msgstr "MINUS JOLA"
 msgid "ODJAZDY"
 msgstr "DEPARTURES"
 
-msgid "MIASTO 5:40\nMIASTO 5:45\nPOTEM JUTRO"
-msgstr "TOWN 5:40\nTOWN 5:45\nTHEN: MAYBE"
+msgid "MIASTO 9:00\nMIASTO 17:00\nPOTEM JUTRO"
+msgstr "TOWN 9:00\nTOWN 17:00\nTHEN: MAYBE"
 
-msgid "Z PUSZKAMI NIE ZABIERAMY"
-msgstr "NO PASSENGERS WITH CANS"
+msgid "WÓZEK PŁACI JAK CZŁOWIEK"
+msgstr "CARTS PAY FULL FARE"
 
 msgid "DYSKOTEKA\nW REMIZIE\nSOBOTA 20:00\nBÓJKA 23:00"
 msgstr "DISCO AT THE\nFIRE STATION\nSAT 8 PM\nBRAWL 11 PM"
@@ -3311,8 +3311,8 @@ msgstr "The bus ran you over. The driver says he has a timetable."
 msgid "PKS BŁOTNICA"
 msgstr "BŁOTNICA BUS CO."
 
-msgid "ZJAZD"
-msgstr "DEPOT"
+msgid "MIASTO"
+msgstr "TOWN"
 
 # --- Zdrapki
 msgid "Zdrapka"
@@ -4220,3 +4220,184 @@ msgstr "The weather. So hot the road is sweating."
 
 msgid "Prosimy pić dużo płynów. Wiedzą państwo, jakich."
 msgstr "Please drink plenty of fluids. You know which ones."
+
+# --- PKS do miasta
+msgid "PKS do miasta podjeżdża na przystanek! Przodem z biletem, tyłem na gapę."
+msgstr "The bus to town is pulling in! Front door with a ticket, back door without."
+
+msgid "Wsiądź tyłem, na gapę"
+msgstr "Sneak in the back, no ticket"
+
+msgid "Jedź do miasta (bilet %s)"
+msgstr "Ride to town (ticket %s)"
+
+msgid "Wysiądź"
+msgstr "Get off"
+
+msgid "Wysiadasz. Kierowca pieniędzy nie oddaje, bo i po co."
+msgstr "You get off. The driver keeps the fare. Why wouldn't he?"
+
+msgid "Siadasz z tyłu i udajesz plecak."
+msgstr "You sit in the back and pretend to be a backpack."
+
+msgid "Bilet w kieszeni, miejsce przy oknie. Pełna kultura."
+msgstr "Ticket in your pocket, window seat. Pure class."
+
+msgid "Kierowca"
+msgstr "Driver"
+
+msgid "Z drobiem nie wożę. Ostatnia kura zjadła rozkład."
+msgstr "No poultry. The last hen ate the timetable."
+
+msgid "Z nieprzytomnym w wózku? To PKS, nie karetka."
+msgstr "With a passed-out friend in the cart? This is a bus, not an ambulance."
+
+msgid "Najpierw odłóż to, co niesiesz."
+msgstr "Put down whatever you're carrying first."
+
+msgid "Bez pieniędzy nie ma biletu. Tylnych drzwi nie widziałem."
+msgstr "No money, no ticket. I didn't see any back door."
+
+msgid "Błotnica Kaucyjna. Nic się nie zmieniło, i dobrze."
+msgstr "Błotnica Kaucyjna. Nothing has changed, and that's good."
+
+msgid "Do wsi podrzucił cię kombajnista. Nie pytaj, ile jechał."
+msgstr "A combine harvester gave you a lift home. Don't ask how long it took."
+
+msgid "Kanar"
+msgstr "Ticket inspector"
+
+msgid "Kontrola biletów! O, jest bilet. Oprawię sobie w ramkę."
+msgstr "Tickets, please! Oh, a real one. I'll have it framed."
+
+msgid "Na gapę i bez grosza? To od tego miejsca pieszo."
+msgstr "No ticket and no money? From here on, you walk."
+
+msgid "Plecak, który oddycha? Będzie mandat, plecaku."
+msgstr "A backpack that breathes? Here's your fine, backpack."
+
+msgid "Ktoś szturcha cię parasolką. To jeszcze nie koniec trasy."
+msgstr "Someone pokes you with an umbrella. This isn't the last stop yet."
+
+msgid "Wielkie miasto"
+msgstr "The big city"
+
+msgid "Dworzec PKS. Pachnie zapiekanką i wielkim światem."
+msgstr "The bus station. It smells of toasties and the big wide world."
+
+msgid "Skup „Eko-Grosz”"
+msgstr "“Penny” buyback"
+
+msgid "Lombard „Antyk”"
+msgstr "“Antique” pawn"
+
+msgid "Monopolowy"
+msgstr "Off-licence"
+
+msgid "Automat: hot dogi"
+msgstr "Hot dog machine"
+
+msgid "Bar „Peron”"
+msgstr "“Platform” bar"
+
+msgid "Śpiew pod dworcem"
+msgstr "Busking"
+
+msgid "Za puszki półtora raza tyle, co u Magdy."
+msgstr "Pays one and a half times what Magda does for cans."
+
+msgid "Bierze złom. Nie pyta, skąd."
+msgstr "Takes scrap. Never asks where it's from."
+
+msgid "Na wieczór. Do Magdy możesz nie zdążyć."
+msgstr "For the evening. You may not make it to Magda's."
+
+msgid "Głód −45. Bywa, że połyka monety."
+msgstr "Hunger −45. Sometimes it swallows coins."
+
+msgid "Kopnij go, odda."
+msgstr "Kick it, it'll pay up."
+
+msgid "Piwo z kija, +0,30‰."
+msgstr "Draught beer, +0.30‰."
+
+msgid "Kapelusz na ziemię i jedziesz. Drobne same wpadną."
+msgstr "Hat on the ground and off you go. The change will come."
+
+msgid "Dostaniesz"
+msgstr "You get"
+
+msgid "Płacisz"
+msgstr "You pay"
+
+msgid "Powrotny PKS o %s, za"
+msgstr "Bus home at %s, in"
+
+msgid "Wolna chwila"
+msgstr "Time to kill"
+
+msgid "Głód %d%%, w wydechu %s‰"
+msgstr "Hunger %d%%, alcohol %s‰"
+
+msgid "gapi się na tramwaj"
+msgstr "staring at a tram"
+
+msgid "Nikogo znajomego. Wielki świat bywa samotny."
+msgstr "Nobody you know. The big wide world can be lonely."
+
+msgid "Każda sprawa zajmuje czas. Na wsi dzień też biegnie dalej."
+msgstr "Every errand takes time. Back in the village the day goes on too."
+
+msgid "Najpierw się obudź."
+msgstr "Wake up first."
+
+msgid "Nie zdążysz przed PKS-em."
+msgstr "You won't make it before the bus."
+
+msgid "Nie masz ani jednej puszki."
+msgstr "You don't have a single can."
+
+msgid "Nie masz nic ze złomu."
+msgstr "You have no scrap."
+
+msgid "Flaszkę już masz."
+msgstr "You already have a bottle."
+
+msgid "Barman mówi, że już wystarczy."
+msgstr "The barman says you've had enough."
+
+msgid "Nie stać cię."
+msgstr "You can't afford it."
+
+msgid "Pani w okienku liczy dwa razy. Wyszło więcej niż u Magdy."
+msgstr "The lady at the counter counts twice. It's more than at Magda's."
+
+msgid "Pan z lupą ogląda twój złom. „Antyk” – mówi i płaci."
+msgstr "A man with a magnifying glass studies your scrap. “Antique,” he says, and pays."
+
+msgid "Flaszka z miasta. Taka sama, ale z miasta."
+msgstr "A bottle from the city. The same, but from the city."
+
+msgid "Piwo z kija, w szkle. Czujesz się jak na weselu."
+msgstr "Draught beer, in a glass. It feels like a wedding."
+
+msgid "Śpiewasz „Szła dzieweczka”. Płacą, żeby przestać."
+msgstr "You sing an old folk song. They pay you to stop."
+
+msgid "Gołębie uciekły, ludzie sypnęli drobnymi."
+msgstr "The pigeons fled, the people threw change."
+
+msgid "Ktoś wrzucił guzik. Reszta to prawdziwe pieniądze."
+msgstr "Someone threw in a button. The rest is real money."
+
+msgid "Kopiesz automat. Automat się nie boi."
+msgstr "You kick the machine. The machine isn't scared."
+
+msgid "Po kopniaku wypadły dwa hot dogi. Technika!"
+msgstr "One kick, two hot dogs. That's engineering!"
+
+msgid "Automat połknął monety i mruga. Prosi się o kopniaka."
+msgstr "The machine ate your coins and is blinking. It's asking for a kick."
+
+msgid "Hot dog letni jak sierpień. Smakuje jak zwycięstwo."
+msgstr "A lukewarm hot dog. It tastes like victory."

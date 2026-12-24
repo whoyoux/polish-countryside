@@ -325,6 +325,9 @@ func spots(player: Player) -> bool:
 
 ## Czy ktos na patrolu widzi gracza. Tak samo patrzy inspektor z gminy (Inspector).
 func sees_from(watcher: Npc, walker: Walker, player: Player, alert: bool) -> bool:
+	# W PKS-ie rzadzi kanar.
+	if life.trip.is_away(player.peer_id):
+		return false
 	var eye := walker.position + Vector3.UP * EYE_HEIGHT
 	var head := player.global_position + Vector3.UP * lerpf(Player.EYE_HEIGHT, Player.CROUCH_EYE_HEIGHT, player.crouch_amount)
 	if not OfficerRules.in_view(eye, walker.yaw, head, player.crouch_amount, alert, life.events.today.sight() * life.weather.sight()) or OfficerRules.is_covered(_covers, eye, head):

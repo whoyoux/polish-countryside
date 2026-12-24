@@ -4,7 +4,8 @@ extends CanvasLayer
 ## W grze w pojedynke pauza naprawde zatrzymuje swiat i zegar gry (GameClock). Z innymi graczami
 ## gra toczy sie dalej, a pauza tylko oddaje kursor.
 
-var is_open := false
+## Statyczne, bo pyta o to tez ekran miasta (TownMenu), ktory lezy pod pauza.
+static var is_open := false
 
 var _root: Control
 var _card: Control

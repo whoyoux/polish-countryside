@@ -40,7 +40,7 @@ func _test_timetable() -> void:
 				check(absf(now[1] - Bus.STOP_X) < 0.3, "staje przy wiacie")
 		last = now
 	check(seen.size() == Bus.RUNS.size(), "kazdy kurs sie odbywa")
-	check(stops == 2, "dwa razy dziennie staje (%d)" % stops)
+	check(stops == Bus.RUNS.size(), "za kazdym razem staje (%d)" % stops)
 	check(jumps == 0, "i nigdzie nie przeskakuje (%d)" % jumps)
 
 

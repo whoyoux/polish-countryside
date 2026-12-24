@@ -102,7 +102,7 @@ func host_tick(delta: float) -> void:
 func _look_for_debtor() -> void:
 	for player: Player in life.world.players():
 		var zul := life.zul_of(player.peer_id)
-		if zul != null and zul.can_act() and is_overdue(zul):
+		if zul != null and zul.can_act() and is_overdue(zul) and not life.trip.is_away(player.peer_id):
 			_walker = Walker.new(life.nav, DOOR)
 			_left = CHASE_SECONDS
 			life.broadcast({ "a": "son", "o": player.peer_id, "p": DOOR })

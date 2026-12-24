@@ -94,6 +94,8 @@ var debt_due := 0
 var stats := {}
 ## Kupiona i jeszcze niezdrapana zdrapka (ScratchCard.draw()) albo pusto.
 var scratch_card := {}
+## Trwajaca wycieczka PKS-em do miasta (TownRules) albo pusto.
+var trip := {}
 ## Do kroniki (ChronicleRules): co zrobił dzisiaj i od początku gry. Zostają też po „Zacznij od nowa”.
 var deeds := {}
 var game_deeds := {}
@@ -123,6 +125,7 @@ func reset() -> void:
 	debt = 0
 	debt_due = 0
 	scratch_card = {}
+	trip = {}
 	changed.emit()
 
 
@@ -329,11 +332,11 @@ func add_empties(loot: Dictionary) -> Dictionary:
 	return rest
 
 
-## Oddaje całą reklamówkę i zwraca zarobioną kwotę.
-func sell_empties() -> int:
+## Oddaje całą reklamówkę i zwraca zarobioną kwotę. `rate` to ile razy lepiej płaci skup w mieście.
+func sell_empties(rate := 1.0) -> int:
 	if not can_act():
 		return 0
-	var earned := empties_value()
+	var earned := roundi(empties_value() * rate)
 	if earned == 0:
 		return 0
 	_count("cans", empties_count())
@@ -553,10 +556,10 @@ func confiscate() -> bool:
 	return not take_cart().is_empty()
 
 
-func sell_scrap() -> int:
+func sell_scrap(rate := 1.0) -> int:
 	if not can_act():
 		return 0
-	var earned := scrap_value()
+	var earned := roundi(scrap_value() * rate)
 	_count("earned", earned)
 	note_deed("scrap", earned)
 	scrap.clear()
@@ -607,6 +610,7 @@ func to_dict() -> Dictionary:
 		"debt_due": debt_due,
 		"stats": stats.duplicate(),
 		"scratch_card": scratch_card.duplicate(true),
+		"trip": trip.duplicate(),
 		"deeds": deeds.duplicate(),
 		"game_deeds": game_deeds.duplicate(),
 	}
@@ -637,6 +641,7 @@ func from_dict(data: Dictionary) -> void:
 	debt_due = data["debt_due"]
 	stats = data["stats"].duplicate()
 	scratch_card = data["scratch_card"].duplicate(true)
+	trip = data["trip"].duplicate()
 	deeds = data["deeds"].duplicate()
 	game_deeds = data["game_deeds"].duplicate()
 	changed.emit()

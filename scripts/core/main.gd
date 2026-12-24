@@ -18,8 +18,8 @@ extends Node
 ##   --hour=8..22         godzina w grze, do zrzutow,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --show-chronicle=day (albo game), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
-##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|shift|tractor|chores|crew|trade|season|outskirts|intro|slapstick|gestures|traffic   testy z tests/game, uruchamia je tools/check.sh.
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --show-chronicle=day (albo game), --show-town=buyback (zajecie albo pusto; z --hour=9.35 jazda PKS-em), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|shift|tractor|chores|town|crew|trade|season|outskirts|intro|slapstick|gestures|traffic   testy z tests/game, uruchamia je tools/check.sh.
 
 const ChronicleRules := preload("res://scripts/gameplay/chronicle_rules.gd")
 const TESTS := "res://tests/game/%s_test.gd"
@@ -32,6 +32,7 @@ var drunk_view: DrunkView
 var life_hud: LifeHud
 var quest_hud: QuestHud
 var shop: ShopMenu
+var town_menu: TownMenu
 var dispute_hud: DisputeHud
 var dispute_menu: DisputeMenu
 var duel_hud: DuelHud
@@ -58,7 +59,7 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "shift", "tractor", "chores", "perf"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "perf"]
 	DayEvents.random_days = not args.has("test")
 	Weather.forced = int(args.get("weather", -1))
 	Slapstick.random_trips = not args.has("test")
@@ -208,6 +209,9 @@ func _on_game_started() -> void:
 		shop = ShopMenu.new()
 		shop.life = world.life
 		add_child(shop)
+		town_menu = TownMenu.new()
+		town_menu.life = world.life
+		add_child(town_menu)
 	pause = PauseMenu.new()
 	add_child(pause)
 	if world.life != null and (args.has("first-steps") or (_shows_off() and Settings.value("first_steps"))):
@@ -250,13 +254,14 @@ func _on_session_ended(message: String) -> void:
 	if _shows_off() and world != null:
 		transition.cover(true)
 		transition.reveal(false)
-	for node: Node in [first_steps, pause, shop, dispute_menu, dispute_hud, wardrobe_menu, finale_page, front_page, emote_wheel, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
+	for node: Node in [first_steps, pause, town_menu, shop, dispute_menu, dispute_hud, wardrobe_menu, finale_page, front_page, emote_wheel, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
 	pause = null
 	first_steps = null
 	shop = null
+	town_menu = null
 	dispute_menu = null
 	dispute_hud = null
 	front_page = null
@@ -320,6 +325,10 @@ func _show_states() -> void:
 		zul.scratch_card = preload("res://scripts/gameplay/scratch_card.gd").make(StringName(args["show-scratch"]), life.day)
 	if args.has("show-chronicle"):
 		front_page.show_chronicle(ChronicleRules.example(), 7, args["show-chronicle"] == "game")
+	if args.has("show-town"):
+		if not args.has("hour"):
+			life.day_cycle.time = Bus.ends(0) + 30.0
+		zul.trip = { "r": 0, "d": life.day, "t": true, "k": StringName(args["show-town"]), "u": life.day_cycle.time + 15.0, "j": false }
 	if args.has("show-jail"):
 		life.station.lock_up(Net.local_id())
 	if args.has("show-over"):

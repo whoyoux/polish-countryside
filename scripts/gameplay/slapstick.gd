@@ -152,10 +152,15 @@ func _knock_down(peer: int, push: Vector3, kicked: bool, loses := true) -> void:
 func run_over(peer: int, push: Vector3, note := "Potrącił cię PKS. Kierowca mówi, że ma rozkład.") -> bool:
 	if not _can_fall(peer):
 		return false
-	_knock_down(peer, push * 0.5, true, false)
-	life.broadcast({ "a": "hurl", "o": peer, "d": push })
+	throw(peer, push)
 	life.tell(peer, { "a": "note", "t": note })
 	return true
+
+
+## Leci jak worek kartofli, na przyklad z PKS-u za jazde bez biletu.
+func throw(peer: int, push: Vector3) -> void:
+	_knock_down(peer, push * 0.5, true, false)
+	life.broadcast({ "a": "hurl", "o": peer, "d": push })
 
 
 func _land(kick: Dictionary) -> void:

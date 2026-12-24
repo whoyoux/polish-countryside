@@ -82,6 +82,7 @@ var wedding: Wedding
 var match_day: MatchDay
 var slapstick: Slapstick
 var bus: Bus
+var trip: BusTrip
 var cat: VillageCat
 var wildlife: Wildlife
 var gestures: Gestures
@@ -158,6 +159,7 @@ func _ready() -> void:
 	wedding = _add_module(Wedding.new(), "Wedding")
 	match_day = _add_module(MatchDay.new(), "MatchDay")
 	slapstick = _add_module(Slapstick.new(), "Slapstick")
+	trip = _add_module(BusTrip.new(), "BusTrip")
 	bus = _add_module(Bus.new(), "Bus")
 	cat = _add_module(VillageCat.new(), "VillageCat")
 	wildlife = _add_module(Wildlife.new(), "Wildlife")
@@ -566,6 +568,10 @@ func player_within(point: Vector3, distance: float) -> bool:
 
 ## Po urwanym filmie budzi sie w losowym miejscu wsi.
 func _on_woke_up(peer: int) -> void:
+	if trip.is_away(peer):
+		tell(peer, { "a": "note", "t": "Ktoś szturcha cię parasolką. To jeszcze nie koniec trasy." })
+		send_zul(peer)
+		return
 	if haul.wakes_in_place(peer):
 		tell(peer, { "a": "note", "t": "Ktoś cię tu przywiózł. Masz kumpla, nie każdy ma." })
 		send_zul(peer)
