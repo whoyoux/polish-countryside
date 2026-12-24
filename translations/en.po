@@ -3972,3 +3972,6 @@ msgstr "Last game"
 
 msgid "Jeszcze nikt niczego nie dokonał. Zagraj choć jeden dzień, a kronikarz weźmie się do roboty."
 msgstr "Nobody has achieved anything yet. Play at least one day and the chronicler will get to work."
+
+msgid "STRAŻ"
+msgstr "FIRE"

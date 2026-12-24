@@ -4,8 +4,8 @@ Kolizje: maska 1.0 x 0.8 x 2.2 i buda 1.4 x 1.3 x 1.1 (places_east.gd)."""
 
 def wheel(m, x, z, radius, wide):
     side = 1 if x > 0 else -1
-    m.lathe([(radius * 0.92, 0), (radius, wide * 0.2), (radius, wide * 0.8), (radius * 0.92, wide)], (x - side * wide / 2, radius * 0.94, z), "black", sides=10, turn=(0, 0, -90 * side))
-    m.lathe([(radius * 0.58, 0), (radius * 0.5, 0.03), (radius * 0.2, 0.03), (radius * 0.16, 0.1), (0, 0.1)], (x + side * wide / 2, radius * 0.94, z), "rust", sides=7, turn=(0, 0, -90 * side), caps=False)
+    m.lathe([(radius * 0.92, 0), (radius, wide * 0.2), (radius, wide * 0.8), (radius * 0.92, wide)], (x - side * wide / 2, radius * 0.985, z), "black", sides=10, turn=(0, 0, -90 * side))
+    m.lathe([(radius * 0.58, 0), (radius * 0.5, 0.03), (radius * 0.2, 0.03), (radius * 0.16, 0.1), (0, 0.1)], (x + side * wide / 2, radius * 0.985, z), "rust", sides=7, turn=(0, 0, -90 * side), caps=False)
 
 
 def build(m):
