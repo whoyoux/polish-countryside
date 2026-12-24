@@ -109,7 +109,7 @@ static func collider(parent: Node3D, shape: Shape3D, center: Vector3) -> void:
 
 
 ## Wiele kopii jednej siatki w jednym wywołaniu rysowania. Bez koloru zostaje materiał siatki.
-static func many(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], color := Color.TRANSPARENT, shadow := true) -> void:
+static func many(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], color := Color.TRANSPARENT, shadow := true) -> MultiMeshInstance3D:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = mesh
@@ -123,19 +123,26 @@ static func many(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], col
 	if not shadow:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
+	return node
 
 
 ## Wiele kopii jednego modelu, rysowanych razem: puszki na polce, sztachety, drzewa.
-## Rzeczom plaskim jak ziemia wylacz cien, bo i tak go nie widac.
-static func many_models(parent: Node3D, path: String, transforms: Array[Transform3D], shadow := true) -> void:
+## Rzeczom plaskim jak ziemia wylacz cien, bo i tak go nie widac. Kazda czesc modelu to osobny wezel, a te
+## o nazwie "Leaves..." trafiaja do grupy "leaves", zeby dalo sie nimi ruszac na wietrze.
+static func many_models(parent: Node3D, path: String, transforms: Array[Transform3D], shadow := true) -> Array[MultiMeshInstance3D]:
+	var made: Array[MultiMeshInstance3D] = []
 	var sample := (load("res://assets/models/%s.glb" % path) as PackedScene).instantiate() as Node3D
 	for node: Node in sample.find_children("*", "MeshInstance3D", true, false):
 		var part := node as MeshInstance3D
 		var placed: Array[Transform3D] = []
 		for place in transforms:
 			placed.append(place * part.transform)
-		many(parent, part.mesh, placed, Color.TRANSPARENT, shadow)
+		var drawn := many(parent, part.mesh, placed, Color.TRANSPARENT, shadow)
+		if part.name.begins_with("Leaves"):
+			drawn.add_to_group("leaves")
+		made.append(drawn)
 	sample.free()
+	return made
 
 
 ## Maluje czesc modelu na podany kolor. W modelu musi byc zrobiona z koloru "tint", wtedy gradient zostaje.

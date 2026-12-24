@@ -32,6 +32,7 @@ const Npc := preload("res://scripts/npc/npc.gd")
 const Outskirts := preload("res://scripts/village/outskirts.gd")
 const Roadside := preload("res://scripts/village/roadside.gd")
 const Yards := preload("res://scripts/village/yards.gd")
+const Nature := preload("res://scripts/village/nature.gd")
 
 const SEED := 1410
 ## Połowa boku obszaru, po którym się chodzi. Dalej rośnie las.
@@ -145,6 +146,12 @@ const POND := Vector3(-38, 0, 42)
 const POND_RADIUS := 12.0
 const FIELD := Rect2(20, 27, 40, 32)
 
+## Podloga, klepisko i wydeptane sciezki: tu nie rosnie laka.
+const TRODDEN: Array[Rect2] = [
+	Rect2(-21, -18, 14, 14), Rect2(-0.9, -45, 5.8, 45), Rect2(0, 3, 4, 25), Rect2(-3.4, -63.5, 10.8, 19), Rect2(-5.5, 27, 16, 14),
+	Rect2(12.5, 7.5, 12, 11), Rect2(7, 5, 7, 3.5), Rect2(-5, -8.5, 4.5, 4),
+]
+
 ## Kępy krzaków. Da się w nie wejść i kucnąć, żeby zniknąć dzielnicowemu z oczu.
 const BUSHES: Array[Vector2] = [
 	Vector2(-43, -13), Vector2(-25.5, -12), Vector2(12.5, -9), Vector2(31, -13), Vector2(48, -12),
@@ -157,6 +164,9 @@ const LAUNDRY: Array[Array] = [[Vector3(-27.5, 0, -17.5), 12.0], [Vector3(30.5, 
 const BUSH_SIZE := Vector3(3.2, 1.1, 2.8)
 
 var daylight := Daylight.new()
+
+## Drzewa we wsi i poza nia (outskirts.gd). Sadzi je razem Nature.plant_trees().
+var planted_trees: Array[Dictionary] = []
 
 var _rng := RandomNumberGenerator.new()
 
@@ -185,6 +195,7 @@ func _ready() -> void:
 	_build_bushes()
 	_build_borders()
 	_place_markers()
+	_build_greenery()
 	_place_people()
 	_add_evening_lights()
 	_add_breeze()
@@ -202,9 +213,6 @@ func _build_ground() -> void:
 	B.box(ground, Vector3(side, 0.02, ROAD_WIDTH), Vector3.ZERO, ASPHALT, false)
 	B.box(ground, Vector3(4.5, 0.015, 41), Vector3(2, 0, -23.5), DIRT, false)
 	B.box(ground, Vector3(3, 0.015, 24), Vector3(2, 0, 15), DIRT, false)
-	# Staw jest płytki, da się przez niego przejść.
-	B.cylinder(ground, POND_RADIUS + 1.0, 0.02, POND, DIRT, false)
-	B.cylinder(ground, POND_RADIUS, 0.04, POND, Color("4c7280"), false)
 
 
 func _build_house(index: int) -> void:
@@ -635,18 +643,18 @@ func _build_field() -> void:
 	var field := B.group(self, "Field", Vector3.ZERO)
 	var center := FIELD.get_center()
 	B.box(field, Vector3(FIELD.size.x, 0.02, FIELD.size.y), Vector3(center.x, 0, center.y), DIRT, false)
-	var stalk := BoxMesh.new()
-	stalk.size = Vector3(0.35, 0.9, 0.12)
 	var stalks: Array[Transform3D] = []
 	for row in int(FIELD.size.y / 0.8):
 		for column in int(FIELD.size.x / 0.5):
 			var pos := Vector3(
 				FIELD.position.x + 0.25 + column * 0.5 + _rng.randf_range(-0.12, 0.12),
-				0.45,
+				0.0,
 				FIELD.position.y + 0.4 + row * 0.8 + _rng.randf_range(-0.1, 0.1))
 			var turn := Basis(Vector3.UP, _rng.randf_range(-0.6, 0.6))
 			stalks.append(Transform3D(turn.scaled(Vector3(1, _rng.randf_range(0.8, 1.1), 1)), pos))
-	B.many(field, stalk, stalks, Color("d3b257"))
+	B.many_models(field, "nature/wheat", stalks, false)
+	B.model(field, "props/scarecrow", Nature.SCARECROW, 200.0)
+	B.solid(field, Vector3(0.3, 2.0, 0.3), Nature.SCARECROW)
 	_cover(self, "FieldCover", Vector3(center.x, 0, center.y), Vector3(FIELD.size.x, 1.0, FIELD.size.y))
 
 
@@ -671,66 +679,53 @@ func _build_trees() -> void:
 		if (in_forest or i % 18 == 0) and _is_free_for_tree(spot, spots):
 			spots.append(spot)
 
-	var trunks: Array[Transform3D] = []
-	var needles: Array[Transform3D] = []
-	var birch_trunks: Array[Transform3D] = []
-	var leaves: Array[Transform3D] = []
 	var trees := B.group(self, "Trees", Vector3.ZERO)
 	var trunk_shape := CylinderShape3D.new()
 	trunk_shape.radius = 0.25
 	trunk_shape.height = 4.0
 	for spot in spots:
 		var size := _rng.randf_range(0.8, 1.4)
-		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
-		var base := Vector3(spot.x, 0, spot.y)
-		if _rng.randf() < 0.6:
-			trunks.append(Transform3D(basis, base + Vector3.UP * 1.5 * size))
-			needles.append(Transform3D(basis, base + Vector3.UP * 4.0 * size))
-			needles.append(Transform3D(basis.scaled(Vector3.ONE * 0.7), base + Vector3.UP * 5.8 * size))
-		else:
-			birch_trunks.append(Transform3D(basis, base + Vector3.UP * 1.5 * size))
-			leaves.append(Transform3D(basis, base + Vector3.UP * 4.2 * size))
-		B.collider(trees, trunk_shape, base + Vector3.UP * 2.0)
-
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.14
-	trunk.bottom_radius = 0.2
-	trunk.height = 3.0
-	trunk.radial_segments = 6
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 1.7
-	cone.height = 4.0
-	cone.radial_segments = 7
-	var crown := SphereMesh.new()
-	crown.radius = 1.5
-	crown.height = 3.8
-	crown.radial_segments = 8
-	crown.rings = 4
-	B.many(trees, trunk, trunks, Color("5b4431"))
-	B.many(trees, cone, needles, Color("3c5f3a"))
-	B.many(trees, trunk, birch_trunks, Color("dddacf"))
-	B.many(trees, crown, leaves, Color("86a34a"))
+		var turn := _rng.randf() * TAU
+		planted_trees.append({ "at": spot, "size": size, "turn": turn, "conifer": _rng.randf() < 0.6 })
+		B.collider(trees, trunk_shape, Vector3(spot.x, 2.0, spot.y))
+	var homes: Array[Vector2] = []
+	for house in HOUSES:
+		homes.append(Vector2(house[0].x, house[0].z))
+	Nature.plant_trees(trees, planted_trees, Vector2(POND.x, POND.z), homes)
 
 
 ## Bez kolizji, bo w krzaki się wchodzi.
 func _build_bushes() -> void:
 	var bushes := B.group(self, "Bushes", Vector3.ZERO)
-	var source := (load("res://assets/forest/Bush_1_A_Color1.gltf") as PackedScene).instantiate()
-	var mesh := (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-	source.free()
-	var transforms: Array[Transform3D] = []
 	for i in BUSHES.size():
-		var center := Vector3(BUSHES[i].x, 0, BUSHES[i].y)
-		# Pierścień z pustym środkiem: kucający ma oczy tuż nad liśćmi, więc widzi, kto idzie.
-		# Kąty zależą od numeru kępy, żeby każda była inna.
-		for k in 7:
-			var angle := k * TAU / 7.0 + i
-			var offset := Vector3(cos(angle) * 1.15, 0, sin(angle) * 0.95)
-			var size := 3.9 + fposmod(i * 0.37 + k * 0.61, 1.0) * 0.8
-			transforms.append(Transform3D(Basis(Vector3.UP, i * 1.7 + k * 2.1).scaled(Vector3.ONE * size), center + offset))
-		_cover(bushes, "Bush%d" % (i + 1), center, BUSH_SIZE)
-	B.many(bushes, mesh, transforms)
+		_cover(bushes, "Bush%d" % (i + 1), Vector3(BUSHES[i].x, 0, BUSHES[i].y), BUSH_SIZE)
+	Nature.build_bushes(bushes, BUSHES)
+
+
+## Na koncu, gdy wiadomo juz, gdzie leza puszki i zlom.
+func _build_greenery() -> void:
+	var loot := Nature.loot_cells(self)
+	Nature.build_pond(self, POND, POND_RADIUS, loot)
+	var side := HALF_SIZE + 3.0
+	Nature.build_meadow(self, Rect2(-HALF_SIZE, -side, HALF_SIZE * 2.0, side * 2.0), 900, loot, _is_meadow)
+	Outskirts.build_meadow(self, loot)
+
+
+## Czy w punkcie (x, z) rosnie dzika trawa, czyli nic tam nie stoi i nikt nie wydeptal.
+func _is_meadow(spot: Vector2) -> bool:
+	if absf(spot.y) < 5.4 or FIELD.grow(0.3).has_point(spot) or not Outskirts.is_clear(spot):
+		return false
+	if spot.distance_to(Vector2(POND.x, POND.z)) < POND_RADIUS + 1.4:
+		return false
+	for place in TRODDEN:
+		if place.has_point(spot):
+			return false
+	for house in HOUSES:
+		var at := Vector2(spot.x - house[0].x, spot.y - house[0].z).rotated(deg_to_rad(house[1]))
+		# Dom z obejsciem i sciezka od furtki do drzwi.
+		if absf(at.x) < 5.4 and absf(at.y) < 5.4 or absf(at.x) < 1.2 and at.y > 0.0 and at.y < 9.0:
+			return false
+	return true
 
 
 func _cover(parent: Node3D, cover_name: String, pos: Vector3, size: Vector3) -> void:

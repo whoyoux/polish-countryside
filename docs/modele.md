@@ -11,6 +11,7 @@ Każdy model powstaje ze skryptu, a w repo leży też gotowy plik. Do grania, te
 | Części budynków i drobiazgi do wielu modeli | `tools/models/parts.py` |
 | Puszki, butelki i etykiety | `tools/models/goods.py` |
 | Złom | `tools/models/junk.py` |
+| Gałęzie, korony, źdźbła i kłosy | `tools/models/plants.py` |
 | Części postaci | `tools/models/people.py` |
 | Szkielet i animacje zwierząt | `tools/models/rig.py` i skrypt zwierzęcia |
 | Szkielet i animacje ludzi | `assets/animations/people.glb` |
@@ -58,6 +59,7 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 | `m.part = "Door"` | Kolejne klocki trafią do osobnego węzła o tej nazwie, którym gra może ruszać |
 | `m.pivots["Wheel"] = (x, y, z)` | Środek obrotu osobnej części, np. oś koła. Podaj go przed jej pierwszym klockiem |
 | `m.part = "Glass"` | Przezroczysta szyba. Działa każda nazwa zaczynająca się na `Glass` |
+| `m.part = "Leaves"` | Korona, trawa, kłosy: osobny materiał, żeby gra mogła ruszać nim na wietrze. `B.many_models` dodaje takie części do grupy `leaves` |
 | `m.part = "Light"` | Świeci własnym światłem: świetlówka, okno nocą. Działa każda nazwa zaczynająca się na `Light`. Światło na otoczenie dodaje gra |
 
 ## Budynki

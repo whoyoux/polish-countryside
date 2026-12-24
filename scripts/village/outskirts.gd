@@ -11,6 +11,7 @@ extends RefCounted
 const B := preload("res://scripts/village/builder.gd")
 const West := preload("res://scripts/village/places_west.gd")
 const East := preload("res://scripts/village/places_east.gd")
+const Nature := preload("res://scripts/village/nature.gd")
 
 ## Do tylu metrow od srodka chodzi sie wzdluz drogi. W poprzek dalej obowiazuje Village.HALF_SIZE.
 const EDGE_X := 124.0
@@ -73,15 +74,11 @@ static func _grows_here(spot: Vector2) -> bool:
 		and spot.distance_to(Vector2(80, -12.5)) > 12.0 and spot.distance_to(Vector2(103, -23)) > 8.0 and spot.distance_to(Vector2(-85, -8)) > 4.0
 
 
-## Las dookola i gesty zagajnik przy wysypisku. Takie same drzewa jak we wsi.
+## Las dookola i gesty zagajnik przy wysypisku. Tu tylko miejsca i kolizje, a rysuje je wies razem ze swoimi.
 static func _build_trees(village: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var trees := B.group(village, "OutskirtsTrees", Vector3.ZERO)
-	var trunks: Array[Transform3D] = []
-	var needles: Array[Transform3D] = []
-	var birches: Array[Transform3D] = []
-	var leaves: Array[Transform3D] = []
 	var taken: Array[Vector2] = []
 	var shape := CylinderShape3D.new()
 	shape.radius = 0.25
@@ -94,35 +91,16 @@ static func _build_trees(village: Node3D) -> void:
 			continue
 		taken.append(spot)
 		var size := rng.randf_range(0.8, 1.4)
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size)
-		var base := Vector3(spot.x, 0, spot.y)
-		if rng.randf() < 0.65:
-			trunks.append(Transform3D(basis, base + Vector3.UP * 1.5 * size))
-			needles.append(Transform3D(basis, base + Vector3.UP * 4.0 * size))
-			needles.append(Transform3D(basis.scaled(Vector3.ONE * 0.7), base + Vector3.UP * 5.8 * size))
-		else:
-			birches.append(Transform3D(basis, base + Vector3.UP * 1.5 * size))
-			leaves.append(Transform3D(basis, base + Vector3.UP * 4.2 * size))
-		B.collider(trees, shape, base + Vector3.UP * 2.0)
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.14
-	trunk.bottom_radius = 0.2
-	trunk.height = 3.0
-	trunk.radial_segments = 6
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 1.7
-	cone.height = 4.0
-	cone.radial_segments = 7
-	var crown := SphereMesh.new()
-	crown.radius = 1.5
-	crown.height = 3.8
-	crown.radial_segments = 8
-	crown.rings = 4
-	B.many(trees, trunk, trunks, Color("5b4431"))
-	B.many(trees, cone, needles, Color("3c5f3a"))
-	B.many(trees, trunk, birches, Color("dddacf"))
-	B.many(trees, crown, leaves, Color("86a34a"))
+		var turn := rng.randf() * TAU
+		village.planted_trees.append({ "at": spot, "size": size, "turn": turn, "conifer": rng.randf() < 0.65 })
+		B.collider(trees, shape, Vector3(spot.x, 2.0, spot.y))
+
+
+## Laka na nowych koncach wsi. `loot` to kratki z Nature.loot_cells().
+static func build_meadow(village: Node3D, loot: Dictionary) -> void:
+	for side: float in [-1.0, 1.0]:
+		var west := OLD_EDGE if side > 0.0 else -EDGE_X
+		Nature.build_meadow(village, Rect2(west, -HALF_Z, EDGE_X - OLD_EDGE, HALF_Z * 2.0), 380, loot, _grows_here)
 
 
 ## Szalas z palet, blachy i plandeki. Meble dostawia Den, gdy ekipa je kupi.

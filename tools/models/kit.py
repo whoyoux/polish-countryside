@@ -35,7 +35,8 @@ class Model:
 
     Klocki trafiają do wybranej części (`self.part = "Drzwi"`), a każda część to w grze osobny węzeł o tej nazwie.
     Osobnych części potrzebuje tylko to, co gra ma ruszać, chować albo zapalać. Część o nazwie zaczynającej się
-    na "Glass" jest przezroczystą szybą, bez względu na podany kolor, a na "Light" świeci własnym światłem.
+    na "Glass" jest przezroczystą szybą, bez względu na podany kolor, na "Light" świeci własnym światłem, a na "Leaves"
+    ma osobny materiał, żeby gra mogła nią ruszać na wietrze.
     """
 
     def __init__(self, seed=1410):
@@ -277,12 +278,12 @@ class Model:
         """Zapisuje model. Paleta zostaje osobnym plikiem, do którego model tylko się odwołuje."""
         if self._bones and self._boneless:
             raise ValueError("część klocków postaci nie ma kości: użyj m.bone() albo m.chain() przed pierwszym klockiem")
-        materials = {"Glass": _glass_material(), "Light": _palette_material(palette_path, "Light")}
+        materials = {"Glass": _glass_material(), "Light": _palette_material(palette_path, "Light"), "Leaves": _palette_material(palette_path, "Leaves")}
         plain = _palette_material(palette_path, "Palette")
         for name, pieces in self._parts.items():
             for piece in pieces:
                 bpy.context.scene.collection.objects.link(piece)
-                piece.data.materials.append(materials.get(name[:5], plain))
+                piece.data.materials.append(next((made for start, made in materials.items() if name.startswith(start)), plain))
             with bpy.context.temp_override(active_object=pieces[0], selected_editable_objects=pieces):
                 bpy.ops.object.join()
             pieces[0].name = pieces[0].data.name = name
