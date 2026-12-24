@@ -14,6 +14,8 @@ const PANIC_SECONDS := 1.2
 ## Tyle wolnego miejsca musi miec przed soba, zeby pobiec w dana strone.
 const CLEARANCE := 1.4
 const BODY_RADIUS := 0.22
+## Dalej w strone dzialek i stacji nie ucieka, bo nikt by jej nie znalazl.
+const EDGE_X := 60.0
 const SMOOTHING := 10.0
 ## Od takiej predkosci widac, ze ucieka.
 const EXCITED_SPEED := 2.5
@@ -118,6 +120,8 @@ func _walk(wish: Vector3, length: float) -> void:
 
 ## Ile metrow wolnej drogi jest w te strone.
 func _room(direction: Vector3) -> float:
+	if absf(spot.x) > EDGE_X and direction.x * spot.x > 0.0:
+		return 0.0
 	_feeler.transform.origin = spot + Vector3.UP * (BODY_RADIUS + 0.08)
 	_feeler.motion = direction * CLEARANCE
 	return get_world_3d().direct_space_state.cast_motion(_feeler)[0] * CLEARANCE
