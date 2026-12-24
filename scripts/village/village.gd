@@ -132,6 +132,9 @@ const DOG_CANS: Array[Vector2] = [
 ]
 const STATION := Vector3(18.5, 0, 13)
 
+## Pilka do kopania, przy drodze naprzeciwko sklepu.
+const BALL := Vector3(1.5, 0.2, 6.5)
+
 const POND := Vector3(-38, 0, 42)
 const POND_RADIUS := 12.0
 const FIELD := Rect2(20, 27, 40, 32)

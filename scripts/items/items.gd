@@ -22,6 +22,8 @@ static func make(type: String) -> Item:
 	match type:
 		"crate":
 			return Crate.new()
+		"ball":
+			return Ball.new()
 	return null
 
 
@@ -138,6 +140,22 @@ func host_spawn(type: String, xf: Transform3D) -> Item:
 func host_remove(item: Item) -> void:
 	Net.send_item({ "a": "gone", "i": item.item_id })
 	_remove(item.item_id)
+
+
+## Przedmioty, ktorych nikt nie trzyma, w tej odleglosci.
+func loose_near(point: Vector3, distance: float) -> Array[Item]:
+	var found: Array[Item] = []
+	for item: Item in _items.values():
+		if not item.is_held() and item.global_position.distance_to(point) <= distance:
+			found.append(item)
+	return found
+
+
+## Kopniety przedmiot przejmuje gospodarz i to on liczy dalej jego lot.
+func host_push(item: Item, push: Vector3) -> void:
+	var xf := item.global_transform
+	item.set_released(Net.local_id(), xf, push, Vector3(push.z, 0.0, -push.x) * 1.5)
+	Net.send_item({ "a": "released", "i": item.item_id, "o": Net.local_id(), "p": xf.origin, "q": xf.basis.get_rotation_quaternion() })
 
 
 func _grant_pick(peer: int, item: Item) -> void:

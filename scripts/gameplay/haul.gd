@@ -93,6 +93,12 @@ func _drop(victim: int) -> void:
 		life.tell(carrier, { "a": "note", "t": "Kumpel śpi bezpiecznie. Babcia Jadzia już o tym wie i jest dumna." })
 
 
+## U gospodarza: wozacy sie przewrocil, wiec pasazer laduje na trawie obok.
+func tip_out(victim: int) -> void:
+	_drop(victim)
+	life.tell(victim, { "a": "note", "t": "Kierowca nie utrzymał pionu. Wysiadasz." })
+
+
 ## Dla Life: true, gdy ten gracz ma sie obudzic tam, gdzie lezy.
 func wakes_in_place(peer: int) -> bool:
 	return _dropped.erase(peer) or rides.has(peer)

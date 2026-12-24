@@ -79,6 +79,7 @@ var watchman: Watchman
 var train: Train
 var wedding: Wedding
 var match_day: MatchDay
+var slapstick: Slapstick
 var sounds: LifeSounds
 var effects: LifeEffects
 var music: LifeMusic
@@ -143,6 +144,7 @@ func _ready() -> void:
 	train = _add_module(Train.new(), "Train")
 	wedding = _add_module(Wedding.new(), "Wedding")
 	match_day = _add_module(MatchDay.new(), "MatchDay")
+	slapstick = _add_module(Slapstick.new(), "Slapstick")
 	sounds = _add_module(LifeSounds.new(), "LifeSounds")
 	effects = _add_module(LifeEffects.new(), "LifeEffects")
 	music = _add_module(LifeMusic.new(), "LifeMusic")
@@ -228,6 +230,9 @@ func _physics_process(delta: float) -> void:
 			request({ "a": "reset" })
 		return
 	if zul.is_passed_out() or zul.is_jailed():
+		player.hints = []
+		return
+	if player.is_fallen():
 		player.hints = []
 		return
 	if Input.is_action_just_pressed("drink"):
@@ -675,3 +680,19 @@ func set_spot(index: int, kind: StringName) -> void:
 		_models[index] = model
 		add_child(model)
 		model.global_position = spot_nodes[index].global_position
+
+
+## Ta sama puszka zmienia miejsce, na przyklad po kopnieciu.
+func move_spot(from: int, to: int) -> void:
+	if from == to or spots[from] == &"":
+		return
+	set_spot(to, &"")
+	spots[to] = spots[from]
+	spots[from] = &""
+	_models[to] = _models[from]
+	_models.erase(from)
+	(_models[to] as Node3D).global_position = spot_nodes[to].global_position
+
+
+func model_at(index: int) -> Node3D:
+	return _models.get(index) as Node3D

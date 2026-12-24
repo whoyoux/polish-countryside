@@ -68,9 +68,11 @@ static func burst(kind: Kind, parent: Node, at: Vector3, strength := 1.0) -> voi
 		dots.angular_velocity_max = 500.0 if kind != Kind.FEATHERS else 90.0
 	dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dots.top_level = true
+	# Miejsce musi byc znane od razu, bo inaczej czesc drobinek wylatuje w srodku mapy.
+	dots.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	dots.position = at
 	dots.finished.connect(dots.queue_free)
 	parent.add_child(dots)
-	dots.global_position = at
 	dots.emitting = true
 
 

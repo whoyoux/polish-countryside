@@ -11,6 +11,11 @@ const SNEAK_RADIUS := 1.3
 const RUN_SPEED := 5.6
 const WALK_SPEED := 0.8
 const PANIC_SECONDS := 1.2
+## Kopnieta leci tyle sekund z taka predkoscia, na taka wysokosc.
+const LAUNCH_SECONDS := 0.55
+const LAUNCH_SPEED := 11.0
+const LAUNCH_HEIGHT := 1.3
+const MIDDLE := Vector3(0, 0.33, 0)
 ## Tyle wolnego miejsca musi miec przed soba, zeby pobiec w dana strone.
 const CLEARANCE := 1.4
 const BODY_RADIUS := 0.22
@@ -37,10 +42,13 @@ var carrier: Player
 var _panic := 0.0
 var _away := Vector3.FORWARD
 var _mood_left := 0.0
+var _launch_left := 0.0
+var _hop_left := 0.0
 var _stroll := Vector3.ZERO
 var _time := 0.0
 var _speed := 0.0
 var _peck_in := 1.0
+var _model: Node3D
 var _animation: AnimationPlayer
 var _cluck: Label3D
 var _feeler := PhysicsShapeQueryParameters3D.new()
@@ -67,7 +75,18 @@ func place_at(point: Vector3, turn := 0.0) -> void:
 
 # --- Gospodarz ----------------------------------------------------------------
 
+## Kopniak. Dalej sama ucieka w panice.
+func launch(way: Vector3) -> void:
+	_launch_left = LAUNCH_SECONDS
+	_panic = PANIC_SECONDS + LAUNCH_SECONDS
+	_away = way
+
+
 func think(delta: float, players: Array) -> void:
+	if _launch_left > 0.0:
+		_launch_left -= delta
+		_walk(_away, LAUNCH_SPEED * delta)
+		return
 	var threat := _threat(players)
 	if threat != null:
 		_panic = PANIC_SECONDS
@@ -129,6 +148,11 @@ func _room(direction: Vector3) -> float:
 
 # --- Wyglad ---------------------------------------------------------------------
 
+## U wszystkich: leci w gore po kopniaku.
+func hop() -> void:
+	_hop_left = LAUNCH_SECONDS
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	var speed := 0.0
@@ -143,6 +167,11 @@ func _process(delta: float) -> void:
 			speed = position.distance_to(spot) * weight / maxf(delta, 0.0001)
 		position = position.lerp(spot, weight)
 		rotation = Vector3(0, lerp_angle(rotation.y, facing, weight), 0)
+	_hop_left = maxf(_hop_left - delta, 0.0)
+	# Fikolek dookola brzucha, a nie lapek.
+	var flip := Basis(Vector3.RIGHT, -_hop_left / LAUNCH_SECONDS * TAU)
+	_model.basis = flip.scaled(Vector3.ONE * CharacterModel.SCALE)
+	_model.position = MIDDLE - flip * MIDDLE + Vector3.UP * sin(_hop_left / LAUNCH_SECONDS * PI) * LAUNCH_HEIGHT
 	_speed = lerpf(_speed, speed, 1.0 - exp(-8.0 * delta))
 	var running := _speed > EXCITED_SPEED
 	_animate(delta, running)
@@ -176,6 +205,7 @@ func _build() -> void:
 	var model := CharacterModel.make("hen")
 	model.scale = Vector3.ONE * CharacterModel.SCALE
 	add_child(model)
+	_model = model
 	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
 	_cluck = Label3D.new()
 	_cluck.text = "Ko ko ko!"

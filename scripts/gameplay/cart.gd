@@ -79,7 +79,8 @@ func _process(_delta: float) -> void:
 			add_child(_carts[player.peer_id])
 		var cart: Node3D = _carts[player.peer_id]
 		var zul := life.zul_of(player.peer_id)
-		if not zul.is_down():
+		# Przewrocony puszcza raczke.
+		if not zul.is_down() and not player.is_fallen():
 			var turn := Basis(Vector3.UP, player.yaw)
 			cart.global_transform = Transform3D(turn, player.get_global_transform_interpolated().origin + turn * Vector3(0, 0, -AHEAD))
 		(cart.get_node("Cans") as Node3D).visible = zul.empties_count() > ZulState.BAG_CAPACITY / 2.0

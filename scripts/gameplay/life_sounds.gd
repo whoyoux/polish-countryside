@@ -49,6 +49,16 @@ func apply(message: Dictionary) -> void:
 			_at_player(GameSound.Kind.PAGE, Net.local_id())
 		"brew_bang":
 			_at(GameSound.Kind.CHOP, life.den.point_of(&"still") + Vector3.UP, 6.0, 0.4)
+		"kick":
+			_at_player(GameSound.Kind.WHOOSH, int(message.o))
+		"kick_can":
+			_at(GameSound.Kind.CAN_DROP, life.spot_nodes[int(message.i)].global_position, 4.0)
+		"kick_hen":
+			_at(GameSound.Kind.SQUAWK, message.p)
+		"fall":
+			_at_player(GameSound.Kind.TUMBLE, int(message.o))
+			if int(message.i) >= 0:
+				_at_player(GameSound.Kind.CAN_DROP, int(message.o))
 		"bitten":
 			_at_player(GameSound.Kind.BARK, Net.local_id())
 		"dog":

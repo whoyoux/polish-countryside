@@ -43,9 +43,28 @@ func apply(message: Dictionary) -> void:
 				life.world.local_player().hands.swing()
 		"q_hen":
 			Effects.burst(Effects.Kind.FEATHERS, self, (message.p as Vector3) + Vector3.UP * 0.4)
+		"kick_hen":
+			Effects.burst(Effects.Kind.FEATHERS, self, (message.p as Vector3) + Vector3.UP * 0.4, 1.8)
+		"kick_can":
+			Effects.burst(Effects.Kind.DUST, self, life.spot_nodes[int(message.i)].global_position + Vector3.UP * 0.1, 0.6)
+		"fall":
+			_crash(int(message.o))
 		"bin":
 			if float(message.t) > 0.0:
 				Effects.burst(Effects.Kind.DUST, self, life.bin_position(int(message.i)) + Vector3.UP * 1.1)
+
+
+## Kurz tam, gdzie padl, i gwiazdki nad glowa, dopoki lezy.
+func _crash(peer: int) -> void:
+	await get_tree().create_timer(0.45, false).timeout
+	var player := life.world.player_of(peer)
+	if player == null:
+		return
+	Effects.burst(Effects.Kind.DUST, self, player.global_position + Vector3.UP * 0.1, 2.0)
+	for i in 2:
+		await get_tree().create_timer(0.35, false).timeout
+		if is_instance_valid(player) and player.is_fallen():
+			Effects.burst(Effects.Kind.STARS, self, player.head_place() + Vector3.UP * 0.4, 0.6)
 
 
 ## Puszka leci do tego, kto stoi najblizej: gracza albo Mietka.

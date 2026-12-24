@@ -3231,3 +3231,27 @@ msgstr "Whoever took the"
 
 msgid "niech odda."
 msgstr "plate: return it."
+
+msgid "Kopnij"
+msgstr "Kick"
+
+msgid "piłkę"
+msgstr "the ball"
+
+msgid "Chodnik wstał i cię uderzył."
+msgstr "The pavement stood up and hit you."
+
+msgid "Lewa noga nie uprzedziła prawej."
+msgstr "Your left leg didn't warn your right one."
+
+msgid "Grawitacja: jeden, ty: zero."
+msgstr "Gravity: one, you: nil."
+
+msgid "Potykasz się o własny cień."
+msgstr "You trip over your own shadow."
+
+msgid "Kopiesz powietrze. Powietrze oddaje."
+msgstr "You kick the air. The air kicks back."
+
+msgid "Kierowca nie utrzymał pionu. Wysiadasz."
+msgstr "Your driver couldn't stay upright. This is your stop."

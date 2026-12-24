@@ -61,6 +61,16 @@ const THROW_SPEED := 14.0
 const THROW_LIFT := 1.5
 ## Przed kamera, w prawym dolnym rogu ekranu.
 const HOLD_OFFSET := Vector3(0.34, -0.3, -0.72)
+## Wywrotka: tyle sekund bez sterowania, z czego tyle lezy bezwladnie, a reszte sie zbiera.
+const FALL_SECONDS := 2.0
+const LIMP_SECONDS := 1.25
+const STAND_UP_SPEED := 2.4
+## Lezacy sunie jeszcze kawalek po ziemi.
+const SLIDE_DECEL := 11.0
+## Kto stracil przytomnosc, najpierw osuwa sie jak lalka, a potem lezy zwyczajnie.
+const COLLAPSE_SECONDS := 1.8
+const KICK_SECONDS := 0.6
+const LYING_EYE := 0.3
 ## Kroki: dlugosc kroku rosnie z predkoscia, ladowanie slychac po dluzszym locie.
 const STRIDE_BASE := 1.5
 const STRIDE_PER_SPEED := 0.12
@@ -108,6 +118,8 @@ var lying := false
 var carrying := false
 ## Pcha wozek przed soba. Ustawia Cart.
 var pushing := false
+## Do kiedy trwa wywrotka (GameClock). Zaczyna ja Slapstick.
+var fallen_until := 0.0
 ## Ile razy gracz oberwal lecacym przedmiotem (testy).
 var hits_taken := 0
 
@@ -132,6 +144,14 @@ var _animation_lock := 0.0
 ## Rece przed soba, gdy postac cos niesie (widac to u innych graczy).
 var _carry_pose: CarryPose
 var _sip_pose: SipPose
+var _ragdoll: RagdollPose
+var _limp_until := 0.0
+var _was_lying := false
+## W ktora strone byl obrocony, gdy upadl. Lezacy moze sie rozgladac, ale cialo zostaje.
+var _fall_yaw := 0.0
+## Jak bardzo kamera lezy na ziemi razem z glowa (0-1) i jej przechyl.
+var _camera_down := 0.0
+var _camera_tilt := Vector2.ZERO
 var _aim_shape: SphereShape3D
 ## Tylko u lokalnego gracza.
 var hands: ViewHands
@@ -208,6 +228,8 @@ func _spawn_model() -> void:
 	model.rotation.y = PI
 	_carry_pose = CarryPose.attach(model)
 	_sip_pose = SipPose.attach(model)
+	# Ostatnia, bo lezacemu nie zostaje nic z innych poz.
+	_ragdoll = RagdollPose.attach(model, self)
 	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
 	if is_local:
 		show_body(false)
@@ -287,6 +309,8 @@ func _physics_process(delta: float) -> void:
 
 func _local_move(delta: float) -> void:
 	var control := _has_control()
+	var fallen := is_fallen()
+	control = control and not fallen
 	var move := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if control else Vector2.ZERO
 	_update_crouch(delta)
 	var on_floor := is_on_floor()
@@ -305,7 +329,7 @@ func _local_move(delta: float) -> void:
 	top_speed *= speed_scale
 	var wish := Vector3(move.x, 0.0, move.y).limit_length(1.0).rotated(Vector3.UP, yaw + _drift()) * top_speed
 	# Rozpedzanie wzdluz calego kierunku ruchu, a nie osobno w X i Z, zeby po skosie szlo tak samo.
-	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(wish, (GROUND_ACCEL * grip if on_floor else AIR_ACCEL) * delta)
+	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(wish, (SLIDE_DECEL if fallen else GROUND_ACCEL * grip if on_floor else AIR_ACCEL) * delta)
 	velocity.x = flat.x
 	velocity.z = flat.z
 	move_and_slide()
@@ -325,6 +349,7 @@ func _drift() -> float:
 func teleport(to: Vector3) -> void:
 	position = to
 	velocity = Vector3.ZERO
+	fallen_until = 0.0
 	_fall_speed = 0.0
 	reset_physics_interpolation()
 
@@ -394,7 +419,7 @@ func _aim() -> Vector3:
 func _update_interaction() -> void:
 	focus = null
 	hints = []
-	if items == null or not _has_control():
+	if items == null or not _has_control() or is_fallen():
 		_show_place(null)
 		return
 	var held := items.held_by(peer_id)
@@ -648,6 +673,56 @@ func take_hit(push: Vector3) -> void:
 	_shake.add(SHAKE_HIT)
 
 
+## Gdzie jest teraz glowa, takze u lezacego.
+func head_place() -> Vector3:
+	return _ragdoll.head_position() if _ragdoll != null and _ragdoll.is_limp() else global_position + Vector3.UP * 0.4
+
+
+func is_fallen() -> bool:
+	return GameClock.now() < fallen_until
+
+
+## Wywrotka, u wszystkich taka sama: `push` to pchniecie, `turn` obrot ciala, a `chance` ziarno losowania.
+## `kicked` znaczy, ze ktos pomogl. Wtedy nogi leca pierwsze.
+func fall(push: Vector3, turn: float, chance: int, kicked: bool) -> void:
+	fallen_until = GameClock.now() + FALL_SECONDS
+	_animation_lock = 0.0
+	_go_limp(push, turn, chance, kicked, LIMP_SECONDS)
+	if not is_local:
+		return
+	_shake.add(SHAKE_HIT)
+	var held := items.held_by(peer_id) if items != null else null
+	if held != null:
+		_show_place(null)
+		items.release(held, _hand_transform(held), velocity + Vector3.UP * 3.0, Vector3(4.0, 2.0, 3.0))
+
+
+func _go_limp(push: Vector3, turn: float, chance: int, kicked: bool, seconds: float) -> void:
+	_fall_yaw = turn
+	_limp_until = GameClock.now() + seconds
+	if _ragdoll != null:
+		_ragdoll.start(push, kicked, chance)
+
+
+## Koniec bezwladu: przewrocony wstaje, a nieprzytomny lezy dalej.
+func _update_ragdoll() -> void:
+	if lying and not _was_lying and not is_fallen():
+		_go_limp(Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, -0.8), yaw, slot, false, COLLAPSE_SECONDS)
+	_was_lying = lying
+	if _ragdoll == null or not _ragdoll.is_limp() or GameClock.now() < _limp_until:
+		return
+	_ragdoll.stop()
+	if not lying:
+		_play_once("Lie_StandUp", _animation.get_animation("Lie_StandUp").length / STAND_UP_SPEED, STAND_UP_SPEED)
+
+
+## Zamach noga. Trafienie rozstrzyga gospodarz (Slapstick).
+func kick() -> void:
+	_play_once("Unarmed_Melee_Attack_Kick", KICK_SECONDS, 1.5)
+	if hands != null:
+		hands.kick()
+
+
 ## Predkosc po ziemi, u wlasnej postaci i u kukielki. W powietrzu zero.
 func ground_speed() -> float:
 	if is_local:
@@ -725,7 +800,8 @@ func _process(delta: float) -> void:
 		_pad_look(delta)
 	else:
 		_remote_move(delta)
-	model_root.rotation.y = yaw
+	_update_ragdoll()
+	_turn_body(delta)
 	head.position.y = lerpf(EYE_HEIGHT, CROUCH_EYE_HEIGHT, crouch_amount)
 	head.rotation = Vector3(pitch, yaw, 0.0)
 	if is_local:
@@ -735,8 +811,18 @@ func _process(delta: float) -> void:
 		# Jednorazowe animacje maja wlasny ruch rak, wiec na ich czas poza puszcza.
 		var busy := Time.get_ticks_msec() / 1000.0 < _animation_lock
 		_carry_pose.pushing = pushing
-		_carry_pose.holding = not busy and (carrying or pushing or (items != null and items.held_by(peer_id) != null))
+		_carry_pose.holding = not busy and not is_fallen() and (carrying or pushing or (items != null and items.held_by(peer_id) != null))
 	_update_steps(delta)
+
+
+## Przewrocony lezy tak, jak upadl, a wstajac odwraca sie tam, gdzie patrzy.
+func _turn_body(delta: float) -> void:
+	if is_fallen():
+		model_root.rotation.y = _fall_yaw
+	elif GameClock.now() < fallen_until + 0.4:
+		model_root.rotation.y = lerp_angle(model_root.rotation.y, yaw, 1.0 - exp(-14.0 * delta))
+	else:
+		model_root.rotation.y = yaw
 
 
 ## Kroki i ladowanie, u wlasnej postaci i u kukielek. Liczymy przebyta droge po ziemi.
@@ -783,8 +869,28 @@ func _update_camera(delta: float) -> void:
 	var drunk := DRUNK_ROLL * sway * float(Settings.value("camera_shake"))
 	camera.rotate_object_local(Vector3.BACK, sin(time * 1.1) * drunk)
 	camera.rotate_object_local(Vector3.RIGHT, sin(time * 0.7) * drunk * 0.4)
+	_lie_down(delta, body.origin)
 	var fov := float(Settings.value("fov")) + (SPRINT_FOV_BONUS if sprinting else 0.0)
 	camera.fov = lerpf(camera.fov, fov, 1.0 - exp(-8.0 * delta))
+
+
+## Glowa lezy na ziemi, wiec oczy tez. Dalej da sie rozgladac. Przechyl wylacza suwak wstrzasow.
+func _lie_down(delta: float, feet: Vector3) -> void:
+	var limp := _ragdoll != null and _ragdoll.is_limp()
+	_camera_down = move_toward(_camera_down, 1.0 if limp or lying else 0.0, delta * (7.0 if limp else 2.2))
+	var up := Basis(Vector3.UP, yaw).inverse() * _ragdoll.head_up() if limp else Vector3.UP
+	_camera_tilt = _camera_tilt.lerp(Vector2(up.z, -up.x), 1.0 - exp(-10.0 * delta))
+	if _camera_down <= 0.0:
+		return
+	var weight := smoothstep(0.0, 1.0, _camera_down)
+	var head_at := _ragdoll.head_position() if limp else feet + Vector3.UP * LYING_EYE
+	camera.global_position.y = lerpf(camera.global_position.y, maxf(head_at.y, feet.y + LYING_EYE), weight)
+	# Nie dalej niz promien ciala, bo za nim moze byc sciana.
+	var aside := Vector3(head_at.x - feet.x, 0.0, head_at.z - feet.z).limit_length(0.25)
+	camera.global_position += aside * weight
+	var tilt := _camera_tilt * weight * float(Settings.value("camera_shake"))
+	camera.rotate_object_local(Vector3.RIGHT, asin(clampf(tilt.x, -1.0, 1.0)) * 0.7)
+	camera.rotate_object_local(Vector3.BACK, asin(clampf(tilt.y, -1.0, 1.0)) * 0.8)
 
 
 func _update_animation() -> void:
@@ -822,12 +928,12 @@ func sip(product: StringName) -> void:
 		hands.sip(product, float(Catalog.PRODUCTS[product]["promile"]) > 0.0)
 
 
-func _play_once(animation_name: String, seconds: float) -> void:
+func _play_once(animation_name: String, seconds: float, speed := 1.0) -> void:
 	if _animation == null or not _animation.has_animation(animation_name):
 		return
 	_animation_lock = Time.get_ticks_msec() / 1000.0 + seconds
 	_current_animation = animation_name
-	_animation.play(animation_name, 0.1)
+	_animation.play(animation_name, 0.1, speed)
 	_animation.seek(0.0, true)
 
 

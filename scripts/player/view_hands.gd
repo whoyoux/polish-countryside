@@ -15,8 +15,12 @@ const EASE := 11.0
 const SIP_SECONDS := 1.4
 const GRAB_SECONDS := 0.38
 const SWING_SECONDS := 0.8
+const KICK_SECONDS := 0.5
 ## Kolor rekawa dla kazdej postaci z Player.CHARACTERS.
 const SLEEVES: Array[Color] = [Color("2fa39a"), Color("94683c"), Color("d9372f"), Color("ddd3b8")]
+## Buty i nogawki tych samych postaci.
+const LEGS: Array[Color] = [Color("2fa39a"), Color("4b4b52"), Color("3b4a5c"), Color("4f6d8a")]
+const SHOES: Array[Color] = [Color("ece7da"), Color("4a3423"), Color("7a5a3a"), Color("4a3423")]
 ## Gdzie w reklamowce stoja kolejne puszki: x, z i pochylenie.
 const CAN_PLACES: Array[Vector3] = [
 	Vector3(-0.07, 0.03, 10), Vector3(0.08, -0.02, -12), Vector3(0.0, -0.05, 4), Vector3(0.03, 0.06, -6),
@@ -51,6 +55,8 @@ var _drinks := false
 var _sip_time := INF
 var _grab_time := INF
 var _swing_time := INF
+var _leg: Node3D
+var _kick_time := INF
 var _bag_key := ""
 var _walk := 0.0
 var _lag := Vector2.ZERO
@@ -73,7 +79,12 @@ func _ready() -> void:
 	_axe = B.group(_right, "Axe", Vector3.ZERO)
 	B.model(_axe, "props/axe", Vector3.DOWN * 0.16, 180.0)
 	_axe.visible = false
+	_leg = B.group(_rig, "Foot", Vector3.ZERO)
+	var leg := B.model(_leg, "props/leg", Vector3.ZERO, 180.0)
+	_leg.visible = false
 	_dress(_rig)
+	B.tint(leg, "Leg", LEGS[player.slot % LEGS.size()])
+	B.tint(leg, "Shoe", SHOES[player.slot % SHOES.size()])
 	_place(_left, LEFT_AWAY, 1.0)
 	_place(_right, RIGHT_AWAY, 1.0)
 
@@ -120,6 +131,10 @@ func swing() -> void:
 	_swing_time = 0.0
 
 
+func kick() -> void:
+	_kick_time = 0.0
+
+
 ## Tyle puszek wystaje z reklamowki, ile mniej wiecej w niej jest.
 func fill(empties: Dictionary, capacity: int) -> void:
 	var kinds: Array[StringName] = []
@@ -133,6 +148,7 @@ func fill(empties: Dictionary, capacity: int) -> void:
 		return
 	_bag_key = key
 	for old in _cans.get_children():
+		_cans.remove_child(old)
 		old.queue_free()
 	for i in shown:
 		var place := CAN_PLACES[i]
@@ -158,6 +174,8 @@ func preview(what: String, seconds: float) -> void:
 			_swing_time = seconds
 		"grab":
 			_grab_time = seconds
+		"kick":
+			_kick_time = seconds
 
 
 func _drop_prop() -> void:
@@ -172,7 +190,8 @@ func _drop_prop() -> void:
 func _process(delta: float) -> void:
 	var item := player.items != null and player.items.held_by(player.peer_id) != null
 	var both := player.pushing or item or player.carrying
-	visible = not player.lying and player.camera.current
+	visible = not player.lying and not player.is_fallen() and player.camera.current
+	_kick_pose(delta)
 	var left: Array = LEFT_AWAY
 	var right: Array = RIGHT_BAG
 	var ease := 1.0 - exp(-EASE * delta)
@@ -246,6 +265,17 @@ func _swing_pose(delta: float) -> Array:
 	var turn := lerpf(lerpf(20.0, 45.0, up), 12.0, down)
 	_axe.rotation_degrees.x = lerpf(lerpf(-20.0, 15.0, up), -95.0, down)
 	return [RIGHT_AXE[0] + Vector3(0.0, 0.35 * up - 0.4 * down - 0.9 * gone, -0.2 * down), Vector3(turn, 0.0, 8.0)]
+
+
+## Noga wylatuje z dolu, but mignie przed oczami i wraca.
+func _kick_pose(delta: float) -> void:
+	_leg.visible = _kick_time < KICK_SECONDS
+	if not _leg.visible:
+		return
+	_kick_time += delta
+	var out := smoothstep(0.0, 0.18, _kick_time) * (1.0 - smoothstep(0.26, KICK_SECONDS, _kick_time))
+	_leg.position = Vector3(0.2, -1.6, -0.9).lerp(Vector3(0.05, -0.42, -1.75), out)
+	_leg.rotation_degrees = Vector3(lerpf(60.0, 108.0, out), lerpf(0.0, 6.0, out), 4.0)
 
 
 func _place(hand: Node3D, pose: Array, weight: float) -> void:

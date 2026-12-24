@@ -20,7 +20,7 @@ const APP_ID := 480
 ## Znacznik naszych lobby. Na ID 480 lista publicznych lobby pokazuje tez cudze gry.
 const LOBBY_TAG_KEY := "polish_countryside"
 ## Podnosimy przy zmianach protokolu, zeby nie dolaczac do lobby niezgodnej wersji.
-const PROTOCOL := "17"
+const PROTOCOL := "18"
 const MAX_MEMBERS := 4
 
 enum Visibility { FRIENDS, PUBLIC }

@@ -278,6 +278,21 @@ func _chop(peer: int, player: Player, zul: ZulState) -> void:
 	life.broadcast({ "a": "q_chop", "o": peer, "h": hit })
 
 
+## Niosacy sie przewrocil.
+func lose_hen() -> void:
+	if hen_holder != 0:
+		_drop_hen()
+
+
+## U gospodarza: kopnieta kura odlatuje w te strone. Falsz, gdy nie ma jej akurat na wolnosci.
+func kick_hen(way: Vector3) -> bool:
+	if not _hen_is_loose():
+		return false
+	hen.launch(way)
+	life.broadcast({ "a": "kick_hen", "p": hen.spot })
+	return true
+
+
 ## Kura wyrywa sie tam, gdzie stal niosacy.
 func _drop_hen() -> void:
 	var player := life.world.player_of(hen_holder)
@@ -328,6 +343,8 @@ func apply(message: Dictionary) -> void:
 			hen_holder = int(message.h)
 			hen.place_at(message.p, message.y)
 			_refresh()
+		"kick_hen":
+			hen.hop()
 		"q_chop":
 			var player := life.world.player_of(int(message.o))
 			if player != null:
