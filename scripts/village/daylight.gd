@@ -59,7 +59,7 @@ var _off_material: StandardMaterial3D
 
 
 ## Slonce i niebo sa dziecmi wsi, bo inne czesci gry szukaja ich po nazwach "Sun" i "Sky".
-func build(village: Node3D) -> void:
+func build(village: Node) -> void:
 	name = "Daylight"
 	sun = DirectionalLight3D.new()
 	sun.name = "Sun"

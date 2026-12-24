@@ -70,12 +70,9 @@ func _stage(path: String, shot: Array, last: bool) -> SubViewport:
 	root.add_child(view)
 	# Światło i niebo prosto z wsi, bez budowania całej wsi. Skrypty gry wczytujemy dopiero tutaj,
 	# bo przy starcie programu nie ma jeszcze autoloadów, z których korzystają.
-	var village: Node3D = load("res://scripts/village/village.gd").new()
-	village._build_sky()
-	for node in village.get_children():
-		village.remove_child(node)
-		view.add_child(node)
-	village.free()
+	var daylight: Node = load("res://scripts/village/daylight.gd").new()
+	daylight.hour = 14.0
+	daylight.build(view)
 	var ground := Node3D.new()
 	view.add_child(ground)
 	B.box(ground, Vector3(80, 1, 80), Vector3(0, -1, 0), Color("6f8f45"), false)
