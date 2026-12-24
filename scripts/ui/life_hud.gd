@@ -219,6 +219,8 @@ func show_subtitle(who: String, text: String) -> void:
 	_subtitle.visible = true
 	_subtitle.reset_size()
 	UiKit.recenter(_subtitle)
+	_subtitle.offset_top = -176
+	_subtitle.offset_bottom = -176
 	UiKit.pop_in(_subtitle, 0.0, Vector2(0.9, 0.9))
 	_subtitle_left = SUBTITLE_SECONDS + line.length() * 0.02
 

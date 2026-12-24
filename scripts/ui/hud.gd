@@ -128,5 +128,8 @@ func _show_hints(hints: Array) -> void:
 	_hint_strip.visible = not hints.is_empty()
 	# Kontener sam rosnie, ale sam sie nie kurczy.
 	_hint_strip.reset_size()
+	UiKit.recenter(_hint_strip)
+	_hint_strip.offset_top = -124
+	_hint_strip.offset_bottom = -124
 	if fresh and not hints.is_empty():
 		UiKit.pop_in(_hint_strip, 0.0, Vector2(0.85, 0.85))
