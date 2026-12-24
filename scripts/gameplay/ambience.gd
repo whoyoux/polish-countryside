@@ -7,6 +7,7 @@ const BELL := Vector3(2.0, 11.0, -52.0)
 const POND := Vector3(-38.0, 0.0, 42.0)
 const FRIDGE := Vector3(-18.9, 1.2, -14.0)
 const BELL_GAP := 1.7
+const PEAL_GAP := 0.85
 ## Od tej godziny ptaki milkna, a zaczynaja swierszcze.
 const CRICKETS_HOUR := 18.5
 const ROOSTER_HOUR := 9.5
@@ -28,6 +29,7 @@ var _bird_in := 2.0
 var _frog_in := 1.0
 var _strikes := 0
 var _strike_in := 0.0
+var _peal := 0
 var _hour := -1
 
 
@@ -93,6 +95,11 @@ func _process(delta: float) -> void:
 	_croak(hour, delta)
 
 
+## Dlugie bicie w poludnie, wieczorem i po szarpnieciu za sznur (Bells). Zaczyna sie po wybiciu godziny.
+func peal(strikes: int) -> void:
+	_peal = strikes
+
+
 ## Bije tyle razy, ktora jest godzina. Zegar jest wspolny, wiec wszyscy slysza to samo.
 func _ring(hour: float, delta: float) -> void:
 	if int(hour) != _hour:
@@ -101,10 +108,13 @@ func _ring(hour: float, delta: float) -> void:
 			_strike_in = 0.0
 		_hour = int(hour)
 	_strike_in -= delta
-	if _strikes > 0 and _strike_in <= 0.0:
-		_strikes -= 1
-		_strike_in = BELL_GAP
-		_bell.volume_db = -5.0
+	if (_strikes > 0 or _peal > 0) and _strike_in <= 0.0:
+		var hourly := _strikes > 0
+		_strikes -= 1 if hourly else 0
+		_peal -= 0 if hourly else 1
+		_strike_in = BELL_GAP if hourly else PEAL_GAP
+		_bell.pitch_scale = 1.0 if hourly or _peal % 2 == 0 else 1.19
+		_bell.volume_db = -5.0 if hourly else -7.0
 		_bell.play()
 
 

@@ -3476,3 +3476,15 @@ msgstr "Cheers! Easier on the soul and the liver already."
 
 msgid "BŁOTNICA"
 msgstr "BŁOTNICA"
+
+msgid "Pociągnij za sznur od dzwonu"
+msgstr "Pull the bell rope"
+
+msgid "Dzwon jeszcze się buja. Daj mu dojść do siebie."
+msgstr "The bell is still swinging. Let it recover."
+
+msgid "Kto tam szarpie za sznur?! Msza jest w niedzielę!"
+msgstr "Who's yanking that rope?! Mass is on Sunday!"
+
+msgid "To dzwon, nie dzwonek do drzwi! Już dzwonię po dzielnicowego!"
+msgstr "That's a church bell, not a doorbell! I'm calling the constable!"

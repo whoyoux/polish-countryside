@@ -17,6 +17,7 @@ func judge() -> void:
 	await _test_snitch()
 	await _test_memory()
 	await _test_dog()
+	await _test_bells()
 	finish()
 
 
@@ -184,6 +185,31 @@ func _test_dog() -> void:
 	check(dog.set_on(a), "poszczuty goni takze za plotem")
 	_zul().empties = { &"can": 10 }
 	await expect("i gryzie", func(): return _zul().empties_count() == 10 - GuardDog.LOSS, 8.0)
+
+
+func _test_bells() -> void:
+	var life := _life()
+	var bells := life.bells
+	check(Bells.angles(15.5).is_equal_approx(Vector2(3.5 / 12.0, 0.5) * TAU), "o 15:30 wskazowki sa na swoich miejscach")
+	life.day_cycle.time = Train.seconds_at(15.0)
+	await wait(0.2)
+	check((bells._hour_hands[0].basis * Vector3.UP).is_equal_approx(Vector3.RIGHT) or (bells._hour_hands[0].basis * Vector3.UP).distance_to(Vector3.RIGHT) < 0.05, "a zegar na wiezy pokazuje te sama godzine")
+	for house in life.scrap.lights.size():
+		life.broadcast({ "a": "light", "h": house, "on": false })
+		life.scrap._light_in[house] = INF
+	_zul().blackout_left = 60.0
+	_zul().opinion = {}
+	var rope := bells.rope_point()
+	await do_stand(rope + Vector3(1.4, 0.05 - rope.y, 0.6), rope)
+	check(do_seen_hints().contains("Pociągnij za sznur"), "za sznur od dzwonu da sie pociagnac")
+	await do_tap("interact")
+	await expect("dzwon budzi tego, komu urwal sie film", func(): return not _zul().is_passed_out(), 2.0)
+	check(not life.scrap.lights.has(false), "budzi wlascicieli domow")
+	check(life.officer._wanted.has(1), "i dzielnicowego")
+	check(life.local_zul().opinion.get(&"priest", 0) == -1, "a ksiadz to zapamieta")
+	var rest: float = bells._rest
+	life.request({ "a": "ring" })
+	check(bells._rest <= rest, "drugi raz trzeba poczekac")
 
 
 # --- Zlecenia -------------------------------------------------------------------

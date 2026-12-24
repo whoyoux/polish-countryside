@@ -18,6 +18,8 @@ const CLATTER_SECONDS := 4.0
 
 ## Stada wrobli: gdzie dziobia.
 const FLOCKS: Array[Vector3] = [Vector3(-6.4, 0, -6.2), Vector3(5.6, 0, 9.4), Vector3(4.6, 0, -41.0), Vector3(-6.0, 0, 26.0), Vector3(-41.0, 0, 6.6)]
+## Kalenica kosciola: te siedza na dachu i sploszy je tylko dzwon.
+const ROOF := Vector3(2, 9.55, -56)
 const FLOCK_SIZE := 5
 const SCARE := 4.2
 const SCARE_CROUCHED := 1.7
@@ -51,6 +53,13 @@ func _ready() -> void:
 		_stork_player.get_animation(animation).loop_mode = Animation.LOOP_LINEAR
 	for at in FLOCKS:
 		_flocks.append(_make_flock(at))
+	_flocks.append(_make_flock(ROOF))
+	for i in FLOCK_SIZE:
+		var bird: Dictionary = _flocks[-1].birds[i]
+		bird.spot = ROOF + Vector3(0, 0, (i - 2) * 0.55)
+		bird.hop_in = INF
+		(bird.node as Node3D).global_position = bird.spot
+		(bird.node as Node3D).rotation.y = PI / 2.0 if i % 2 == 0 else -PI / 2.0
 
 
 func _process(delta: float) -> void:
@@ -159,17 +168,28 @@ func _watch(flock: Dictionary) -> void:
 		if distance < (SCARE_CROUCHED if player.crouching else SCARE):
 			scared = true
 	if not flock.away and scared:
-		flock.away = true
-		flock.back_in = randf_range(9.0, 16.0)
-		GameSound.play(GameSound.Kind.FLUTTER, self, (flock.at as Vector3) + Vector3.UP * 0.5)
-		for bird: Dictionary in flock.birds:
-			_take_off(bird, true)
+		_fly_away(flock)
 	elif flock.away:
 		flock.back_in = maxf(flock.back_in - 0.15, 0.0)
 		if flock.back_in <= 0.0 and nearest > COME_BACK and not scared:
 			flock.away = false
 			for bird: Dictionary in flock.birds:
 				_take_off(bird, false)
+
+
+func _fly_away(flock: Dictionary) -> void:
+	flock.away = true
+	flock.back_in = randf_range(9.0, 16.0)
+	GameSound.play(GameSound.Kind.FLUTTER, self, (flock.at as Vector3) + Vector3.UP * 0.5)
+	for bird: Dictionary in flock.birds:
+		_take_off(bird, true)
+
+
+## Halas sploszyl wszystkie stada w poblizu.
+func scare(point: Vector3, distance: float) -> void:
+	for flock in _flocks:
+		if not flock.away and point.distance_to(flock.at) < distance:
+			_fly_away(flock)
 
 
 func _take_off(bird: Dictionary, up: bool) -> void:
@@ -212,6 +232,8 @@ func _move_bird(bird: Dictionary, delta: float) -> void:
 		node.global_position = (bird.hop_from as Vector3).lerp(bird.spot, part) + Vector3.UP * sin(part * PI) * 0.09
 		if part >= 1.0:
 			bird.hop = -1.0
+		return
+	if bird.hop_in == INF:
 		return
 	bird.hop_in -= delta
 	node.rotation.x = 0.75 * maxf(sin(bird.hop_in * 9.0), 0.0) if fposmod(bird.hop_in, 2.0) < 0.9 else 0.0

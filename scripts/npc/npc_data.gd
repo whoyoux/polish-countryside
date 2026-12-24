@@ -178,6 +178,10 @@ const PEOPLE := {
 		"name": "Ksiądz Marian",
 		"look": {"top": Color("1d1d20"), "legs": Color("1d1d20"), "hair": Color("8d8a84"), "robe": true},
 		"lines": {
+			"bell": [
+				"Kto tam szarpie za sznur?! Msza jest w niedzielę!",
+				"To dzwon, nie dzwonek do drzwi! Już dzwonię po dzielnicowego!",
+			],
 			"angry": [
 				"Siódme: nie kradnij. To ta krótka rada, łatwa do zapamiętania.",
 				"Najpierw spowiedź. Weź kanapki, bo to potrwa.",

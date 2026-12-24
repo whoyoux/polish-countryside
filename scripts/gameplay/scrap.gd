@@ -153,6 +153,12 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 	return true
 
 
+## Cos obudzilo wlasciciela: przez tyle sekund stoi w oknie.
+func wake_up(house: int, seconds: float) -> void:
+	_light_in[house] = maxf(_light_in[house], seconds) if lights[house] else seconds
+	life.broadcast({ "a": "light", "h": house, "on": true })
+
+
 func start_chase(house: int, thief: int, kind: StringName) -> void:
 	# Wlasciciel wychodzi drzwiami, wiec zlodziej za domem ma chwile przewagi.
 	var door := _lamps[house].global_transform * Vector3(0, 0, 5)

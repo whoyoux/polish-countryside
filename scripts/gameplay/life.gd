@@ -89,6 +89,7 @@ var effects: LifeEffects
 var music: LifeMusic
 var ambience: Ambience
 var inspector: Inspector
+var bells: Bells
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -159,6 +160,7 @@ func _ready() -> void:
 	ambience = _add_module(Ambience.new(), "Ambience")
 	inspector = _add_module(Inspector.new(), "Inspector")
 	_add_module(Scratching.new(), "Scratching")
+	bells = _add_module(Bells.new(), "Bells")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)

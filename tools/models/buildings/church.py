@@ -1,4 +1,4 @@
-"""Kościół z wieżą w miedzianym hełmie, widoczny z całej wsi. Zegary na wieży pokazują różne godziny i żadna nie jest dobra.
+"""Kościół z wieżą w miedzianym hełmie, widoczny z całej wsi. Wskazówki trzech zegarów (HourHand, MinuteHand) rusza gra, a z dzwonnicy zwisa sznur.
 Witraże mają drugą, świecącą kopię w części LightWindows, a połacie dachu (Roof) maluje gra."""
 
 import math
@@ -132,7 +132,7 @@ def tower(m):
     for y, out, tall in ((3.4, 0.4, 0.24), (9.7, 0.7, 0.34)):
         m.box((4 + out, tall, 4 + out), (0, y, 7), "stone", bevel=0)
     # Z tyłu wieży jest już dach nawy, więc tam nic nie ma.
-    for turn, time in ((0, (11, 55)), (90, (4, 20)), (-90, (7, 5))):
+    for face, turn in enumerate((0, 90, -90)):
         with m.at((0, 0, 7), (0, turn, 0)), m.at((0, 0, 2)):
             # Dzwonnica z żaluzją.
             m.prism(arch(1.5, 1.9), 0.12, (0, 5.0, 0.03), "stone")
@@ -140,11 +140,21 @@ def tower(m):
             for i in range(4):
                 m.box((1.14, 0.06, 0.16), (0, 5.2 + i * 0.32, 0.1), "wood_dark", bevel=0, turn=(28, 0, 0))
             with m.at((0, 0, -0.07)):
-                clock(m, 8.3, time)
+                clock(m, 8.3, face, turn)
     door(m)
+    rope(m)
 
 
-def clock(m, y, time):
+def rope(m):
+    """Sznur od dzwonu, wypuszczony przez żaluzję z prawej strony wieży. Kończy się węzłem na wysokości rąk."""
+    m.pivots["Rope"] = (2.3, 5.5, 7)
+    m.part = "Rope"
+    m.rod((2.3, 5.5, 7), (2.3, 1.25, 7), 0.025, "wood_light", sides=3, caps=False)
+    m.box((0.1, 0.3, 0.1), (2.3, 1.0, 7), "can_red", bevel=0)
+    m.part = "Body"
+
+
+def clock(m, y, face, turn):
     points = [(math.sin(i / 14 * math.tau), math.cos(i / 14 * math.tau)) for i in range(14)]
     m.flat([(px * 0.92, py * 0.92) for px, py in points], (0, y, 0.1), "gold")
     m.part = "LightClock"
@@ -155,10 +165,15 @@ def clock(m, y, time):
         angle = i / 12 * math.tau
         with m.at((math.sin(angle) * 0.67, y + math.cos(angle) * 0.67, 0.125), (0, 0, -math.degrees(angle))):
             m.tile((0.06, 0.16 if i % 3 else 0.22), (0, 0, 0), "black", tone=0.4, turn=(90, 0, 0))
-    hours, minutes = time
-    for angle, long, wide in (((hours + minutes / 60) / 12, 0.4, 0.1), (minutes / 60, 0.62, 0.07)):
-        with m.at((0, y, 0.13), (0, 0, -angle * 360)):
-            m.flat([(-wide / 2, -0.12), (wide / 2, -0.12), (wide * 0.25, long), (-wide * 0.25, long)], (0, 0, long * 0.01), "black")
+    # Obie wskazówki stoją na dwunastej i obracają się wokół środka tarczy.
+    angle = math.radians(turn)
+    for name, long, wide, lift in (("HourHand", 0.4, 0.1, 0.0), ("MinuteHand", 0.62, 0.07, 0.006)):
+        out = 1.93 + 0.13 + lift
+        m.part = f"{name}{face}"
+        m.pivots[m.part] = (math.sin(angle) * out, y, 7 + math.cos(angle) * out)
+        with m.at((0, y, 0.13 + lift)):
+            m.flat([(-wide / 2, -0.12), (wide / 2, -0.12), (wide * 0.25, long), (-wide * 0.25, long)], (0, 0, 0), "black")
+        m.part = "Body"
 
 
 def door(m):
