@@ -29,7 +29,7 @@ const SPOTS: Array[Vector3] = [Vector3(79, 0, 22), Vector3(95, 0, 22), Vector3(8
 ## Za dziura w plocie od strony drogi.
 const DROP_OFF := Vector3(98.5, 0, 10.8)
 const DROP_RADIUS := 2.6
-const FUSES := Vector3(87, 1.3, 25.25)
+const FUSES := Vector3(86.1, 1.3, 25.25)
 const LAMPS: Array[Vector3] = [Vector3(77, 0, 30.5), Vector3(97.5, 0, 38.5)]
 
 const DUO_PACE := 0.62
