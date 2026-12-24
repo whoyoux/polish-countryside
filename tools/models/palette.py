@@ -56,6 +56,9 @@ COLORS = [
     ("light_warm", "fff0c8"), ("light_cold", "eaf4ff"),
     # gracze: ortalion, waciak, futro
     ("shell_teal", "2fa39a"), ("shell_pink", "c93a7c"), ("quilt", "94683c"), ("fur", "5c3f2a"), ("suit", "ddd3b8"), ("hair_blond", "d2a551"),
+    # towar, te same kolory co rysunki w sklepie (product_art.gd)
+    ("can_orange", "e8762b"), ("can_green", "3f9a4c"), ("can_red", "d0342c"), ("can_yellow", "e9b52a"), ("can_blue", "2f74c0"),
+    ("can_green_dark", "24642f"), ("mustard_dark", "6b4300"), ("glass_clear", "b4d3e2"), ("crust", "a8652a"), ("sausage", "b34a32"),
 ]
 
 INDEX = {name: i for i, (name, _) in enumerate(COLORS)}

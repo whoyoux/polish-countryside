@@ -2,33 +2,26 @@ extends RefCounted
 ## Wyglad pustych opakowan lezacych na ziemi. Sa troche wieksze niz w zyciu, zeby bylo je widac.
 
 const B := preload("res://scripts/village/builder.gd")
+const Catalog := preload("res://scripts/gameplay/catalog.gd")
 
-const CAN_COLORS: Array[Color] = [Color("d9762b"), Color("3d6b3a"), Color("a3262a"), Color("d8b23c"), Color("2f6f8f")]
+const SCALE := 1.15
+## Model lezy na boku etykieta do gory: jego Y idzie w bok, a Z w gore.
+const LYING := Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))
+## Najwiekszy promien lezacego modelu, zeby nie zapadal sie w ziemie.
+const RADIUS := {&"can": 0.075, &"plastic_bottle": 0.074, &"glass_bottle": 0.076}
 
 
-## `variant` wybiera kolor puszki i obrot, zeby u kazdego gracza bylo tak samo.
+## `variant` wybiera gatunek piwa i obrot, zeby u kazdego gracza bylo tak samo.
 static func make(kind: StringName, variant: int) -> Node3D:
 	var root := Node3D.new()
 	var body := B.group(root, "Body", Vector3.ZERO, variant * 47.0)
-	match kind:
-		&"can":
-			_lying(body, 0.07, 0.26, CAN_COLORS[variant % CAN_COLORS.size()])
-			_lying(body, 0.062, 0.275, Color("c9ced2"))
-		&"crushed_can":
-			B.cylinder(body, 0.085, 0.05, Vector3.ZERO, CAN_COLORS[variant % CAN_COLORS.size()], false)
-			B.cylinder(body, 0.07, 0.065, Vector3.ZERO, Color("c9ced2"), false)
-		&"plastic_bottle":
-			_lying(body, 0.075, 0.34, Color(0.62, 0.8, 0.9, 0.6))
-			_lying(body, 0.03, 0.46, Color("2f5fa8"))
-		&"glass_bottle":
-			_lying(body, 0.08, 0.3, Color("5a3a1c"))
-			_lying(body, 0.032, 0.5, Color("6d4823"))
+	var beer: StringName = Catalog.BEERS[variant % Catalog.BEERS.size()]
+	if kind == &"crushed_can":
+		B.model(body, "props/crushed_%s" % beer, Vector3.ZERO).scale = Vector3.ONE * SCALE
+		return root
+	var path := "props/can_%s" % beer if kind == &"can" else "props/%s" % kind
+	var model := B.model(body, path, Vector3(0, RADIUS[kind] * SCALE, 0))
+	# Kazda sztuka potoczyla sie troche inaczej, ale etykiete zawsze widac.
+	var roll := deg_to_rad((variant * 37) % 80 - 40)
+	model.basis = (Basis(Vector3.RIGHT, roll) * LYING).scaled(Vector3.ONE * SCALE)
 	return root
-
-
-static func _lying(parent: Node3D, radius: float, length: float, color: Color) -> void:
-	var holder := Node3D.new()
-	holder.rotation.z = PI / 2.0
-	holder.position = Vector3(length / 2.0, 0.08, 0)
-	parent.add_child(holder)
-	B.cylinder(holder, radius, length, Vector3.ZERO, color, false)

@@ -136,6 +136,18 @@ static func many(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], col
 	parent.add_child(node)
 
 
+## Wiele kopii jednego modelu, rysowanych razem: puszki na polce, sztachety, drzewa.
+static func many_models(parent: Node3D, path: String, transforms: Array[Transform3D]) -> void:
+	var sample := (load("res://assets/models/%s.glb" % path) as PackedScene).instantiate() as Node3D
+	for node: Node in sample.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		var placed: Array[Transform3D] = []
+		for place in transforms:
+			placed.append(place * part.transform)
+		many(parent, part.mesh, placed)
+	sample.free()
+
+
 static func _mesh(parent: Node3D, mesh: Mesh, center: Vector3, color: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh

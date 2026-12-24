@@ -9,6 +9,7 @@ Każdy model powstaje ze skryptu, a w repo leży też gotowy plik. Do grania, te
 | Kolory | `tools/models/palette.py`, a gotowy obrazek to `assets/models/palette.png` |
 | Klocki do budowania | `tools/models/kit.py` |
 | Części budynków i drobiazgi do wielu modeli | `tools/models/parts.py` |
+| Puszki, butelki i etykiety | `tools/models/goods.py` |
 | Części postaci | `tools/models/people.py` |
 | Szkielet i animacje ludzi | `assets/animations/people.glb` |
 
@@ -29,6 +30,7 @@ Podgląd stawia obok przedmiotu postać gracza, żeby było widać skalę, a pos
 1. Napisz skrypt z funkcją `build(m)`. Wzory: `props/bench.py` (prosty) i `props/trash_bin.py` (bogatszy).
 2. Zbuduj go i obejrzyj podgląd. Poprawiaj, aż z daleka od razu widać, co to jest.
 3. Wstaw go do gry: `B.model(rodzic, "props/bench", pozycja, obrót)`. Kolizję dodaj osobno prostą bryłą: `B.solid(rodzic, rozmiar, pozycja)`.
+   Wiele jednakowych sztuk rysuj razem: `B.many_models(rodzic, "props/roll", miejsca)`.
 4. Uruchom `tools/check.sh`. Test `tests/models/test_models.gd` sam sprawdzi nowy model.
 5. Zrób commit skryptu, pliku `.glb` i pliku `.glb.import`, który tworzy Godot.
 
@@ -46,6 +48,7 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 | `m.shell(rings, pos, color, arc)` | Płat leżący na takiej bryle: fartuch, włosy, klapa kurtki |
 | `m.prism(outline, depth, pos, color)` | Płaski kształt o dowolnym obrysie: szczyt domu, łuk, ząbek markizy |
 | `m.tile(size, pos, color, tone, turn)` | Prostokąt z dwóch trójkątów: kafel, płyta chodnika, cegła na ścianie |
+| `m.wrap(outline, pos, radius, sides, color)` | Naklejka na walcu: etykieta, znaczek. Promień i liczba boków takie jak w bryle pod spodem |
 | `with m.at(pos, turn):` | Klocki w środku stoją w nowym układzie: okno na bocznej ścianie, krzywy szyld |
 | `with m.shade(low, high):` | Jeden gradient na kilka klocków, żeby ściana z kawałków nie miała widocznych łączeń |
 | `m.part = "Door"` | Kolejne klocki trafią do osobnego węzła o tej nazwie, którym gra może ruszać |

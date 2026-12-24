@@ -116,16 +116,16 @@ class Model:
         sizes = radius if isinstance(radius, list) else [radius] * len(points)
         self._add(_tube([Vector(p) for p in points], sizes, sides, closed), (0, 0, 0), (0, 0, 0), color, 0.0, 1)
 
-    def lathe(self, profile, pos, color, sides=12, bevel=0.0, turn=(0, 0, 0)):
+    def lathe(self, profile, pos, color, sides=12, bevel=0.0, turn=(0, 0, 0), caps=True):
         """Bryła obrotowa, np. butelka. `profile` to punkty (promień, wysokość) od dołu do góry."""
-        self.loft([(height, radius, radius, 0) for radius, height in profile], pos, color, sides, bevel, turn)
+        self.loft([(height, radius, radius, 0) for radius, height in profile], pos, color, sides, bevel, turn, caps=caps)
 
-    def loft(self, rings, pos, color, sides=12, bevel=0.0, turn=(0, 0, 0), square=0.0):
+    def loft(self, rings, pos, color, sides=12, bevel=0.0, turn=(0, 0, 0), square=0.0, caps=True):
         """Bryła z owalnych przekrojów od dołu do góry: (wysokość, promień X, promień Z, przesunięcie Z).
 
         `square` od 0 do 1 zmienia owal w zaokrąglony prostokąt.
         """
-        self._add(_loft(rings, sides, square), pos, turn, color, bevel, 1)
+        self._add(_loft(rings, sides, square, caps), pos, turn, color, bevel, 1)
 
     def shell(self, rings, pos, color, arc, sides=8, depth=0.05, square=0.0, turn=(0, 0, 0)):
         """Wycinek takiej bryły, np. fartuch na brzuchu. `arc` to kąty (od, do) w stopniach, 0 to przód, 90 prawa strona,
@@ -162,6 +162,30 @@ class Model:
             j = (i + 1) % len(outline)
             mesh.faces.new([front[j], front[i], back[i], back[j]])
         self._add(mesh, pos, turn, color, bevel, 1, ordered=True)
+
+    def wrap(self, outline, pos, radius, sides, color, lift=0.0015, turn=(0, 0, 0)):
+        """Naklejka na bryle z `lathe` albo `cylinder` o tym samym promieniu i liczbie boków: etykieta, znaczek.
+        `outline` to punkty (x, y) od środka przodu, a x idzie po obwodzie. Większe `lift` kładzie ją na poprzedniej."""
+        mesh = bmesh.new()
+        mesh.faces.new([mesh.verts.new((x, y, 0)) for x, y in outline])
+        chord = 2 * radius * math.sin(math.pi / sides)
+        reach = max(abs(x) for x, _ in outline)
+        bmesh.ops.triangulate(mesh, faces=mesh.faces, ngon_method="EAR_CLIP")
+        for i in range(math.ceil(reach / chord)):
+            for x in (-(i + 0.5) * chord, (i + 0.5) * chord):
+                bmesh.ops.bisect_plane(mesh, geom=mesh.verts[:] + mesh.edges[:] + mesh.faces[:], plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+        # Kawałki jednego koloru na tej samej ściance łączą się z powrotem, żeby nie mnożyć trójkątów.
+        cuts = [(i + 0.5) * chord for i in range(-sides, sides)]
+        inner = [e for e in mesh.edges if len(e.link_faces) == 2
+                 and not any(all(abs(v.co.x - cut) < 1e-6 for v in e.verts) for cut in cuts)]
+        bmesh.ops.dissolve_edges(mesh, edges=inner, use_verts=False)
+        for vert in mesh.verts:
+            facet = round(vert.co.x / chord)
+            along = vert.co.x - facet * chord
+            angle = facet * math.tau / sides
+            out = radius * math.cos(math.pi / sides) + lift
+            vert.co = Vector((math.sin(angle) * out + math.cos(angle) * along, vert.co.y, math.cos(angle) * out - math.sin(angle) * along))
+        self._add(mesh, pos, turn, color, 0.0, 1, closed=False, tone=0.8, ordered=True)
 
     def tile(self, size, pos, color, tone=0.75, turn=(0, 0, 0)):
         """Sam prostokąt widoczny z góry, dwa trójkąty: kafel, płyta chodnika, a z `turn=(90, 0, 0)` cegła na ścianie.
