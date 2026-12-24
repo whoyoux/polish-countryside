@@ -1,5 +1,7 @@
 extends "res://tests/game/living_test.gd"
-## Interesy zula na dwoch kopiach gry: ulepszenia wozka, wyscig i bimbrownia. Uruchamia go tools/check.sh.
+## Interesy zula na dwoch kopiach gry: ulepszenia wozka, wyscig, bimbrownia i zdrapki. Uruchamia go tools/check.sh.
+
+const ScratchCard := preload("res://scripts/gameplay/scratch_card.gd")
 
 
 func judge() -> void:
@@ -8,6 +10,7 @@ func judge() -> void:
 	await _test_gear()
 	await _test_race()
 	await _test_moonshine()
+	await _test_scratch()
 	finish()
 
 
@@ -109,5 +112,52 @@ func _test_moonshine() -> void:
 	await expect("nieupilnowany zacier wybucha", func(): return still.stage == Moonshine.Stage.EMPTY, 2.0)
 
 
+func _test_scratch() -> void:
+	var life := _life()
+	var price := ScratchCard.price(life.day)
+	_zul().promile = 1.0
+	_zul().products = {}
+	_zul().flask_halves = 0
+	_zul().money = price * 2
+	life.send_zul(a)
+	await ask("a", "ask_life", [{ "a": "scratch_buy" }])
+	await wait(0.3)
+	check(_zul().scratch_card.is_empty() and _zul().money == price * 2, "z daleka nie da sie kupic zdrapki")
+	await ask("a", "stand", [Vector3(-12, 0.05, -12), Vector3(-12, 1.3, -14.4)])
+	await ask("a", "tap", ["interact"])
+	await ask("a", "ask_life", [{ "a": "scratch_buy" }])
+	await expect("gosc kupuje zdrapke, a gospodarz zna wynik", func(): return _zul().scratch_card.has("p") and _zul().money == price, 2.0)
+	check(life.is_busy(a), "kto drapie, ten jest zajety")
+	await wait(0.3)
+	check(await ask("a", "scratch_state") == [true, false], "zdrapka zaslania sklep")
+	check(life.find_children("Card", "Node3D", true, false).size() == 1, "a kumpel obok widzi ja w jego rekach")
+	_zul().scratch_card = ScratchCard.make(ScratchCard.FLASK, life.day)
+	await ask("a", "rejoin")
+	await expect("gosc wychodzi w polowie drapania", func(): return peer_named("a") == 0, 5.0)
+	await expect("i wraca", func(): return peer_named("a") != 0, 10.0)
+	await ask("a", "ready")
+	a = peer_named("a")
+	await wait(0.7)
+	check((await ask("a", "scratch_state"))[0], "zdrapka na niego czeka")
+	var heard: Array[String] = []
+	var listen := func(_speaker: String, text: String) -> void: heard.append(text)
+	life.subtitle.connect(listen)
+	var at: Vector3 = main.world.player_of(a).global_position
+	await do_stand(at + Vector3(2, 0.1, 0), at)
+	await ask("a", "tap", ["interact"])
+	await expect("odslania reszte i ma flaszke", func(): return _zul().flask_halves == 2 and _zul().scratch_card.is_empty(), 2.0)
+	check(_zul().money == price, "tylko flaszke")
+	check(heard.any(func(text: String) -> bool: return text.contains("FLASZK")), "a obok slychac, co to za wygrana")
+	life.subtitle.disconnect(listen)
+	await ask("a", "ask_life", [{ "a": "scratch_done" }])
+	await wait(0.3)
+	check(_zul().flask_halves == 2 and _zul().money == price, "ta sama zdrapka nie wyplaca dwa razy")
+
+
 func do_race_state() -> Array:
 	return [_life().race.phase, _life().race.speed_boost()]
+
+
+## [czy widac zdrapke, czy widac sklep]
+func do_scratch_state() -> Array:
+	return [main.shop.find_children("*", "ScratchMenu", true, false)[0].is_open, main.shop.is_open]

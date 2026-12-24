@@ -42,6 +42,12 @@ func apply(message: Dictionary) -> void:
 		"q_paid":
 			if int(message.o) == Net.local_id():
 				Music.jingle("reward")
+		"scratched":
+			if message.p == &"":
+				_at_player(GameSound.Kind.PAGE, int(message.o))
+			else:
+				_at_player(GameSound.Kind.POP, int(message.o))
+				_at_player(GameSound.Kind.REGISTER if message.p == &"flask" else GameSound.Kind.COINS, int(message.o))
 		"inspector":
 			if message.s:
 				_at(GameSound.Kind.WHISTLE, life.inspector.npc_body().global_position + Vector3.UP * 1.6, 0.0, 1.25)

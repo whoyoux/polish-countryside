@@ -27,6 +27,8 @@ const OTHERS := {
 	&"mushroom_brown": [80, 80, '<path d="M32 36h16l4 34c0 6-24 6-24 0z" fill="#ece7da"/><path d="M4 38C6 14 24 6 40 6s34 8 36 32c-10 6-62 6-72 0z" fill="#7a4a2a"/><path d="M16 26c4-8 10-12 18-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".45"/><path d="M4 38c10 6 62 6 72 0-2 8-70 8-72 0z" fill="#5a3318"/>'],
 	&"mushroom_orange": [80, 80, '<path d="M32 36h16l4 34c0 6-24 6-24 0z" fill="#ece7da"/><path d="M4 38C6 14 24 6 40 6s34 8 36 32c-10 6-62 6-72 0z" fill="#d9762b"/><path d="M16 26c4-8 10-12 18-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".45"/><path d="M4 38c10 6 62 6 72 0-2 8-70 8-72 0z" fill="#a8551a"/>'],
 	&"mushroom_grey": [80, 80, '<path d="M32 36h16l4 34c0 6-24 6-24 0z" fill="#ece7da"/><path d="M4 38C6 14 24 6 40 6s34 8 36 32c-10 6-62 6-72 0z" fill="#9a968c"/><path d="M16 26c4-8 10-12 18-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".45"/><path d="M4 38c10 6 62 6 72 0-2 8-70 8-72 0z" fill="#74716a"/>'],
+	&"refund": [100, 100, '<circle cx="50" cy="50" r="46" fill="#8a6516"/><circle cx="50" cy="50" r="42" fill="#f0c64a"/><circle cx="50" cy="50" r="33" fill="none" stroke="#c9973a" stroke-width="4"/><path d="M34 60V42h24v-9l16 15-16 15v-9H44v6z" fill="#8a6516"/>'],
+	&"cash": [136, 82, '<path d="M14 4h118v62H14z" fill="#2f7a46"/><path d="M4 14h118v64H4z" fill="#5fae6d" stroke="#24642f" stroke-width="3"/><path d="M12 22h102v48H12z" fill="none" stroke="#dff0d8" stroke-width="3"/><circle cx="63" cy="46" r="17" fill="#dff0d8"/><path d="M55 37h16v5L62 51h9v5H54v-5l9-9h-8z" fill="#24642f"/><circle cx="24" cy="46" r="5" fill="#dff0d8"/><circle cx="102" cy="46" r="5" fill="#dff0d8"/>'],
 	&"roll": [120, 70, '<path d="M6 44C6 18 34 6 60 6s54 12 54 38c0 16-22 20-54 20S6 60 6 44z" fill="#d99a4e"/><path d="M8 48c4 12 26 16 52 16s48-4 52-16c-8 6-30 8-52 8S16 54 8 48z" fill="#a8652a"/><path d="M26 22c12 4 18 14 20 26M54 14c10 6 15 18 15 32M82 17c6 6 10 14 10 26" stroke="#f6dcae" stroke-width="6" fill="none" stroke-linecap="round"/>'],
 	&"sausage": [130, 80, '<path d="M14 22c10 44 78 52 104 12" stroke="#8a3322" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M14 21c10 43 78 51 104 11" stroke="#b34a32" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M20 20c12 32 66 38 90 12" stroke="#e39a78" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M8 6l6 14M124 20l-4 12" stroke="#7a2f1e" stroke-width="4" stroke-linecap="round"/>'],
 }
@@ -34,7 +36,7 @@ const OTHERS := {
 static var _cache := {}
 
 
-## `id` to produkt z Catalog.PRODUCTS albo &"flask" (flaszka na wieczor).
+## `id` to produkt z Catalog.PRODUCTS, &"flask" (flaszka na wieczor) albo znaczek ze zdrapki.
 static func has(id: StringName) -> bool:
 	return CANS.has(id) or OTHERS.has(id)
 

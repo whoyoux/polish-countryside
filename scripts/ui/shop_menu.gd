@@ -8,6 +8,7 @@ const DayRules := preload("res://scripts/gameplay/day_rules.gd")
 var life: Life
 var is_open := false
 
+const ScratchCard := preload("res://scripts/gameplay/scratch_card.gd")
 const PAGE := Vector2(1168, 666)
 
 var _root: Control
@@ -24,6 +25,7 @@ var _crew_pay: Array[Button] = []
 var _seen_money := -1
 var _debt: Label
 var _debt_pay: Button
+var _scratch: Button
 
 
 func _ready() -> void:
@@ -53,7 +55,12 @@ func _ready() -> void:
 	_leaf.add_foot(UiKit.button("Wyjdź", close, UiSound.Cue.BACK))
 	_leaf.add_foot(UiKit.spacer())
 	_leaf.add_foot(UiKit.label("W cenie piwa jest 50 groszy kaucji. Oddasz puszkę, wrócą do ciebie.", 18, UiKit.TEXT))
-	_leaf.footer.get_parent().add_theme_constant_override("margin_right", 22)
+	_scratch = _leaf.add_main(UiKit.button("", func(): life.request({ "a": "scratch_buy" })))
+	_scratch.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var card := ScratchMenu.new()
+	card.life = life
+	card.closed.connect(open)
+	add_child(card)
 	life.shop_opened.connect(open)
 	life.shop_said.connect(func(text: String): _speech.text = "„%s”" % tr(text))
 	# Z otwartym sklepem nie da sie zlapac zlodzieja za reke.
@@ -141,9 +148,12 @@ func _process(_delta: float) -> void:
 	if not is_open:
 		return
 	var zul := life.local_zul()
-	if zul == null or not zul.can_act():
+	# Kupiona zdrapka zajmuje caly ekran (ScratchMenu), a sklep wraca po niej.
+	if zul == null or not zul.can_act() or not zul.scratch_card.is_empty():
 		close()
 		return
+	_scratch.text = "%s  %s" % [tr("Zdrapka"), Catalog.format_money(ScratchCard.price(life.day))]
+	_scratch.disabled = zul.money < ScratchCard.price(life.day)
 	_day.text = tr("Oferta dnia %d") % life.day
 	_money.set_money(zul.money)
 	if _seen_money >= 0 and _seen_money != zul.money:

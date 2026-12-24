@@ -50,6 +50,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/village/daylight.gd`, `assets/shaders/village_sky.gdshader` | Pora dnia: słońce, niebo, mgła, latarnie i telewizory w oknach. Liczy wszystko z godziny i `gloom` (chmury), a kolory są w tabeli `HOURS`. Do zrzutów służy `--hour=20.5` |
 | `scripts/village/clouds.gd`, `laundry.gd` | Chmury i pranie na wietrze. Tylko do patrzenia, są też w tle menu |
 | `scripts/gameplay/bus.gd`, `village_cat.gd`, `wildlife.gd` | PKS według rozkładu (`RUNS`), kot Puszek i ptaki. Położenie autobusu, kota i bociana wynika z samej godziny, więc nic nie idzie przez sieć. Wróble każdy komputer liczy sobie |
+| `scripts/gameplay/scratch_card.gd`, `scratching.gd` | Zdrapki u Magdy: szanse, cena i wypłata bez sieci (`scratch_card.gd`) oraz zakup przez sieć i kartonik w rękach kumpla (`Scratching`, `LifeModule`) |
+| `scripts/ui/scratch_menu.gd`, `parts/scratch_foil.gd` | Ekran zdrapki, otwiera się sam, gdy gracz ma niezdrapaną (`ScratchMenu`), i srebrna farba schodząca pod kursorem (`ScratchFoil`) |
 | `scripts/village/event_scene.gd`, `rain.gd` | Jak zdarzenie dnia wygląda we wsi. Na koniec dnia `EventScene` sama wszystko cofa |
 | `scripts/npc/inspector.gd` | Inspektor z gminy, chodzi tylko w dniu kontroli i woła dzielnicowego |
 | `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |

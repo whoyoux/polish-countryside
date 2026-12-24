@@ -90,6 +90,8 @@ var debt := 0
 var debt_due := 0
 ## Do wyborow (Finale): "cans" oddane puszki i "earned" utarg z puszek i zlomu.
 var stats := {}
+## Kupiona i jeszcze niezdrapana zdrapka (ScratchCard.draw()) albo pusto.
+var scratch_card := {}
 
 
 func reset() -> void:
@@ -115,6 +117,7 @@ func reset() -> void:
 	opinion = {}
 	debt = 0
 	debt_due = 0
+	scratch_card = {}
 	changed.emit()
 
 
@@ -564,6 +567,7 @@ func to_dict() -> Dictionary:
 		"debt": debt,
 		"debt_due": debt_due,
 		"stats": stats.duplicate(),
+		"scratch_card": scratch_card.duplicate(true),
 	}
 
 
@@ -591,6 +595,7 @@ func from_dict(data: Dictionary) -> void:
 	debt = data["debt"]
 	debt_due = data["debt_due"]
 	stats = data["stats"].duplicate()
+	scratch_card = data["scratch_card"].duplicate(true)
 	changed.emit()
 
 

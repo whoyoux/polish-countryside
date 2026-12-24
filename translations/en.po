@@ -3313,3 +3313,94 @@ msgstr "BŁOTNICA BUS CO."
 
 msgid "ZJAZD"
 msgstr "DEPOT"
+
+# --- Zdrapki
+msgid "Zdrapka"
+msgstr "Scratch card"
+
+msgid "Zdrapka „Wiejski fart”"
+msgstr "“Village Luck” card"
+
+msgid "Wróć do sklepu"
+msgstr "Back to the shop"
+
+msgid "Zdrap resztę"
+msgstr "Scratch the rest"
+
+msgid "Trzy takie same i wygrywasz"
+msgstr "Three of a kind wins"
+
+msgid "Zwrot"
+msgstr "Refund"
+
+msgid "Gotówka"
+msgstr "Cash"
+
+msgid "Drap!"
+msgstr "Scratch!"
+
+msgid "Mysz, klawisze chodu albo gałka pada. Ręce mogą się trząść."
+msgstr "Mouse, walking keys or gamepad stick. Shaky hands are fine."
+
+msgid "Jeszcze jedna"
+msgstr "One more"
+
+msgid "Nic z tego"
+msgstr "No luck"
+
+msgid "Prawie. Jak wszystko w tej wsi."
+msgstr "Almost. Like everything in this village."
+
+msgid "Pani Magda patrzy, jakby to było z jej kieszeni."
+msgstr "Magda looks as if it came out of her own pocket."
+
+msgid "%s drapie zdrapkę i nic. Jak zwykle."
+msgstr "%s scratches a card and gets nothing. As usual."
+
+msgid "%s drapie zdrapkę i wygrywa %s!"
+msgstr "%s scratches a card and wins %s!"
+
+msgid "bułkę"
+msgstr "a bread roll"
+
+msgid "zwrot za zdrapkę"
+msgstr "their money back"
+
+msgid "Harnola"
+msgstr "a Harnol"
+
+msgid "gotówkę"
+msgstr "cash"
+
+msgid "CAŁĄ FLASZKĘ"
+msgstr "A WHOLE BOTTLE"
+
+msgid "Drap, drap. Tylko nie po ladzie."
+msgstr "Scratch away. Just not the counter."
+
+msgid "Ostatni, co wygrał, już tu nie przychodzi. Bo go stać."
+msgstr "The last winner doesn't shop here any more. They can afford not to."
+
+msgid "Zdrapka na szczęście. Szczęście w cenie."
+msgstr "A card for luck. Luck included in the price."
+
+msgid "Ojej. Jaka szkoda. Następną?"
+msgstr "Oh dear. What a pity. Another one?"
+
+msgid "Nie ten sklep, nie ten dzień, nie ta ręka."
+msgstr "Wrong shop, wrong day, wrong hand."
+
+msgid "Pustą proszę do kosza. Nie, nie do reklamówki."
+msgstr "Empty ones go in the bin. No, not in your bag."
+
+msgid "No proszę, komuś się przyfarciło. Nie przyzwyczajaj się."
+msgstr "Well, somebody got lucky. Don't get used to it."
+
+msgid "Wygrana! Zaraz sprawdzę, czy to nie pleśń."
+msgstr "A win! Let me check it's not just mould."
+
+msgid "FLASZKA?! Kto te zdrapki drukował?! Masz, i nikomu ani słowa."
+msgstr "A BOTTLE?! Who printed these cards?! Take it, and not a word to anyone."
+
+msgid "Cała flaszka. Dwadzieścia lat tu stoję i nic, a ty z ulicy..."
+msgstr "A whole bottle. Twenty years I've stood here for nothing, and you just walk in..."

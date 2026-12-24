@@ -3,7 +3,7 @@ extends RefCounted
 ## Drobinki: kurz, monety, wiory, piora. Kazdy wybuch to jeden wezel, ktory sam znika.
 ## Liczy je procesor, bo sa male, a pierwszy raz na karcie graficznej potrafi przyciac gre.
 
-enum Kind { DUST, SPARK, COINS, CHIPS, FEATHERS, STARS, FOAM, SNORE, DROPS, HEARTS }
+enum Kind { DUST, SPARK, COINS, CHIPS, FEATHERS, STARS, FOAM, SNORE, DROPS, HEARTS, FOIL }
 
 const COLORS := {
 	Kind.DUST: [Color("cdb48c"), Color("a98f69")],
@@ -16,6 +16,7 @@ const COLORS := {
 	Kind.SNORE: [Color("ffffff"), Color("cfe3ff")],
 	Kind.DROPS: [Color("b9e2f2"), Color("7fb6d1")],
 	Kind.HEARTS: [Color("ff5a78"), Color("ff9db0")],
+	Kind.FOIL: [Color("c9d0d5"), Color("8f989e")],
 }
 ## Ile, jak dlugo, z jaka predkoscia, w jakim stozku i jak mocno ciagnie w dol.
 const SHAPES := {
@@ -29,6 +30,7 @@ const SHAPES := {
 	Kind.SNORE: [3, 2.2, 0.45, 12.0, 0.15],
 	Kind.DROPS: [16, 0.7, 3.2, 40.0, -9.0],
 	Kind.HEARTS: [5, 1.6, 0.8, 26.0, 0.25],
+	Kind.FOIL: [5, 0.6, 1.0, 60.0, -5.0],
 }
 
 static var _meshes := {}
@@ -62,7 +64,7 @@ static func burst(kind: Kind, parent: Node, at: Vector3, strength := 1.0) -> voi
 	if kind in [Kind.DUST, Kind.FEATHERS, Kind.SPARK]:
 		dots.damping_min = 1.0
 		dots.damping_max = 2.5
-	if kind in [Kind.COINS, Kind.CHIPS, Kind.FEATHERS]:
+	if kind in [Kind.COINS, Kind.CHIPS, Kind.FEATHERS, Kind.FOIL]:
 		dots.particle_flag_rotate_y = true
 		dots.angle_min = -180.0
 		dots.angle_max = 180.0
@@ -170,9 +172,9 @@ static func _mesh_of(kind: Kind) -> Mesh:
 			coin.rings = 0
 			coin.material = _material(false)
 			mesh = coin
-		Kind.CHIPS, Kind.FEATHERS:
+		Kind.CHIPS, Kind.FEATHERS, Kind.FOIL:
 			var chip := BoxMesh.new()
-			chip.size = Vector3(0.11, 0.026, 0.045) if kind == Kind.CHIPS else Vector3(0.13, 0.008, 0.045)
+			chip.size = { Kind.CHIPS: Vector3(0.11, 0.026, 0.045), Kind.FEATHERS: Vector3(0.13, 0.008, 0.045), Kind.FOIL: Vector3(0.022, 0.004, 0.012) }[kind]
 			chip.material = _material(false)
 			mesh = chip
 		Kind.SPARK, Kind.STARS:

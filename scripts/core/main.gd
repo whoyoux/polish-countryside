@@ -17,8 +17,8 @@ extends Node
 ##   --hour=8..22         godzina w grze, do zrzutow,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
 ##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|crew|trade|season|outskirts|intro|slapstick|traffic   testy z tests/game, uruchamia je tools/check.sh.
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
 
 const TESTS := "res://tests/game/%s_test.gd"
 
@@ -298,6 +298,8 @@ func _show_states() -> void:
 		transition.cover(true)
 	if args.has("show-effects"):
 		life.effects.show_all()
+	if args.has("show-scratch"):
+		zul.scratch_card = preload("res://scripts/gameplay/scratch_card.gd").make(StringName(args["show-scratch"]), life.day)
 	if args.has("show-jail"):
 		life.station.lock_up(Net.local_id())
 	if args.has("show-over"):

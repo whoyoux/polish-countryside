@@ -156,6 +156,7 @@ func _ready() -> void:
 	music = _add_module(LifeMusic.new(), "LifeMusic")
 	ambience = _add_module(Ambience.new(), "Ambience")
 	inspector = _add_module(Inspector.new(), "Inspector")
+	_add_module(Scratching.new(), "Scratching")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)

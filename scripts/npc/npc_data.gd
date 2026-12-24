@@ -20,6 +20,24 @@ const PEOPLE := {
 				"Piwo zimne, obsługa chłodna. Wszystko się zgadza.",
 				"Tylko oglądasz? To nie muzeum. Chociaż ser mamy zabytkowy.",
 			],
+			"scratch_sold": [
+				"Drap, drap. Tylko nie po ladzie.",
+				"Ostatni, co wygrał, już tu nie przychodzi. Bo go stać.",
+				"Zdrapka na szczęście. Szczęście w cenie.",
+			],
+			"scratch_lost": [
+				"Ojej. Jaka szkoda. Następną?",
+				"Nie ten sklep, nie ten dzień, nie ta ręka.",
+				"Pustą proszę do kosza. Nie, nie do reklamówki.",
+			],
+			"scratch_won": [
+				"No proszę, komuś się przyfarciło. Nie przyzwyczajaj się.",
+				"Wygrana! Zaraz sprawdzę, czy to nie pleśń.",
+			],
+			"scratch_flask": [
+				"FLASZKA?! Kto te zdrapki drukował?! Masz, i nikomu ani słowa.",
+				"Cała flaszka. Dwadzieścia lat tu stoję i nic, a ty z ulicy...",
+			],
 			"event_rain": [
 				"Wycieraj buty! Dwa razy! I nie kap mi na bułki!",
 				"Leje jak z cebra. Cebry też mam, po dwanaście złotych.",

@@ -420,6 +420,17 @@ def thunder(i):
     return roll + 0.6 * crack
 
 
+def scratch(i):
+    # Moneta po zdrapce: krotkie, szorstkie pociagniecia raz w jedna, raz w druga strone.
+    d = 2.4
+    strokes = []
+    for k in range(int(d / 0.12)):
+        long = rand(0.09, 0.12)
+        low = 2600 if k % 2 else 1900
+        strokes.append((k * 0.12, s.band(s.noise(long), low, low + 5200) * np.sin(np.pi * np.linspace(0, 1, int(long * s.SR))) ** 0.6 * rand(0.7, 1.0)))
+    return seamless(place(d, strokes) * (0.75 + 0.25 * smooth_noise(d, 240)), 0.24)
+
+
 def fridge(i):
     d = 4.0
     t = s.times(d)
@@ -441,5 +452,5 @@ SOUNDS = {
     "frog": (frog, 3, 0.6, "ambient"), "bird": (chirp, 5, 0.5, "ambient"), "church_bell": (church_bell, 1, 0.9, "ambient"),
     "horn": (horn, 1, 0.8, "ambient"), "thunder": (thunder, 2, 0.9, "ambient"),
     "engine_loop": (engine, 1, 0.8, "ambient"), "cart_loop": (cart_roll, 1, 0.7, "ambient"), "wind_loop": (wind, 1, 0.6, "ambient"),
-    "crickets_loop": (crickets, 1, 0.5, "ambient"), "rain_loop": (rain, 1, 0.6, "ambient"), "fridge_loop": (fridge, 1, 0.5, "ambient"),
+    "crickets_loop": (crickets, 1, 0.5, "ambient"), "rain_loop": (rain, 1, 0.6, "ambient"), "fridge_loop": (fridge, 1, 0.5, "ambient"), "scratch_loop": (scratch, 1, 0.7, "ambient"),
 }

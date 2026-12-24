@@ -35,6 +35,11 @@ func apply(message: Dictionary) -> void:
 			var player := life.world.player_of(int(message.o))
 			if player != null and float(Catalog.PRODUCTS[StringName(message.p)]["promile"]) > 0.0:
 				Effects.burst(Effects.Kind.FOAM, self, _in_front(player, 1.25))
+		"scratched":
+			var lucky := life.world.player_of(int(message.o))
+			if lucky != null and message.p != &"":
+				Effects.burst(Effects.Kind.STARS, self, _in_front(lucky, 1.4), 3.0 if message.p == &"flask" else 1.0)
+				Effects.burst(Effects.Kind.COINS, self, _in_front(lucky, 1.2), 3.0 if message.p == &"flask" else 1.0)
 		"q_chop":
 			var block := QuestData.WOOD_BLOCK + Vector3.UP * 0.6
 			Effects.burst(Effects.Kind.CHIPS, self, block, 1.0 if message.h else 0.3)

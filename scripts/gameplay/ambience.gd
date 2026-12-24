@@ -12,6 +12,8 @@ const CRICKETS_HOUR := 18.5
 const ROOSTER_HOUR := 9.5
 const BIRDS_FROM := 9.0
 const BIRDS_TO := 26.0
+## Sekundy miedzy grzmotami w ulewie.
+const THUNDER_PAUSE := Vector2(18.0, 50.0)
 
 var _wind: AudioStreamPlayer
 var _crickets: AudioStreamPlayer
@@ -19,6 +21,9 @@ var _bird: AudioStreamPlayer3D
 var _frog: AudioStreamPlayer3D
 var _bell: AudioStreamPlayer3D
 var _fridge: AudioStreamPlayer3D
+var _rain: AudioStreamPlayer
+var _thunder: AudioStreamPlayer3D
+var _thunder_in := 6.0
 var _bird_in := 2.0
 var _frog_in := 1.0
 var _strikes := 0
@@ -38,6 +43,8 @@ func _ready() -> void:
 	_bell.stream = load("res://assets/sounds/ambient/church_bell_000.ogg")
 	_bell.max_polyphony = 4
 	_bell.position = BELL
+	_rain = _background("rain_loop")
+	_thunder = _voice(60.0, 500.0)
 	_fridge = GameSound.make_loop("fridge_loop", 1.6, 8.0)
 	_fridge.volume_db = -20.0
 	_fridge.position = FRIDGE
@@ -76,7 +83,12 @@ func _process(delta: float) -> void:
 	_crickets.volume_db = move_toward(_crickets.volume_db, -60.0 if hour < CRICKETS_HOUR else (-42.0 if indoors else -26.0), delta * 12.0)
 	_fridge.stream_paused = not life.events.today.has_power()
 	_ring(hour, delta)
-	if life.events.today.id != DayEvents.DayEvent.RAIN:
+	var raining := life.events.today.id == DayEvents.DayEvent.RAIN
+	# Pod dachem deszcz tylko szumi za drzwiami.
+	_rain.volume_db = move_toward(_rain.volume_db, (-27.0 if indoors else -13.0) if raining else -60.0, delta * 25.0)
+	if raining:
+		_rumble(here, indoors, delta)
+	else:
 		_sing(here, hour, delta)
 	_croak(hour, delta)
 
@@ -94,6 +106,20 @@ func _ring(hour: float, delta: float) -> void:
 		_strike_in = BELL_GAP
 		_bell.volume_db = -5.0
 		_bell.play()
+
+
+## Burza jest daleko: grzmi rzadko i za kazdym razem z innej strony.
+func _rumble(here: Vector3, indoors: bool, delta: float) -> void:
+	_thunder_in -= delta
+	if _thunder_in > 0.0:
+		return
+	_thunder_in = randf_range(THUNDER_PAUSE.x, THUNDER_PAUSE.y)
+	var away := Vector2.from_angle(randf() * TAU) * randf_range(60.0, 180.0)
+	_thunder.position = here + Vector3(away.x, 40.0, away.y)
+	_thunder.stream = load("res://assets/sounds/ambient/thunder_%03d.ogg" % (randi() % 2))
+	_thunder.volume_db = -12.0 if indoors else -5.0
+	_thunder.pitch_scale = randf_range(0.8, 1.05)
+	_thunder.play()
 
 
 func _sing(here: Vector3, hour: float, delta: float) -> void:
