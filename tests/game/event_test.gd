@@ -192,9 +192,17 @@ func _nothing_in_the_way() -> void:
 	var covered := []
 	for spot: Node3D in _life().spot_nodes:
 		query.position = spot.global_position + Vector3.UP * 0.15
-		if not _life().get_world_3d().direct_space_state.intersect_point(query).is_empty():
-			covered.append(spot.global_position)
+		for hit in _life().get_world_3d().direct_space_state.intersect_point(query):
+			if not _is_person(hit.collider):
+				covered.append([spot.global_position, String(hit.collider.get_path())])
 	check(covered.is_empty(), "ani nie przykrywa puszek %s" % str(covered))
+
+
+## Mietek i dzielnicowy chodza, wiec akurat moga stac na puszce.
+func _is_person(node: Node) -> bool:
+	while node != null and not node.is_in_group("npc"):
+		node = node.get_parent()
+	return node != null
 
 
 func _sober_up() -> void:
