@@ -14,6 +14,7 @@ extends Node
 ##   --shot=plik.png      po --shot-delay sekundach (domyslnie 3) zapisuje zrzut ekranu i konczy,
 ##   --menu-screen=settings|credits|records|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --day-event=promo|strike|inspection|blackout|harvest|rain|birthday  gospodarz zaczyna od tego zdarzenia dnia,
+##   --weather=0..4       pogoda (Weather.Kind: pogodnie, mgla, wiatr, deszcz z tecza, upal), do zrzutow,
 ##   --hour=8..22         godzina w grze, do zrzutow,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
@@ -59,6 +60,7 @@ func _ready() -> void:
 	Player.test_control = args.has("test") or args.has("shot")
 	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "shift", "tractor", "chores", "perf"]
 	DayEvents.random_days = not args.has("test")
+	Weather.forced = int(args.get("weather", -1))
 	Slapstick.random_trips = not args.has("test")
 	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab
 	var layer := CanvasLayer.new()

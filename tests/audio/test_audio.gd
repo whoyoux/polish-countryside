@@ -36,8 +36,8 @@ func _initialize() -> void:
 ## Ramowka jest taka sama za kazdym razem, nie ma dziur i miesci sie w niej kazda piosenka.
 func _test_radio(radio: GDScript) -> void:
 	for day in range(1, 8):
-		var show: Array = radio.program(day, &"rain", 600.0)
-		_check(show == radio.program(day, &"rain", 600.0), "dzien %d: u wszystkich ta sama ramowka" % day)
+		var show: Array = radio.program(day, &"rain", 0, 600.0)
+		_check(show == radio.program(day, &"rain", 0, 600.0), "dzien %d: u wszystkich ta sama ramowka" % day)
 		var at := 0.0
 		var songs := {}
 		for item: Dictionary in show:
@@ -50,7 +50,7 @@ func _test_radio(radio: GDScript) -> void:
 		_check(at >= 600.0 and songs.size() == radio.SONGS.size(), "dzien %d: audycji starcza na caly dzien i leci kazda piosenka (%d)" % [day, songs.size()])
 		_check(show[1].lines[0][2] == radio.EVENT_NEWS[&"rain"][0], "najpierw o tym, co sie dzis dzieje")
 		_check(radio.item_at(show, at + 1.0) == show[0], "po koncu od nowa")
-	_check(radio.program(1, &"", 600.0) != radio.program(2, &"", 600.0), "jutro co innego")
+	_check(radio.program(1, &"", 0, 600.0) != radio.program(2, &"", 0, 600.0), "jutro co innego")
 
 
 func _check(ok: bool, what: String) -> void:

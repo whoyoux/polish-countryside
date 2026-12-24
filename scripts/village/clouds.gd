@@ -12,6 +12,8 @@ const PUFFS: Array[Array] = [
 ]
 
 var daylight: Daylight
+## Ile razy szybciej plyna w wietrzny dzien.
+var speed := 1.0
 
 ## [polozenie, skala, obrot]
 var _clouds: Array[Array] = []
@@ -47,7 +49,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_shift += delta * SPEED
+	_shift += delta * SPEED * speed
 	_show_in -= delta
 	if _show_in <= 0.0:
 		# Plyna tak wolno, ze przesuwac je mozna rzadziej niz co klatke.

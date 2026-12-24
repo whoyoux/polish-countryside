@@ -90,9 +90,10 @@ func _test_kick_can() -> void:
 	var life := _life()
 	var from := -1
 	var way := Vector3.ZERO
-	# Puszka, za ktora jest wolne miejsce i do ktorej da sie podejsc.
+	# Puszka, za ktora jest wolne miejsce i do ktorej da sie podejsc. Sama, bo kopniak rusza tez sasiednie
+	# i moglyby wpasc na jej miejsce.
 	for i in life.spots.size():
-		if life.spots[i] == &"" or life.spot_nodes[i].has_meta("event"):
+		if life.spots[i] == &"" or life.spot_nodes[i].has_meta("event") or _has_neighbour(i):
 			continue
 		for turn in 8:
 			way = Vector3.FORWARD.rotated(Vector3.UP, turn * TAU / 8.0)
@@ -111,6 +112,14 @@ func _test_kick_can() -> void:
 	await expect("puszka zmienia miejsce", func(): return life.spots != before and life.spots[from] == &"", 2.0)
 	check(_count(life.spots) == _count(before), "ale zadna nie ginie")
 	await _same_spots("i obaj widza ja w nowym miejscu")
+
+
+func _has_neighbour(can: int) -> bool:
+	var life := _life()
+	for i in life.spots.size():
+		if i != can and life.spots[i] != &"" and life.spot_nodes[i].global_position.distance_to(life.spot_nodes[can].global_position) < Slapstick.REACH * 2.0:
+			return true
+	return false
 
 
 func _is_free(at: Vector3) -> bool:

@@ -33,6 +33,7 @@ var _shade: ColorRect
 ## Kartka na srodku; stoi krzywo, wiec nie lezy w kontenerze.
 var _page: PanelContainer
 var _issue: Label
+var _forecast: Label
 var _headline: Label
 ## Wynik nocy: naglowek, a przy zdarzeniu dnia takze zdanie i cena flaszki, zeby dol kartki byl wolny.
 var _night_text: VBoxContainer
@@ -109,7 +110,8 @@ func _build_page() -> void:
 	row.add_child(UiKit.head("GAZETKA WIEJSKA", 45, UiKit.BLACK, false, 1.0))
 	_issue = UiKit.name_label("", 20)
 	row.add_child(_issue)
-	row.add_child(UiKit.label("ważna od 8:00 do urwania filmu", 20))
+	_forecast = UiKit.label("", 20)
+	row.add_child(_forecast)
 	var margin := MarginContainer.new()
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side: Array in [["left", 29], ["right", 29], ["top", 36], ["bottom", 29]]:
@@ -177,6 +179,9 @@ func _show_event() -> void:
 	_arrange(today.id != &"")
 	_event_title.text = today.title()
 	_event_about.text = today.about()
+	_forecast.text = life.weather.forecast()
+	if _forecast.text.is_empty():
+		_forecast.text = "ważna od 8:00 do urwania filmu"
 
 
 ## U gosci zdarzenie przychodzi zaraz po nocy, gdy kartka juz wiruje.

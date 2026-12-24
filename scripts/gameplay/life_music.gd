@@ -168,10 +168,11 @@ func _host_talks(player: Player, item: Dictionary, now: float) -> void:
 
 ## Co leci w radiu: pozycja z ramowki z dopisana sekunda "now".
 func on_air() -> Dictionary:
+	var storm := life.events.today.id == Weather.DayEvent.RAIN
 	var today := [life.day, life.events.today.id]
 	if today != _show_of:
 		_show_of = today
-		_show = Radio.program(life.day, life.events.today.id, DayRules.DAY_SECONDS)
+		_show = Radio.program(life.day, life.events.today.id, Weather.Kind.CLEAR if storm else Weather.kind_of(life.day), DayRules.DAY_SECONDS)
 	var item := Radio.item_at(_show, life.day_cycle.time).duplicate()
 	var last: Dictionary = _show.back()
 	item.now = fposmod(life.day_cycle.time, last.from + last.length) - item.from

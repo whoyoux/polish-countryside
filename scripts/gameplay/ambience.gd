@@ -81,16 +81,17 @@ func _process(delta: float) -> void:
 	var hour := life.day_cycle.hour()
 	var here := player.global_position
 	var indoors := LifeSounds.SHOP.has_point(Vector2(here.x, here.z))
-	_wind.volume_db = move_toward(_wind.volume_db, -40.0 if indoors else -22.0, delta * 25.0)
-	_crickets.volume_db = move_toward(_crickets.volume_db, -60.0 if hour < CRICKETS_HOUR else (-42.0 if indoors else -26.0), delta * 12.0)
+	_wind.volume_db = move_toward(_wind.volume_db, (-40.0 if indoors else -22.0) + 12.0 * maxf(life.weather.wind - 0.25, 0.0), delta * 25.0)
+	_crickets.volume_db = move_toward(_crickets.volume_db, lerpf(-60.0, -34.0, life.weather.heat) if hour < CRICKETS_HOUR else (-42.0 if indoors else -26.0), delta * 12.0)
 	_fridge.stream_paused = not life.events.today.has_power()
 	_ring(hour, delta)
-	var raining := life.events.today.id == DayEvents.DayEvent.RAIN
+	var storm := life.events.today.id == DayEvents.DayEvent.RAIN
+	var raining := storm or life.weather.rain > 0.15
 	# Pod dachem deszcz tylko szumi za drzwiami.
-	_rain.volume_db = move_toward(_rain.volume_db, (-27.0 if indoors else -13.0) if raining else -60.0, delta * 25.0)
-	if raining:
+	_rain.volume_db = move_toward(_rain.volume_db, (-27.0 if indoors else -13.0) - (0.0 if storm else 5.0) if raining else -60.0, delta * 25.0)
+	if storm:
 		_rumble(here, indoors, delta)
-	else:
+	elif not raining:
 		_sing(here, hour, delta)
 	_croak(hour, delta)
 

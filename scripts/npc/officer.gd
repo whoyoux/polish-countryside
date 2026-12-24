@@ -260,7 +260,7 @@ func _chase(delta: float) -> void:
 		_give_up()
 	else:
 		_walker.go_to(_last_seen)
-		_walker.step(delta, CHASE_SPEED)
+		_walker.step(delta, CHASE_SPEED * life.weather.chase())
 		if not seen and not _walker.is_moving():
 			_look_yaw = _walker.yaw
 			_set_state(State.SEARCH, target, SEARCH_SECONDS)
@@ -327,7 +327,7 @@ func spots(player: Player) -> bool:
 func sees_from(watcher: Npc, walker: Walker, player: Player, alert: bool) -> bool:
 	var eye := walker.position + Vector3.UP * EYE_HEIGHT
 	var head := player.global_position + Vector3.UP * lerpf(Player.EYE_HEIGHT, Player.CROUCH_EYE_HEIGHT, player.crouch_amount)
-	if not OfficerRules.in_view(eye, walker.yaw, head, player.crouch_amount, alert, life.events.today.sight()) or OfficerRules.is_covered(_covers, eye, head):
+	if not OfficerRules.in_view(eye, walker.yaw, head, player.crouch_amount, alert, life.events.today.sight() * life.weather.sight()) or OfficerRules.is_covered(_covers, eye, head):
 		return false
 	var ray := PhysicsRayQueryParameters3D.create(eye, head, Item.LAYER_WORLD, watcher.body_rids())
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()

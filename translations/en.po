@@ -4183,3 +4183,40 @@ msgstr "It's Mietek's birthday! A hundred years and a hundred cans."
 
 msgid "Puszki ma już swoje."
 msgstr "He's brought his own cans."
+
+# --- Pogoda (weather.gd) ---------------------------------------------------------------------
+msgid "Pogoda: mgła do południa. Dzielnicowy też nic nie widzi."
+msgstr "Weather: fog until noon. The constable can't see a thing either."
+
+msgid "Pogoda: wieje. Wiatr wywiewa puszki z koszy."
+msgstr "Weather: windy. It blows cans out of the bins."
+
+msgid "Pogoda: przelotny deszcz. Będzie ślisko, potem tęcza."
+msgstr "Weather: a passing shower. Slippery first, then a rainbow."
+
+msgid "Pogoda: upał. Dzielnicowy szybko się męczy."
+msgstr "Weather: a heatwave. The constable tires quickly."
+
+msgid "Pogoda. Mgła, że oko wykol."
+msgstr "The weather. Fog so thick you could lose an eye."
+
+msgid "Kto znalazł naszą antenę, niech da znać."
+msgstr "If anyone finds our antenna, let us know."
+
+msgid "Pogoda. Wieje."
+msgstr "The weather. It's windy."
+
+msgid "Pranie pani Halinki widziano już w sąsiedniej gminie."
+msgstr "Halinka's laundry has been sighted in the next county."
+
+msgid "Pogoda. Po południu popada, a potem tęcza."
+msgstr "The weather. Rain in the afternoon, then a rainbow."
+
+msgid "Na jej końcu stoi skup. Podobno płacą więcej."
+msgstr "There's a can buyer at the end of it. They say he pays more."
+
+msgid "Pogoda. Upał taki, że asfalt się poci."
+msgstr "The weather. So hot the road is sweating."
+
+msgid "Prosimy pić dużo płynów. Wiedzą państwo, jakich."
+msgstr "Please drink plenty of fluids. You know which ones."

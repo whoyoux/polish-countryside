@@ -53,6 +53,7 @@ var village: Node3D
 ## Zmienia ja DayCycle.
 var day := 1
 var events: DayEvents
+var weather: Weather
 var day_cycle: DayCycle
 var scrap: Scrap
 var rival: Rival
@@ -130,6 +131,7 @@ func _ready() -> void:
 		bins.append(0.0)
 	events = _add_module(DayEvents.new(), "DayEvents")
 	day_cycle = _add_module(DayCycle.new(), "DayCycle")
+	weather = _add_module(Weather.new(), "Weather")
 	scrap = _add_module(Scrap.new(), "Scrap")
 	rival = _add_module(Rival.new(), "Rival")
 	quests = _add_module(Quests.new(), "Quests")
@@ -406,7 +408,7 @@ func _host_tick(delta: float) -> void:
 	_respawn_in -= delta
 	if _respawn_in <= 0.0:
 		# Im wiecej graczy, tym wiecej puszek.
-		_respawn_in = RESPAWN_SECONDS * 2.0 / (1.0 + zuls.size()) / events.today.litter()
+		_respawn_in = RESPAWN_SECONDS * 2.0 / (1.0 + zuls.size()) / events.today.litter() / weather.litter_rate()
 		if litter_count() < MAX_LITTER * events.today.litter():
 			_drop_litter(true)
 	_state_in -= delta

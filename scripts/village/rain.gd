@@ -35,6 +35,12 @@ func _process(_delta: float) -> void:
 		_drops.global_position = camera.global_position + ahead.normalized() * AREA * 0.25 + Vector3.UP * HEIGHT
 
 
+## 0-1: ile kropel leci. Kaluze zostaja, dopoki jest ta scena.
+func set_strength(strength: float) -> void:
+	_drops.emitting = strength > 0.02
+	_drops.amount_ratio = clampf(strength, 0.05, 1.0)
+
+
 func _make_drops() -> GPUParticles3D:
 	var motion := ParticleProcessMaterial.new()
 	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX

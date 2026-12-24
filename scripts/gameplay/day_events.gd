@@ -28,7 +28,8 @@ var _scene: EventScene
 func _physics_process(_delta: float) -> void:
 	var player := life.world.local_player()
 	if player != null:
-		player.grip = today.grip(life.village.is_on_road(player.global_position))
+		var on_road: bool = life.village.is_on_road(player.global_position)
+		player.grip = minf(today.grip(on_road), life.weather.grip(on_road))
 
 
 func candidates() -> Array[Dictionary]:

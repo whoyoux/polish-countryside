@@ -15,6 +15,9 @@ const STEP_SECONDS := 0.2
 const MOON_DIR := Vector3(0.42, 0.42, -0.8)
 const LAMPS_ON := 20.2
 const TV_ON := 18.6
+const MIST := Color("d9dcd6")
+const MIST_DENSITY := 0.042
+const HOT := Color("ffe39a")
 const GREY := Color("7d8790")
 const TV_COLORS: Array[Color] = [Color("6f9fd8"), Color("9fc4ee"), Color("4a6fae"), Color("b7c9e8"), Color("7fb0c9")]
 const LAMP_COLOR := Color("ffb465")
@@ -36,6 +39,11 @@ const HOURS: Array[Array] = [
 var hour := MENU_HOUR
 ## Ile swiatla zabieraja chmury, od 0 do 1.
 var gloom := 0.0
+## To samo od pogody (Weather), a obok mgla, upal i tecza, wszystko od 0 do 1.
+var cover := 0.0
+var mist := 0.0
+var heat := 0.0
+var rainbow := 0.0
 ## Ile jest nocy, od 0 do 1. Reszta wsi moze sie tym kierowac.
 var night := 0.0
 ## Kolor, w jakim widac chmury.
@@ -136,7 +144,8 @@ func _process(delta: float) -> void:
 
 func _show() -> void:
 	var now := _at(hour)
-	var clear := 1.0 - gloom
+	var cloudy := maxf(gloom, cover)
+	var clear := 1.0 - cloudy
 	night = smoothstep(20.6, 21.9, hour)
 	var elevation: float = now[1]
 	var by_moon := elevation < 0.0
@@ -148,11 +157,12 @@ func _show() -> void:
 	else:
 		sun.rotation_degrees = Vector3(-maxf(elevation, 1.5), now[2], 0)
 		sun.light_color = now[3]
-		sun.light_energy = now[4] * lerpf(0.18, 1.0, clear)
+		sun.light_energy = now[4] * lerpf(0.18, 1.0, clear) * (1.0 + 0.16 * heat)
+		sun.light_color = sun.light_color.lerp(HOT, 0.35 * heat)
 	sun.visible = sun.light_energy > 0.01
 	var grey := GREY.lerp(Color("20263c"), night)
-	var top := (now[5] as Color).lerp(grey.darkened(0.15), gloom)
-	var horizon := (now[6] as Color).lerp(grey, gloom)
+	var top := (now[5] as Color).lerp(grey.darkened(0.15), cloudy)
+	var horizon := (now[6] as Color).lerp(grey, cloudy).lerp(MIST, mist * 0.75 * (1.0 - night))
 	var direction := Basis.from_euler(Vector3(deg_to_rad(-elevation), deg_to_rad(now[2]), 0)).z
 	_sky.set_shader_parameter("top", top)
 	_sky.set_shader_parameter("horizon", horizon)
@@ -165,9 +175,12 @@ func _show() -> void:
 	environment.ambient_light_energy = now[7]
 	environment.ambient_light_color = now[8]
 	environment.fog_light_color = horizon
-	environment.fog_density = lerpf(now[9], 0.0125, gloom)
+	environment.fog_density = lerpf(lerpf(now[9], 0.0125, cloudy), MIST_DENSITY, mist)
+	# We mgle niebo tez jest z mgly.
+	environment.fog_sky_affect = 0.85 * mist
+	_sky.set_shader_parameter("rainbow", rainbow)
 	Effects.tint_smoke(Color.WHITE.lerp(horizon.lerp(top, 0.5), 0.75 * night + 0.35 * smoothstep(19.0, 20.6, hour) * (1.0 - night)))
-	cloud_color = Color.WHITE.lerp(now[3], 0.45).lerp(top, 0.25 + 0.6 * night).lerp(grey, gloom)
+	cloud_color = Color.WHITE.lerp(now[3], 0.45).lerp(top, 0.25 + 0.6 * night).lerp(grey, cloudy).lerp(horizon, mist * 0.9)
 
 
 ## Stan nieba o tej godzinie, posredni miedzy dwoma wierszami tabeli.

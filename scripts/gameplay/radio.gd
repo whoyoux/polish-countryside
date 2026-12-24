@@ -52,17 +52,26 @@ const EVENT_NEWS := {
 	&"birthday": ["Dziś urodziny Mietka! Sto lat i sto puszek.", "Puszki ma już swoje."],
 }
 
+const WEATHER_NEWS := {
+	Weather.Kind.FOG: ["Pogoda. Mgła, że oko wykol.", "Kto znalazł naszą antenę, niech da znać."],
+	Weather.Kind.WIND: ["Pogoda. Wieje.", "Pranie pani Halinki widziano już w sąsiedniej gminie."],
+	Weather.Kind.SHOWER: ["Pogoda. Po południu popada, a potem tęcza.", "Na jej końcu stoi skup. Podobno płacą więcej."],
+	Weather.Kind.HEAT: ["Pogoda. Upał taki, że asfalt się poci.", "Prosimy pić dużo płynów. Wiedzą państwo, jakich."],
+}
+
 ## Sekundy ciszy przed kwestia i po niej.
 const BREATH := 0.7
 
 
 ## Kolejne pozycje: { kind: "song" | "ident" | "talk", file, from, length } a w "talk" takze lines: [[od, do, tekst, wykonawca, tytul]].
-static func program(day: int, event: StringName, day_length: float) -> Array[Dictionary]:
+static func program(day: int, event: StringName, weather: int, day_length: float) -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = day * 7919 + 13
 	var songs := _shuffled(SONGS.keys(), rng)
 	var ads := _shuffled(ADS, rng)
 	var news := _shuffled(NEWS, rng)
+	if WEATHER_NEWS.has(weather):
+		news.push_front(WEATHER_NEWS[weather])
 	if EVENT_NEWS.has(event):
 		news.push_front(EVENT_NEWS[event])
 	var show: Array[Dictionary] = []
