@@ -86,6 +86,7 @@ var wildlife: Wildlife
 var gestures: Gestures
 var sounds: LifeSounds
 var effects: LifeEffects
+var babble: Babble
 var music: LifeMusic
 var ambience: Ambience
 var inspector: Inspector
@@ -161,6 +162,7 @@ func _ready() -> void:
 	gestures = _add_module(Gestures.new(), "Gestures")
 	sounds = _add_module(LifeSounds.new(), "LifeSounds")
 	effects = _add_module(LifeEffects.new(), "LifeEffects")
+	babble = _add_module(Babble.new(), "Babble")
 	music = _add_module(LifeMusic.new(), "LifeMusic")
 	ambience = _add_module(Ambience.new(), "Ambience")
 	inspector = _add_module(Inspector.new(), "Inspector")

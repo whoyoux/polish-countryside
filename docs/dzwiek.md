@@ -11,6 +11,7 @@ Muzyka i większość odgłosów są nasze: liczą je skrypty Pythona, bez nagra
 | `scripts/core/game_sound.gd` | Odtwarza dźwięk w miejscu zdarzenia (`GameSound.play`) |
 | `scripts/gameplay/life_music.gd` | Decyduje, co gra we wsi: radio, spacer, pościg |
 | `scripts/gameplay/life_sounds.gd` | Podpina odgłosy do tego, co robią gracze i postacie |
+| `scripts/gameplay/babble.gd` | Głosy mieszkańców: bełkot z sylab `assets/sounds/voice`, gdy ktoś coś mówi. Głos i tempo każdej postaci są w `VOICES` |
 | `scripts/gameplay/ambience.gd` | Tło: wiatr, ptaki, świerszcze, żaby, dzwon |
 
 ## Budowanie

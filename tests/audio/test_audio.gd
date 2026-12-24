@@ -19,6 +19,11 @@ func _initialize() -> void:
 		_check(ResourceLoader.exists("res://assets/sounds/ambient/%s.ogg" % file), "jest petla %s" % file)
 	for track: String in life_music.RADIO + ["walk", "chase", "morning", "dry_morning", "game_over", "reward"]:
 		_check(ResourceLoader.exists("res://assets/music/%s.ogg" % track), "jest utwor %s" % track)
+	var babble: GDScript = load("res://scripts/gameplay/babble.gd")
+	for id: StringName in babble.VOICES:
+		for i in babble.SYLLABLES:
+			var file := "res://assets/sounds/voice/voice_%s_%03d.ogg" % [babble.VOICES[id][0], i]
+			_check(ResourceLoader.exists(file), "%s: jest sylaba %s" % [id, file])
 	var size := 0
 	for file in DirAccess.get_files_at("res://assets/music"):
 		if file.ends_with(".ogg"):

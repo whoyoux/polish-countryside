@@ -51,7 +51,8 @@ def smooth_noise(seconds, rate):
 def voice(pitch, formants, breath=0.05, rough=0.0):
     """Glos: impulsy krtani o wysokosci `pitch` (tablica Hz) przez rezonanse gardla [(Hz, szerokosc, sila)]."""
     n = len(pitch)
-    seconds = n / s.SR
+    # Pol probki zapasu, zeby zaokraglenie nie zgubilo ostatniej.
+    seconds = (n + 0.5) / s.SR
     jitter = 1.0 + rough * smooth_noise(seconds, 180)
     ph = np.cumsum(pitch * jitter) / s.SR
     pulse = 1.0 - 2.0 * (ph % 1.0)
@@ -465,6 +466,45 @@ def fridge(i):
     return seamless(sum(np.sin(2 * np.pi * 50 * k * t + k) / k for k in (1, 2, 3, 4, 6)) + 0.2 * s.band(s.noise(d), 100, 600))
 
 
+# --- Belkot mieszkancow ---------------------------------------------------------------------------
+
+#: Rezonanse gardla dla samoglosek (doroslego mezczyzny).
+VOWELS = {"a": (750, 1250, 2500), "o": (480, 880, 2400), "e": (560, 1750, 2500), "u": (330, 740, 2200), "i": (290, 2150, 2950), "y": (380, 1500, 2450)}
+#: Sylaby: szeleszczace, bo po polsku.
+SYLLABLES = ["sza", "cze", "po", "ni", "rzy", "ko", "wa", "sie", "to", "ma", "dy", "le", "gu", "tra"]
+
+
+def syllable(i, pitch, size, breath, rough, shake=0.0):
+    """Jedna sylaba. `size` skraca gardlo (kobieta 1.17), `rough` to chrypka, a `shake` drzenie starego glosu."""
+    text = SYLLABLES[i]
+    vowel, head = text[-1], text[:-1]
+    d = rand(0.13, 0.17)
+    f0 = curve(d, [(0, pitch * rand(0.98, 1.08)), (0.4, pitch * rand(1.0, 1.1)), (1, pitch * rand(0.86, 0.95))])
+    if shake:
+        f0 = f0 * (1 + shake * np.sin(2 * np.pi * 7.5 * s.times(d) + rand(0, 6)))
+    f1, f2, f3 = (f * size for f in VOWELS[vowel])
+    body = voice(f0, [(f1, 110, 1.0), (f2, 150, 0.7), (f3, 260, 0.35)], breath, rough)
+    if head in ("m", "n"):
+        # Najpierw mruczy przez nos.
+        hum = voice(f0, [(260 * size, 90, 1.2), (1100, 160, 0.15)], breath, rough)
+        mix = curve(d, [(0, 0), (0.28, 0.05), (0.42, 1), (1, 1)])
+        body = body * mix + hum * (1 - mix)
+    if head in ("w", "l", "tr"):
+        body = body * curve(d, [(0, 0.25), (0.3, 0.6), (0.45, 1), (1, 1)])
+    if head == "tr":
+        body = body * (1 - 0.55 * (np.sin(2 * np.pi * 27 * s.times(d)) > 0) * curve(d, [(0, 1), (0.5, 0.6), (0.6, 0), (1, 0)]))
+    body = body * curve(d, [(0, 0), (0.1, 1), (0.65, 0.9), (1, 0)])
+    parts = [(0.0, body)]
+    hiss = {"sz": (2200, 5200, 0.085), "cz": (2600, 5600, 0.06), "rz": (2000, 4600, 0.06), "si": (4200, 8200, 0.08)}.get(head)
+    if hiss:
+        low, high, long = hiss
+        parts = [(0.0, 0.42 * s.band(s.noise(long), low, high) * np.sin(np.pi * np.linspace(0, 1, int(long * s.SR))) ** 0.5), (long * 0.7, body)]
+    elif head in ("p", "k", "t", "d", "g", "tr"):
+        low, high = {"p": (300, 1500), "k": (1200, 3200), "g": (700, 2200)}.get(head, (2200, 5200))
+        parts = [(0.0, 0.5 * s.band(s.noise(0.02), low, high) * np.exp(-s.times(0.02) / 0.006)), (0.014, body)]
+    return place(0.25, parts)
+
+
 #: plik -> (funkcja, ile wersji, szczyt glosnosci, folder)
 SOUNDS = {
     "can_pick": (can_pick, 5, 0.7, "game"), "can_drop": (can_drop, 3, 0.7, "game"), "can_crush": (can_crush, 3, 0.7, "game"), "can_open": (can_open, 2, 0.6, "game"),
@@ -477,6 +517,8 @@ SOUNDS = {
     "tumble": (tumble, 3, 0.9, "game"), "heartbeat": (heartbeat, 1, 0.9, "game"), "splash": (splash, 2, 0.7, "game"),
     "bark": (bark, 4, 0.9, "game"), "cluck": (cluck, 4, 0.7, "game"), "squawk": (squawk, 3, 0.8, "game"), "rooster": (rooster, 1, 0.8, "game"),
     "meow": (meow, 3, 0.7, "game"), "clatter": (clatter, 1, 0.8, "game"), "flutter": (flutter, 3, 0.7, "game"), "purr_loop": (purr, 1, 0.8, "ambient"),
+    "voice_man": (lambda i: syllable(i, 118, 1.0, 0.05, 0.03), 14, 0.7, "voice"), "voice_woman": (lambda i: syllable(i, 205, 1.17, 0.07, 0.02), 14, 0.7, "voice"),
+    "voice_gruff": (lambda i: syllable(i, 98, 0.96, 0.16, 0.16), 14, 0.7, "voice"), "voice_granny": (lambda i: syllable(i, 235, 1.12, 0.12, 0.08, 0.05), 14, 0.7, "voice"),
     "frog": (frog, 3, 0.6, "ambient"), "bird": (chirp, 5, 0.5, "ambient"), "church_bell": (church_bell, 1, 0.9, "ambient"),
     "horn": (horn, 1, 0.8, "ambient"), "thunder": (thunder, 2, 0.9, "ambient"),
     "engine_loop": (engine, 1, 0.8, "ambient"), "cart_loop": (cart_roll, 1, 0.7, "ambient"), "wind_loop": (wind, 1, 0.6, "ambient"),

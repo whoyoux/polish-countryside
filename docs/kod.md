@@ -57,6 +57,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/tractor.gd` | Ursus składany z części z nocki: wrak, miejsca dla czterech, jazda liczona u gospodarza, gaśnięcie i potrącenia |
 | `scripts/village/yards.gd` | Podwórka: co stoi przy którym domu i jakie ma kolizje |
 | `scripts/gameplay/odd_jobs.gd` | Fuchy przy tablicy sołtysa: płot, łąka i gnój, wspólna robota, jakość z paska i podział zapłaty |
+| `scripts/gameplay/babble.gd` | Głosy mieszkańców (`Babble`). Każda kwestia z `life.subtitle` z imieniem postaci sama dostaje bełkot, który słyszą też inni. Nowa postać potrzebuje wpisu w `VOICES` |
 | `scripts/gameplay/scratch_card.gd`, `scratching.gd` | Zdrapki u Magdy: szanse, cena i wypłata bez sieci (`scratch_card.gd`) oraz zakup przez sieć i kartonik w rękach kumpla (`Scratching`, `LifeModule`) |
 | `scripts/ui/scratch_menu.gd`, `parts/scratch_foil.gd` | Ekran zdrapki, otwiera się sam, gdy gracz ma niezdrapaną (`ScratchMenu`), i srebrna farba schodząca pod kursorem (`ScratchFoil`) |
 | `scripts/gameplay/chronicle_rules.gd`, `chronicle.gd` | Kronika wsi: tytuły za uczynki (`chronicle_rules.gd`) i rozsyłanie ich przez gospodarza (`Chronicle`, `LifeModule`). Stronę w gazetce rysują `parts/chronicle_page.gd` i `parts/chronicle_table.gd` w `scripts/ui/` |

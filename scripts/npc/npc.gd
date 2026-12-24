@@ -38,6 +38,8 @@ var _goal := Vector3.INF
 ## Machanie i taniec, nakładane na zwykłe animacje. Null, gdy postać jest z brył albo to zwierzę.
 var _gestures: GesturePose
 var _wave_left := 0.0
+## Od 1 do 0 po kazdej sylabie: postac lekko podskakuje, gdy mowi.
+var _syllable := 0.0
 var _dance_with: Node3D
 var _goal_yaw := 0.0
 
@@ -73,6 +75,9 @@ func _process(delta: float) -> void:
 	_face_listener(delta)
 	_act_left -= delta
 	_gesture(delta)
+	if _syllable > 0.0:
+		_syllable = maxf(_syllable - delta * 9.0, 0.0)
+		_body.scale = Vector3(1.0 - 0.012 * _syllable, 1.0 + 0.03 * _syllable, 1.0 - 0.012 * _syllable)
 	if _animation != null:
 		_animate()
 	else:
@@ -93,6 +98,11 @@ func act(animation: StringName, seconds: float) -> void:
 ## Odmachuje przez chwilę, także w marszu.
 func wave() -> void:
 	_wave_left = WAVE_SECONDS
+
+
+## Jedna sylaba bełkotu (Babble). Mocniejsza przy krzyku.
+func bob(strength := 1.0) -> void:
+	_syllable = strength
 
 
 ## Tańczy z tym graczem, w rytm radia, dopóki nie dostanie null.

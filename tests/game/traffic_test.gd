@@ -17,6 +17,7 @@ func judge() -> void:
 	await _test_run_over()
 	await _test_walkers()
 	await _test_pet()
+	await _test_babble()
 	finish()
 
 
@@ -130,6 +131,19 @@ func _test_pet() -> void:
 	check(_zul().hangover > before - 3.0, "ale kac schodzi tylko raz dziennie")
 
 
+## Kto z kims rozmawia, tego slychac tez u innych.
+func _test_babble() -> void:
+	check(Babble.count_syllables("Dzień dobry, panie władzo!") == 7, "belkotu jest tyle, ile samoglosek (%d)" % Babble.count_syllables("Dzień dobry, panie władzo!"))
+	check(Babble.count_syllables("a".repeat(200)) == Babble.MAX_SYLLABLES, "dluga kwestia nie ciagnie sie bez konca")
+	var babble := _life().babble
+	for npc: Node3D in _life().in_village("npc"):
+		check(Babble.VOICES.has(npc.npc_id) or npc.npc_id == &"dog", "%s ma glos" % npc.npc_id)
+	await ask("a", "hear", ["Pani Magda", "Dzień dobry, co podać?"])
+	check(await ask("a", "babbling", [&"magda"]), "gosc slyszy Magde")
+	await expect("i gospodarz tez ja slyszy", func(): return babble.is_speaking(&"magda"), 2.0)
+	await expect("a potem Magda milknie", func(): return not babble.is_speaking(&"magda"), 6.0)
+
+
 func _bus_at() -> Vector3:
 	return _life().bus._model.position
 
@@ -145,6 +159,14 @@ func _set_hour(hour: float, after: float) -> void:
 
 func do_bus_at() -> Vector3:
 	return _bus_at()
+
+
+func do_hear(who: String, text: String) -> void:
+	_life().subtitle.emit(who, text)
+
+
+func do_babbling(id: StringName) -> bool:
+	return _life().babble.is_speaking(id)
 
 
 func do_pet() -> void:
