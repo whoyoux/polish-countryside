@@ -635,6 +635,17 @@ func take_hit(push: Vector3) -> void:
 	_shake.add(SHAKE_HIT)
 
 
+## Predkosc po ziemi, u wlasnej postaci i u kukielki. W powietrzu zero.
+func ground_speed() -> float:
+	if is_local:
+		return Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0
+	return _remote_speed if _remote_on_floor else 0.0
+
+
+func kick_camera(amount: float) -> void:
+	_shake.add(amount)
+
+
 # --- Kukielka ---------------------------------------------------------------
 
 ## Stan odebrany od wlasciciela kukielki, z jego czasem nadania.

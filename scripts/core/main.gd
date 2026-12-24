@@ -15,7 +15,7 @@ extends Node
 ##   --menu-screen=settings|credits|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --show-effects, --promile=2.5, --hangover=90   stany gry do zrzutow,
 ##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
@@ -247,6 +247,8 @@ func _show_states() -> void:
 		zul.vow_pay = 3000
 		zul.vow_left = 95.0
 		zul.promile = 0.0
+	if args.has("show-effects"):
+		life.effects.show_all()
 	if args.has("show-jail"):
 		life.station.lock_up(Net.local_id())
 	if args.has("show-over"):

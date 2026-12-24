@@ -64,6 +64,7 @@ var vow: Vow
 var officer: Officer
 var dispute: Dispute
 var sounds: LifeSounds
+var effects: LifeEffects
 var music: LifeMusic
 var ambience: Ambience
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
@@ -109,6 +110,7 @@ func _ready() -> void:
 	officer = _add_module(Officer.new(), "Officer")
 	dispute = _add_module(Dispute.new(), "Dispute")
 	sounds = _add_module(LifeSounds.new(), "LifeSounds")
+	effects = _add_module(LifeEffects.new(), "LifeEffects")
 	music = _add_module(LifeMusic.new(), "LifeMusic")
 	ambience = _add_module(Ambience.new(), "Ambience")
 	Net.game_message.connect(_on_message)

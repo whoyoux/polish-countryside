@@ -23,6 +23,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/player/player.gd` | Ruch, kamera, podnoszenie i rzucanie, kukiełki |
 | `scripts/items/` | Przedmioty i ich synchronizacja |
 | `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana, na której działają testy ruchu i przedmiotów |
+| `scripts/world/effects.gd`, `scripts/gameplay/life_effects.gd` | Drobinki (kurz, monety, wióry, pióra, dym) i miejsca, w których się pojawiają. Wszystkie naraz pokazuje `--show-effects` |
 | `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`). Jak mają wyglądać ekrany, opisuje [interfejs.md](interfejs.md) |
 | `scripts/ui/parts/` | Gotowe części interfejsu: cena, kupon, strona gazetki, przycisk, rysunki towaru. Wszystkie naraz pokazuje `--menu-screen=parts` |
 | `scripts/ui/drunk_view.gd`, `assets/shaders/` | Obraz po pijaku, na kacu i przy trzeźwieniu: warstwa nad światem, a pod cenówkami |
@@ -54,6 +55,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
 - **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.
 - **Własny model 3D:** skrypt w `tools/models/`, a w grze `B.model(rodzic, "props/bench", pozycja)`. Zasady i polecenia są w [modele.md](modele.md).
+- **Drobinki:** rodzaj w `Effects.Kind` z kolorami i kształtem, a wywołanie w `life_effects.gd`, na podstawie wiadomości albo zmiany stanu gracza. Dzięki temu widzą je wszyscy.
 - **Cudzy model, dźwięk albo czcionka:** tylko z licencją, która pozwala na użycie w grze. Dopisz autora w `scripts/ui/credits_panel.gd` i w [licencje.md](licencje.md).
 - **Test:** plik `tests/<folder>/test_<nazwa>.gd` (skrypt `extends SceneTree`, który kończy się przez `quit(0)` albo `quit(1)`). `tools/check.sh` uruchomi go sam. Zachowanie w grze i przez sieć dopisz w `tests/game/`: testy sieciowe same uruchamiają kilka kopii gry i porównują, co widzi każda z nich.
 

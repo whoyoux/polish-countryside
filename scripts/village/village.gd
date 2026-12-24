@@ -79,6 +79,12 @@ const HOUSES: Array[Array] = [
 	[Vector3(14, 0, -32), -90.0, Color("a9bf9a"), Color("8c3f2c"), "plaster", "concrete"],
 ]
 
+## Wylot komina w kazdym modelu domu (parts.chimney w tools/models/buildings), stad leci dym.
+const CHIMNEYS := {
+	"annex": Vector3(-2.6, 6.85, -1.3), "wood": Vector3(1.2, 7.35, -0.9), "gable": Vector3(-1.4, 7.25, -1.6),
+	"plaster": Vector3(2.5, 6.55, -1.2), "block": Vector3(-1.2, 6.95, -1.2), "cube": Vector3(2.2, 7.2, -1.4),
+}
+
 const BINS: Array[Vector3] = [
 	Vector3(-21.5, 0, -8), Vector3(13.5, 0, 5.5), Vector3(-3, 0, -45), Vector3(-41, 0, 7.5),
 	Vector3(35, 0, -7.5), Vector3(8, 0, 25), Vector3(-29, 0, 29),
@@ -212,6 +218,9 @@ func _build_house(index: int) -> void:
 	var light := model.get_node("LightWindows") as Node3D
 	light.add_to_group("house_light")
 	light.visible = false
+	# Nie w kazdym domu ktos akurat pali.
+	if index % 3 != 1:
+		_marker(house, "Chimney", CHIMNEYS[data[4]], "chimney")
 	for spot in YARD_SCRAP:
 		_marker(house, "Scrap", spot, "scrap_spot").set_meta("house", index)
 	# Płot z furtką na wprost drzwi. Furtka jest zawsze otwarta i oparta o płot od środka.
