@@ -136,7 +136,8 @@ func _process(_delta: float) -> void:
 		UiKit.bump(_money)
 	_seen_money = zul.money
 	for card in _goods:
-		card.show_state(zul.money >= Catalog.price_of(card.product), zul.products.get(card.product, 0))
+		card.show_price(life.events.today.price_of(card.product), life.events.today.discount_of(card.product))
+		card.show_state(zul.money >= life.events.today.price_of(card.product), zul.products.get(card.product, 0))
 	var count := zul.empties_count()
 	_sell.show_offer(tr("Oddaj %d szt.") % count if count > 0 else tr("Pusto"),
 		tr("Kaucja wraca do kieszeni.") if count > 0 else tr("Pozbieraj puszki i wróć."), zul.empties_value(), count > 0)

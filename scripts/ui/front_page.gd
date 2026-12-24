@@ -5,6 +5,8 @@ extends CanvasLayer
 const ZulState := preload("res://scripts/gameplay/zul_state.gd")
 const DayRules := preload("res://scripts/gameplay/day_rules.gd")
 const NIGHT_SECONDS := 5.0
+## Ze zdarzeniem dnia jest wiecej do czytania.
+const EVENT_SECONDS := 7.5
 const PAGE := Vector2(944, 560)
 ## Naglowek i zdanie pod nim, zaleznie od liczby wypitych polowek flaszki.
 const NIGHTS: Array[Array] = [
@@ -24,7 +26,14 @@ var _shade: ColorRect
 var _page: PanelContainer
 var _issue: Label
 var _headline: Label
+## Wynik nocy: naglowek, a przy zdarzeniu dnia takze zdanie i cena flaszki, zeby dol kartki byl wolny.
+var _night_text: VBoxContainer
+var _night_row: HBoxContainer
+var _last: HBoxContainer
 var _about: Label
+var _event: Control
+var _event_title: Label
+var _event_about: Label
 var _price: PriceLabel
 var _price_tag: Control
 var _film: Control
@@ -47,6 +56,7 @@ func _ready() -> void:
 	_build_page()
 	_build_film()
 	life.day_cycle.night_passed.connect(show_night)
+	life.events.changed.connect(_on_event_changed)
 
 
 func _exit_tree() -> void:
@@ -61,6 +71,8 @@ func _build_page() -> void:
 	_page.offset_top = -PAGE.y / 2.0
 	_page.offset_right = PAGE.x / 2.0
 	_page.offset_bottom = PAGE.y / 2.0
+	# Z wiadomoscia dnia kartka bywa wyzsza i ma rosnac w obie strony.
+	_page.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_page.pivot_offset = PAGE / 2.0
 	_page.rotation_degrees = -1.6
 	_page.visible = false
@@ -83,23 +95,73 @@ func _build_page() -> void:
 	box.add_child(margin)
 	var story := UiKit.vbox(26)
 	margin.add_child(story)
+	_night_row = UiKit.hbox(20)
+	story.add_child(_night_row)
+	_night_text = UiKit.vbox(14)
+	_night_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_night_row.add_child(_night_text)
 	_headline = UiKit.head("", 170, UiKit.RED, true, 0.86)
 	_headline.uppercase = true
-	story.add_child(_headline)
+	_night_text.add_child(_headline)
 	story.add_child(UiKit.spacer())
-	var last := UiKit.hbox(20)
-	story.add_child(last)
+	_build_event(story)
+	_last = UiKit.hbox(20)
+	story.add_child(_last)
 	_about = UiKit.wrap(UiKit.label("", 30))
 	_about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	last.add_child(_about)
+	_last.add_child(_about)
 	_price_tag = UiKit.sheet(UiKit.tilted_paper(UiKit.BLACK, [24, 16]))
-	last.add_child(_price_tag)
+	_last.add_child(_price_tag)
 	var price_row := UiKit.hbox(22)
 	_price_tag.add_child(price_row)
 	price_row.add_child(UiKit.label("Flaszka na dziś", 24, UiKit.WHITE, true))
 	_price = PriceLabel.new(90, UiKit.YELLOW)
 	price_row.add_child(_price)
+
+
+## Wiadomosc dnia na zoltym polu: co sie dzieje i co to zmienia.
+func _build_event(story: Control) -> void:
+	_event = UiKit.sheet(UiKit.tilted_paper(UiKit.YELLOW, [26, 18]))
+	_event.visible = false
+	story.add_child(_event)
+	var box := UiKit.vbox(8)
+	_event.add_child(box)
+	var caption := UiKit.label("Dziś we wsi", 19, UiKit.WHITE, true)
+	caption.uppercase = true
+	box.add_child(UiKit.badge(caption, UiKit.BLACK, [10, 3]))
+	_event_title = UiKit.head_name("", 88, UiKit.BLACK, true, 1.0)
+	_event_title.uppercase = true
+	box.add_child(_event_title)
+	_event_about = UiKit.wrap(UiKit.name_label("", 25, UiKit.BLACK, true))
+	box.add_child(_event_about)
+
+
+## Bez zdarzenia wynik nocy zajmuje cala kartke, a z nim ustepuje miejsca wiadomosci dnia.
+func _arrange(with_event: bool) -> void:
+	_event.visible = with_event
+	_last.visible = not with_event
+	var headline_size := 96 if with_event else 170
+	_headline.add_theme_font_size_override("font_size", headline_size)
+	_headline.add_theme_font_override("font", UiKit.head_font(headline_size, true, 0.86))
+	_about.add_theme_font_size_override("font_size", 25 if with_event else 30)
+	for part: Array in [[_about, _night_text if with_event else _last], [_price_tag, _night_row if with_event else _last]]:
+		(part[0] as Control).reparent(part[1], false)
+	_price_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if with_event else Control.SIZE_FILL
+
+
+func _show_event() -> void:
+	var today := life.events.today
+	_arrange(today.id != &"")
+	_event_title.text = today.title()
+	_event_about.text = today.about()
+
+
+## U gosci zdarzenie przychodzi zaraz po nocy, gdy kartka juz wiruje.
+func _on_event_changed() -> void:
+	if _night_left > 0.0:
+		_show_event()
+		_night_left = maxf(_night_left, EVENT_SECONDS)
 
 
 func _build_film() -> void:
@@ -124,7 +186,8 @@ func show_night(new_day: int, halves: int) -> void:
 	_open_page(new_day, story[0], story[1])
 	_price.set_money(DayRules.flask_price(new_day))
 	_price_tag.visible = true
-	_night_left = NIGHT_SECONDS
+	_night_left = NIGHT_SECONDS if life.events.today.id == &"" else EVENT_SECONDS
+	_show_event()
 	_shade.color.a = 1.0
 
 
@@ -148,6 +211,7 @@ func _process(delta: float) -> void:
 	var over: bool = zul.is_out() and not night
 	if over and not _over_shown:
 		_open_page(life.day, "Wytrzeźwiał\nna dobre!", "Koniec z tym życiem. Wieś w szoku.")
+		_arrange(false)
 		_price_tag.visible = false
 	_over_shown = over
 	_page.visible = night or over

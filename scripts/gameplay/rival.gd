@@ -77,7 +77,12 @@ func is_busy(peer: int) -> bool:
 
 
 func can_fight() -> bool:
-	return (cans > 0 or cart) and state not in [State.DUEL, State.KNOCKED, State.STEAL]
+	return _has_loot() and state not in [State.DUEL, State.KNOCKED, State.STEAL]
+
+
+## Czy ma cos, o co warto sie bic. W urodziny o puszki nikt go nie rusza, ale kradziony wozek trzeba oddac.
+func _has_loot() -> bool:
+	return cart or (cans > 0 and not life.events.today.is_rival_kind())
 
 
 func candidates() -> Array[Dictionary]:
@@ -124,7 +129,7 @@ func host_tick(delta: float) -> void:
 		_walker = Walker.new(life.nav, _npc.position, _npc.rotation.y)
 	_left -= delta
 	next_theft -= delta
-	if state == State.WALK and next_theft <= 0.0:
+	if state == State.WALK and next_theft <= 0.0 and not life.events.today.is_rival_kind():
 		_look_for_victim()
 	match state:
 		State.WALK:
@@ -167,7 +172,7 @@ func host_tick(delta: float) -> void:
 				_escape(robbed)
 			elif robbed != null:
 				_walker.face(robbed.global_position)
-	if state in [State.WALK, State.PICK] and (cans > 0 or cart):
+	if state in [State.WALK, State.PICK] and _has_loot():
 		var scary := _nearest_player(SCARE_DISTANCE)
 		if scary != null:
 			_goal_spot = -1

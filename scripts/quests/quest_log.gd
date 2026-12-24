@@ -62,8 +62,8 @@ func can_pay(id: StringName, zul: ZulState) -> bool:
 	return stage_of(id) == Stage.READY
 
 
-## Wyplaca nagrode temu graczowi. Zakupy zabiera mu przy okazji z kieszeni.
-func pay(id: StringName, zul: ZulState) -> bool:
+## Wyplaca nagrode i premie temu graczowi. Zakupy zabiera mu przy okazji z kieszeni.
+func pay(id: StringName, zul: ZulState, bonus := 0) -> bool:
 	if not can_pay(id, zul):
 		return false
 	var quest: Dictionary = Data.QUESTS[id]
@@ -71,7 +71,7 @@ func pay(id: StringName, zul: ZulState) -> bool:
 		zul.take_products(quest["wants"])
 	if quest.has("product"):
 		zul.add_product(quest["product"])
-	zul.add_money(quest["money"])
+	zul.add_money(quest["money"] + bonus)
 	_quests[id].stage = Stage.RESTING
 	_quests[id].rest = Data.REST_SECONDS
 	return true

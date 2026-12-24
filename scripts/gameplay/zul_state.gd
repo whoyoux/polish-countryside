@@ -298,16 +298,23 @@ func sell_empties() -> int:
 	return earned
 
 
+## Darmowy posiłek.
+func eat(food: float) -> void:
+	hunger = maxf(hunger - food, 0.0)
+	changed.emit()
+
+
 ## Ujemna kwota zabiera pieniądze, ale nigdy poniżej zera.
 func add_money(amount: int) -> void:
 	money = maxi(money + amount, 0)
 	changed.emit()
 
 
-func buy(product: StringName) -> bool:
+## `today` to dzisiejsza cena (DayEvent). Bez niej obowiązuje zwykła.
+func buy(product: StringName, today := -1) -> bool:
 	if not can_act() or not Catalog.PRODUCTS.has(product):
 		return false
-	var price := Catalog.price_of(product)
+	var price := today if today >= 0 else Catalog.price_of(product)
 	if money < price:
 		return false
 	products[product] = products.get(product, 0) + 1

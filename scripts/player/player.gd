@@ -100,6 +100,8 @@ var crouching := false
 var crouch_amount := 0.0
 ## Ustawia Life: tempo chodu, bujanie po alkoholu (0-1) i lezenie bez przytomnosci.
 var speed_scale := 1.0
+## Ponizej 1 buty slizgaja sie na mokrym: trudniej ruszyc, skrecic i stanac.
+var grip := 1.0
 var sway := 0.0
 var lying := false
 ## Niesie cos, co nie jest przedmiotem (Item), na przyklad kure. Ustawia Quests.
@@ -299,7 +301,7 @@ func _local_move(delta: float) -> void:
 	top_speed *= speed_scale
 	var wish := Vector3(move.x, 0.0, move.y).limit_length(1.0).rotated(Vector3.UP, yaw + _drift()) * top_speed
 	# Rozpedzanie wzdluz calego kierunku ruchu, a nie osobno w X i Z, zeby po skosie szlo tak samo.
-	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(wish, (GROUND_ACCEL if on_floor else AIR_ACCEL) * delta)
+	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(wish, (GROUND_ACCEL * grip if on_floor else AIR_ACCEL) * delta)
 	velocity.x = flat.x
 	velocity.z = flat.z
 	move_and_slide()

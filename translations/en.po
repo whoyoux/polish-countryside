@@ -2243,3 +2243,175 @@ msgstr "Drunk vision"
 
 msgid "Falowanie, podwójne widzenie i kac. Zero je wyłącza."
 msgstr "Swaying, double vision and hangover. Zero turns them off."
+
+# --- Zdarzenia dnia
+msgid "%s −40%%"
+msgstr "%s −40%%"
+
+msgid "Tylko dziś u pani Magdy: %s za %s. Jutro cena wraca, wstyd zostaje."
+msgstr "Today only at Magda's: %s for %s. The price goes back up tomorrow, the shame stays."
+
+msgid "Strajk śmieciarzy"
+msgstr "Bin strike"
+
+msgid "Nikt nie sprząta. Puszki leżą wszędzie, a w śmietnikach jest ich dwa razy więcej."
+msgstr "Nobody is cleaning up. Cans lie everywhere and bins hold twice as many."
+
+msgid "Kontrola z gminy"
+msgstr "Council inspection"
+
+msgid "Po wsi chodzi inspektor. Kto pije na widoku, na tego zawoła dzielnicowego."
+msgstr "An inspector walks the village. Drink in the open and they call the constable on you."
+
+msgid "Awaria prądu"
+msgstr "Power cut"
+
+msgid "Lodówki stoją. Ciepłe piwo 30% taniej, a kiełbasa za pół ceny, póki leży spokojnie."
+msgstr "The fridges are dead. Warm beer is 30% off and sausage half price, while it still lies still."
+
+msgid "Dożynki"
+msgstr "Harvest fair"
+
+msgid "Przy drodze do stodoły czeka poczęstunek, porcja na głowę. Do każdej fuchy sołtys dorzuca piątaka."
+msgstr "Free food by the road to the barn, one portion each. The mayor adds 5 zł to every odd job."
+
+msgid "Ulewa"
+msgstr "Downpour"
+
+msgid "Asfalt śliski jak lód. Za to dzielnicowy widzi najwyżej własne buty."
+msgstr "The road is slippery as ice. But the constable can barely see their own boots."
+
+msgid "Mietek ma urodziny"
+msgstr "Mietek's birthday"
+
+msgid "Dziś nie kradnie i nie ucieka. Złóż mu życzenia, a postawi ci piwo."
+msgstr "No stealing and no running away today. Wish Mietek well and get a beer."
+
+msgid "Dziś we wsi"
+msgstr "Today in the village"
+
+msgid "Złóż Mietkowi życzenia"
+msgstr "Wish Mietek a happy birthday"
+
+msgid "Zjedz pajdę ze smalcem"
+msgstr "Eat bread with lard"
+
+msgid "Pajda ze smalcem i ogórek. Tak smakuje kultura ludowa."
+msgstr "Bread with lard and a pickle. This is what folk culture tastes like."
+
+msgid "HIT DNIA"
+msgstr "DEAL OF THE DAY"
+
+msgid "STRAJK"
+msgstr "STRIKE"
+
+msgid "SPRZĄTAJCIE SE SAMI"
+msgstr "CLEAN IT UP YOURSELVES"
+
+msgid "CIEPŁE PIWO"
+msgstr "WARM BEER"
+
+msgid "NIE MA PRĄDU"
+msgstr "NO POWER"
+
+msgid "PIWO CIEPŁE"
+msgstr "BEER IS WARM"
+
+msgid "KIEŁBASA ODWAŻNYM"
+msgstr "SAUSAGE FOR THE BRAVE"
+
+msgid "Promocja! Drukarka się pomyliła, a ja nie umiem tego cofnąć."
+msgstr "A sale! The printer got it wrong and I can't undo it."
+
+msgid "Tylko dziś taniej. Nie pchaj się, i tak jesteś sam."
+msgstr "Cheaper today only. Stop pushing, you're the only one here."
+
+msgid "Prądu nie ma. Piwo ciepłe, światło ze świeczki. Prawie randka."
+msgstr "No power. Warm beer, candlelight. Almost a date."
+
+msgid "Kiełbasa za pół ceny. Bierz, zanim sama wyjdzie."
+msgstr "Sausage at half price. Take it before it walks out on its own."
+
+msgid "Kasa nie działa, więc liczę w pamięci. Na moją korzyść."
+msgstr "The till is dead, so I add up in my head. In my favour."
+
+msgid "Śmieciarze strajkują. Pierwszy raz w życiu cieszę się na twój widok."
+msgstr "The bin crew is on strike. First time in my life I'm glad to see you."
+
+msgid "Zbieraj te puszki, zbieraj. Dziś jesteś służbą komunalną."
+msgstr "Go on, pick up those cans. Today you are a public service."
+
+msgid "Wycieraj buty! Dwa razy! I nie kap mi na bułki!"
+msgstr "Wipe your feet! Twice! And don't drip on the rolls!"
+
+msgid "Leje jak z cebra. Cebry też mam, po dwanaście złotych."
+msgstr "It's raining buckets. I sell buckets too, twelve zlotys each."
+
+msgid "Kontrola jest z gminy, więc dziś udaję, że pracuję."
+msgstr "The council is checking up on us, so today I pretend to work."
+
+msgid "Ten w kamizelce wszystko zapisuje. Mnie też, więc bez głupot."
+msgstr "The one in the vest writes everything down. Me too, so behave."
+
+msgid "Notes mi rozmókł. Masz dziś szczęście, obywatelu."
+msgstr "My notebook is soaked. Your lucky day, citizen."
+
+msgid "Kto tu jest? A, to ty. Albo słup."
+msgstr "Who's there? Oh, it's you. Or a lamp post."
+
+msgid "Dożynki! Jedz, pij, a kto mi pomoże z robotą, temu dorzucę piątaka."
+msgstr "Harvest fair! Eat, drink, and whoever helps out gets an extra fiver."
+
+msgid "Wieniec sam plotłem. To znaczy sam patrzyłem."
+msgstr "I wove that wreath myself. I mean, I watched it myself."
+
+msgid "Czapkę byś włożył, bo zmokniesz! A ja mam parasol. Jeden."
+msgstr "Put a hat on, you'll get soaked! I have an umbrella. One."
+
+msgid "W kolanach mnie łamało od wtorku. Kolana nie kłamią."
+msgstr "My knees have been aching since Tuesday. Knees don't lie."
+
+msgid "Pajdę zjedz, póki dają. Smalec mój, ogórek sąsiadki, wstyd wspólny."
+msgstr "Have some bread while it's free. My lard, the neighbour's pickle, our shared shame."
+
+msgid "Strajkują, bo robota śmierdzi. Ja strajkuję od osiemdziesiątego szóstego."
+msgstr "They strike because the job stinks. I've been on strike since eighty-six."
+
+msgid "Czterdzieste piąte urodziny. Trzeci raz, bo się spodobały."
+msgstr "My forty-fifth birthday. Third time round, I liked it that much."
+
+msgid "Dziś jestem dobrym człowiekiem. Jutro wracamy do interesów."
+msgstr "Today I'm a good person. Tomorrow it's back to business."
+
+msgid "Tort był. Teraz go nie ma. Wszystkiego najlepszego dla mnie."
+msgstr "There was a cake. Now there isn't. Happy birthday to me."
+
+msgid "Pamiętałeś! Trzymaj piwo. Moje, uczciwie znalezione."
+msgstr "You remembered! Have a beer. Mine, honestly found."
+
+msgid "Aż mi się łezka zakręciła. Masz, wypij za mnie. Ja wypiję za ciebie."
+msgstr "That brought a tear to my eye. Here, drink to me. I'll drink to you."
+
+msgid "Inspektor Paragraf"
+msgstr "Inspector Clause"
+
+msgid "Proszę nie przeszkadzać. Kontroluję, czy jest co kontrolować."
+msgstr "Do not disturb. I am inspecting whether there is anything to inspect."
+
+msgid "Ławka: jedna. Zgodna z planem. Obywatel na ławce: poza planem."
+msgstr "Bench: one. As planned. Citizen on bench: not in the plan."
+
+msgid "Mam formularz na wszystko. Na pana też, w trzech kopiach."
+msgstr "I have a form for everything. For you too, in triplicate."
+
+msgid "W tabelce jest rubryka „żul”. Proszę się podpisać."
+msgstr "There is a box marked “village drunk”. Sign here, please."
+
+msgid "Panie władzo! Tutaj! Obywatel naraża statystyki!"
+msgstr "Officer! Over here! This citizen is ruining the statistics!"
+
+msgid "Mam go! Paragraf czwarty, ustęp „chlanie”!"
+msgstr "Got one! Section four, paragraph “boozing”!"
+
+msgid "Halo, policja! Proszę tu, bo mi się skończył długopis!"
+msgstr "Hello, police! Over here, my pen has run out!"

@@ -148,6 +148,22 @@ func host_tick(delta: float) -> void:
 				_back_to_patrol()
 
 
+## Inspektor pokazal palcem winnego: dzielnicowy biegnie tam, gdzie ten ostatnio byl.
+func report(peer: int) -> bool:
+	if is_on_duty() or _calm.has(peer) or _walker == null:
+		return false
+	_last_seen = life.world.player_of(peer).global_position
+	_for_drinking = _drinking.has(peer)
+	_chase_left = CHASE_SECONDS
+	_set_state(State.CHASE, peer)
+	return true
+
+
+## Czy gracz robi teraz cos, za co mozna oberwac.
+func offends(peer: int) -> bool:
+	return OfficerRules.offends(life.zul_of(peer), _drinking.has(peer))
+
+
 func _patrol(delta: float) -> void:
 	if _left > 0.0:
 		_walker.yaw = _look_yaw + sin((PAUSE_SECONDS - _left) / PAUSE_SECONDS * TAU) * 1.0
@@ -264,11 +280,16 @@ func _see_target() -> bool:
 
 
 func _sees(player: Player, alert: bool) -> bool:
-	var eye := _walker.position + Vector3.UP * EYE_HEIGHT
+	return sees_from(_npc, _walker, player, alert)
+
+
+## Czy ktos na patrolu widzi gracza. Tak samo patrzy inspektor z gminy (Inspector).
+func sees_from(watcher: Npc, walker: Walker, player: Player, alert: bool) -> bool:
+	var eye := walker.position + Vector3.UP * EYE_HEIGHT
 	var head := player.global_position + Vector3.UP * lerpf(Player.EYE_HEIGHT, Player.CROUCH_EYE_HEIGHT, player.crouch_amount)
-	if not OfficerRules.in_view(eye, _walker.yaw, head, player.crouch_amount, alert) or OfficerRules.is_covered(_covers, eye, head):
+	if not OfficerRules.in_view(eye, walker.yaw, head, player.crouch_amount, alert, life.events.today.sight()) or OfficerRules.is_covered(_covers, eye, head):
 		return false
-	var ray := PhysicsRayQueryParameters3D.create(eye, head, Item.LAYER_WORLD, _npc.body_rids())
+	var ray := PhysicsRayQueryParameters3D.create(eye, head, Item.LAYER_WORLD, watcher.body_rids())
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 

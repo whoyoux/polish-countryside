@@ -20,6 +20,23 @@ const PEOPLE := {
 				"Piwo zimne, obsługa chłodna. Wszystko się zgadza.",
 				"Tylko oglądasz? To nie muzeum. Chociaż ser mamy zabytkowy.",
 			],
+			"event_rain": [
+				"Wycieraj buty! Dwa razy! I nie kap mi na bułki!",
+				"Leje jak z cebra. Cebry też mam, po dwanaście złotych.",
+			],
+			"event_strike": [
+				"Śmieciarze strajkują. Pierwszy raz w życiu cieszę się na twój widok.",
+				"Zbieraj te puszki, zbieraj. Dziś jesteś służbą komunalną.",
+			],
+			"event_blackout": [
+				"Prądu nie ma. Piwo ciepłe, światło ze świeczki. Prawie randka.",
+				"Kiełbasa za pół ceny. Bierz, zanim sama wyjdzie.",
+				"Kasa nie działa, więc liczę w pamięci. Na moją korzyść.",
+			],
+			"event_promo": [
+				"Promocja! Drukarka się pomyliła, a ja nie umiem tego cofnąć.",
+				"Tylko dziś taniej. Nie pchaj się, i tak jesteś sam.",
+			],
 			"no_money": [
 				"Na zeszyt nie daję. Zeszyt się skończył w dziewięćdziesiątym ósmym.",
 				"Brakuje ci. Idź pozbieraj puszki, rower też ma kosz.",
@@ -63,6 +80,14 @@ const PEOPLE := {
 				"Alkomat przy tobie poprosił o urlop.",
 				"Radiowóz w naprawie, więc pościg będzie pieszy. Zaczekasz na mnie?",
 				"Cisza nocna jest od dwudziestej drugiej. U ciebie najlepiej od południa.",
+			],
+			"event_rain": [
+				"Notes mi rozmókł. Masz dziś szczęście, obywatelu.",
+				"Kto tu jest? A, to ty. Albo słup.",
+			],
+			"event_inspection": [
+				"Kontrola jest z gminy, więc dziś udaję, że pracuję.",
+				"Ten w kamizelce wszystko zapisuje. Mnie też, więc bez głupot.",
 			],
 			"fine": [
 				"Spożywanie w miejscu publicznym. Mandacik.",
@@ -157,6 +182,15 @@ const PEOPLE := {
 				"Ja na tej ławce nie śpię. Ja jej pilnuję z zamkniętymi oczami.",
 				"Po Europie jeździłem. Palcem, ale po całej.",
 				"Pamięć mam jak słoń. Tylko nie pamiętam, gdzie go zostawiłem.",
+			],
+			"birthday_gift": [
+				"Pamiętałeś! Trzymaj piwo. Moje, uczciwie znalezione.",
+				"Aż mi się łezka zakręciła. Masz, wypij za mnie. Ja wypiję za ciebie.",
+			],
+			"event_birthday": [
+				"Czterdzieste piąte urodziny. Trzeci raz, bo się spodobały.",
+				"Dziś jestem dobrym człowiekiem. Jutro wracamy do interesów.",
+				"Tort był. Teraz go nie ma. Wszystkiego najlepszego dla mnie.",
 			],
 			"beaten": [
 				"Eee, ja ją pierwszy zauważyłem!",
@@ -287,6 +321,9 @@ const PEOPLE := {
 				"Sznurkiem naprawisz wszystko. A jak nie, to za krótki sznurek.",
 				"Pogoda będzie. Jaka, to się okaże.",
 			],
+			"event_strike": [
+				"Strajkują, bo robota śmierdzi. Ja strajkuję od osiemdziesiątego szóstego.",
+			],
 			"job_offer": [
 				"Drewno leży, siekiera leży, ja też zaraz się położę. Pieniek jest przy stodole.",
 				"Porąbiesz, dostaniesz małpkę. Siekiera tępa, ale ty też nie z tych ostrych.",
@@ -327,6 +364,10 @@ const PEOPLE := {
 				"Zebranie w piątek. Obecność obowiązkowa, sens dowolny.",
 				"Nie obiecuję, że zrobię. Obiecuję, że obiecam.",
 				"Turyści pytali o zabytki. Pokazałem im ciebie na ławce.",
+			],
+			"event_harvest": [
+				"Dożynki! Jedz, pij, a kto mi pomoże z robotą, temu dorzucę piątaka.",
+				"Wieniec sam plotłem. To znaczy sam patrzyłem.",
 			],
 			"job_offer": [
 				"Dożynki idą! Powieś cztery plakaty: sklep, przystanek, kościół, stodoła. Płacę z funduszu.",
@@ -369,6 +410,13 @@ const PEOPLE := {
 				"Staszek też wyszedł tylko po chleb. Wrócił w środę, bez chleba.",
 				"Kawaler? Nie dziwię się, ale się modlę.",
 			],
+			"event_harvest": [
+				"Pajdę zjedz, póki dają. Smalec mój, ogórek sąsiadki, wstyd wspólny.",
+			],
+			"event_rain": [
+				"Czapkę byś włożył, bo zmokniesz! A ja mam parasol. Jeden.",
+				"W kolanach mnie łamało od wtorku. Kolana nie kłamią.",
+			],
 			"job_offer": [
 				"Wnuczek przyjeżdża. Przynieś od Magdy dwie bułki i kiełbasę, oddam z górką.",
 				"Nogi już nie te. Dwie bułki i kiełbasa, tylko nie nadgryziona.",
@@ -392,6 +440,25 @@ const PEOPLE := {
 				"Na razie mam wszystko. Oprócz spokoju.",
 				"Wnuczek je. Jak skończy, to cię zawołam.",
 				"Później, słoneczko. Teraz mam serial.",
+			],
+		},
+	},
+	# Chodzi po wsi tylko w dniu kontroli z gminy (Inspector).
+	&"inspector": {
+		"name": "Inspektor Paragraf",
+		"roaming": true,
+		"look": {"top": Color("d9762b"), "legs": Color("4b4b52"), "hair": Color("8d8a84"), "mustache": true},
+		"lines": {
+			"greet": [
+				"Proszę nie przeszkadzać. Kontroluję, czy jest co kontrolować.",
+				"Ławka: jedna. Zgodna z planem. Obywatel na ławce: poza planem.",
+				"Mam formularz na wszystko. Na pana też, w trzech kopiach.",
+				"W tabelce jest rubryka „żul”. Proszę się podpisać.",
+			],
+			"report": [
+				"Panie władzo! Tutaj! Obywatel naraża statystyki!",
+				"Mam go! Paragraf czwarty, ustęp „chlanie”!",
+				"Halo, policja! Proszę tu, bo mi się skończył długopis!",
 			],
 		},
 	},

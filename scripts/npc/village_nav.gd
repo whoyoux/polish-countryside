@@ -14,6 +14,8 @@ func build(space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> void:
 	_grid.region = Rect2i(-HALF, -HALF, HALF * 2 + 1, HALF * 2 + 1)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
+	# Wolane drugi raz, gdy zdarzenie dnia cos postawi albo zabierze.
+	_grid.fill_solid_region(_grid.region, false)
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.4
 	shape.height = 1.7

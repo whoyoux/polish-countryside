@@ -52,6 +52,7 @@ var world: World
 var village: Node3D
 ## Zmienia ja DayCycle.
 var day := 1
+var events: DayEvents
 var day_cycle: DayCycle
 var scrap: Scrap
 var rival: Rival
@@ -67,8 +68,10 @@ var sounds: LifeSounds
 var effects: LifeEffects
 var music: LifeMusic
 var ambience: Ambience
+var inspector: Inspector
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
+var _nav_steps := 0
 ## Rodzaj opakowania w kazdym miejscu albo &"".
 var spots: Array[StringName] = []
 ## Sekundy, po ktorych smietnik da sie znowu przeszukac.
@@ -98,6 +101,7 @@ func _ready() -> void:
 	for node: Node in in_village("trash_bin"):
 		_bin_nodes.append(node as Node3D)
 		bins.append(0.0)
+	events = _add_module(DayEvents.new(), "DayEvents")
 	day_cycle = _add_module(DayCycle.new(), "DayCycle")
 	scrap = _add_module(Scrap.new(), "Scrap")
 	rival = _add_module(Rival.new(), "Rival")
@@ -113,6 +117,7 @@ func _ready() -> void:
 	effects = _add_module(LifeEffects.new(), "LifeEffects")
 	music = _add_module(LifeMusic.new(), "LifeMusic")
 	ambience = _add_module(Ambience.new(), "Ambience")
+	inspector = _add_module(Inspector.new(), "Inspector")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -296,9 +301,9 @@ func _use_target() -> void:
 			npc.talk_to(world.local_player())
 			if npc.npc_id == &"magda":
 				shop_opened.emit()
-				shop_said.emit(npc.say("too_drunk" if local_zul().promile >= TOO_DRUNK else "greet"))
+				shop_said.emit(npc.say("too_drunk" if local_zul().promile >= TOO_DRUNK else events.greeting_of(npc)))
 			else:
-				subtitle.emit(npc.display_name, npc.say())
+				subtitle.emit(npc.display_name, npc.say(events.greeting_of(npc)))
 
 
 # --- Gospodarz ----------------------------------------------------------------
@@ -307,7 +312,11 @@ func _host_tick(delta: float) -> void:
 	if nav == null:
 		# Dopiero teraz fizyka zna wszystkie budynki.
 		nav = Nav.new()
-		nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids() + dog.npc_body().body_rids() + officer.npc_body().body_rids())
+		_build_nav()
+	elif _nav_steps > 0:
+		_nav_steps -= 1
+		if _nav_steps == 0:
+			_build_nav()
 	for module in _modules:
 		module.host_tick(delta)
 	_send_moves(delta)
@@ -322,14 +331,24 @@ func _host_tick(delta: float) -> void:
 	_respawn_in -= delta
 	if _respawn_in <= 0.0:
 		# Im wiecej graczy, tym wiecej puszek.
-		_respawn_in = RESPAWN_SECONDS * 2.0 / (1.0 + zuls.size())
-		if litter_count() < MAX_LITTER:
+		_respawn_in = RESPAWN_SECONDS * 2.0 / (1.0 + zuls.size()) / events.today.litter()
+		if litter_count() < MAX_LITTER * events.today.litter():
 			_drop_litter(true)
 	_state_in -= delta
 	if _state_in <= 0.0:
 		_state_in = STATE_SECONDS
 		for peer: int in zuls:
 			send_zul(peer)
+
+
+func _build_nav() -> void:
+	nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids() + dog.npc_body().body_rids()
+		+ officer.npc_body().body_rids() + inspector.body_rids())
+
+
+## Cos stanelo we wsi albo zniknelo. Fizyka dowiaduje sie o tym dopiero po kroku.
+func refresh_nav() -> void:
+	_nav_steps = 3
 
 
 func _handle_request(peer: int, message: Dictionary) -> void:
@@ -364,7 +383,7 @@ func _handle_request(peer: int, message: Dictionary) -> void:
 		"buy":
 			if not at_counter(player) or not zul.can_act() or not Catalog.PRODUCTS.has(product):
 				return
-			magda_says(peer, "sold" if zul.buy(product) else "no_money")
+			magda_says(peer, "sold" if zul.buy(product, events.today.price_of(product)) else "no_money")
 		"consume":
 			if zul.consume(product):
 				broadcast({ "a": "sip", "o": peer, "p": product })
@@ -380,7 +399,7 @@ func _search_bin(peer: int, zul: ZulState) -> void:
 		tell(peer, { "a": "note", "t": "Same obierki." })
 		return
 	var found := 0
-	for i in randi_range(1, 3):
+	for i in randi_range(1, 3) * events.today.litter():
 		if zul.collect(_random_litter()):
 			found += 1
 	tell(peer, { "a": "note", "t": "Coś się znalazło!" if found > 0 else zul.full_bag_note() })
@@ -450,6 +469,12 @@ func _drop_litter(away_from_players: bool) -> void:
 	var index: int = free.pick_random()
 	set_spot(index, _random_litter())
 	Net.send_game({ "a": "spot", "i": index, "k": spots[index] })
+
+
+## Smieci na raz tyle, ile dzis moze lezec. Nie na oczach graczy.
+func fill_litter() -> void:
+	for i in mini(MAX_LITTER * events.today.litter(), spots.size()) - litter_count():
+		_drop_litter(true)
 
 
 func player_within(point: Vector3, distance: float) -> bool:

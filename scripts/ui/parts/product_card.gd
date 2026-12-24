@@ -11,6 +11,8 @@ var _title: Label
 var _effect: Label
 var _price: PriceLabel
 var _picture: TextureRect
+var _discount: Label
+var _discount_tag: Control
 var _owned: Label
 var _owned_tag: Control
 var _amount := -1
@@ -40,6 +42,10 @@ func _init(id: StringName) -> void:
 	_place(_picture, Control.PRESET_BOTTOM_LEFT, Vector2(16, -12))
 	_price = PriceLabel.new(80).set_money(Catalog.price_of(id))
 	_place(_price, Control.PRESET_BOTTOM_RIGHT, Vector2(-14, -14))
+	_discount = UiKit.head_name("", 30, UiKit.BLACK, true, 1.0)
+	_discount_tag = UiKit.badge(_discount, UiKit.YELLOW, [9, 1])
+	_place(_discount_tag, Control.PRESET_TOP_RIGHT, Vector2(-12, 8))
+	_discount_tag.visible = false
 	_owned = UiKit.name_label("", 15, UiKit.WHITE, true)
 	_owned_tag = UiKit.badge(_owned, UiKit.BLACK, [8, 3])
 	_place(_owned_tag, Control.PRESET_TOP_RIGHT, Vector2(-12, 44))
@@ -54,6 +60,13 @@ func _place(part: Control, corner: Control.LayoutPreset, offset: Vector2) -> voi
 	part.offset_top = offset.y
 	part.offset_bottom = offset.y
 	add_child(part)
+
+
+## Dzisiejsza cena i o ile procent jest nizsza niz zwykle.
+func show_price(price: int, discount: int) -> void:
+	_price.set_money(price)
+	_discount.text = "−%d%%" % discount
+	_discount_tag.visible = discount > 0
 
 
 ## `amount`: ile gracz juz ma w kieszeni.

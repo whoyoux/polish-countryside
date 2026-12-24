@@ -16,6 +16,8 @@ const SYNC_SECONDS := 2.0
 const DUSK := 0.65
 
 var time := 0.0
+## Ile swiatla zabieraja chmury, od 0 do 1. Ustawia to ulewa (EventScene).
+var gloom := 0.0
 var crew := Crew.new()
 
 var _sync_in := 0.0
@@ -38,7 +40,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	time = minf(time + delta, DayRules.DAY_SECONDS)
 	var dusk := smoothstep(DUSK, 1.0, time / DayRules.DAY_SECONDS)
-	_sun.light_energy = lerpf(_sun_energy, 0.12, dusk)
+	var clear := 1.0 - gloom
+	_sun.light_energy = lerpf(_sun_energy, 0.12, dusk) * lerpf(0.18, 1.0, clear)
 	_sun.light_color = _sun_color.lerp(Color("ff8a4a"), dusk)
 	_environment.ambient_light_energy = lerpf(_ambient, 0.3, dusk)
 	_environment.background_energy_multiplier = lerpf(1.0, 0.25, dusk)

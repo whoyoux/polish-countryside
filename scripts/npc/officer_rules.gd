@@ -26,10 +26,10 @@ static func offends(zul: ZulState, drinking: bool) -> bool:
 	return zul.can_act() and (drinking or zul.promile >= TOO_DRUNK or not zul.stolen_scrap.is_empty())
 
 
-## Czy glowa gracza jest w zasiegu i kacie wzroku. yaw jak u postaci: 0 to +Z.
-static func in_view(eye: Vector3, yaw: float, head: Vector3, crouch: float, alert: bool) -> bool:
+## Czy glowa gracza jest w zasiegu i kacie wzroku. yaw jak u postaci: 0 to +Z. `sight` skraca zasieg, np. w ulewie.
+static func in_view(eye: Vector3, yaw: float, head: Vector3, crouch: float, alert: bool, sight := 1.0) -> bool:
 	var to := Vector3(head.x - eye.x, 0.0, head.z - eye.z)
-	var reach := (ALERT_DISTANCE if alert else VIEW_DISTANCE) * lerpf(1.0, CROUCH_SIGHT, crouch)
+	var reach := (ALERT_DISTANCE if alert else VIEW_DISTANCE) * lerpf(1.0, CROUCH_SIGHT, crouch) * sight
 	if to.length() > reach:
 		return false
 	return to.length() < 0.1 or Vector3.BACK.rotated(Vector3.UP, yaw).angle_to(to) <= (ALERT_ANGLE if alert else VIEW_ANGLE)

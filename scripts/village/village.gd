@@ -14,6 +14,9 @@ extends Node3D
 ##   station_cell  srodek celi w izbie wytrzezwien
 ##   station_desk  miejsce przed biurkiem na komisariacie
 ##   station_exit  przed drzwiami komisariatu
+##   price_text    ceny na polkach i w cenniku, w grze zmienia je zdarzenie dnia; meta "product" to towar
+##   shop_light    lampy w sklepie
+##   fridge_sign   napis nad lodowka
 ##   npc           postacie, skrypt npc.gd
 ##   cover         krzaki, zboże i wnętrze sklepu, które zasłaniają przed dzielnicowym; meta "size" to rozmiar
 ##
@@ -27,6 +30,7 @@ const SEED := 1410
 ## Połowa boku obszaru, po którym się chodzi. Dalej rośnie las.
 const HALF_SIZE := 63.0
 const FOREST_DEPTH := 14.0
+const ROAD_WIDTH := 6.0
 
 const GRASS := Color("6f8f45")
 const ASPHALT := Color("55565a")
@@ -163,6 +167,10 @@ func _ready() -> void:
 	_place_people()
 
 
+func is_on_road(point: Vector3) -> bool:
+	return absf(point.z) < ROAD_WIDTH / 2.0
+
+
 func _build_sky() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, -38, 0)
@@ -200,7 +208,7 @@ func _build_ground() -> void:
 	var ground := B.group(self, "Ground", Vector3.ZERO)
 	var side := (HALF_SIZE + FOREST_DEPTH) * 2.0
 	B.box(ground, Vector3(side, 1, side), Vector3(0, -1, 0), GRASS)
-	B.box(ground, Vector3(side, 0.02, 6), Vector3.ZERO, ASPHALT, false)
+	B.box(ground, Vector3(side, 0.02, ROAD_WIDTH), Vector3.ZERO, ASPHALT, false)
 	B.box(ground, Vector3(4.5, 0.015, 41), Vector3(2, 0, -23.5), DIRT, false)
 	B.box(ground, Vector3(3, 0.015, 24), Vector3(2, 0, 15), DIRT, false)
 	# Staw jest płytki, da się przez niego przejść.
@@ -318,7 +326,7 @@ func _build_shop_interior(shop: Node3D) -> void:
 	var fridge := B.group(shop, "BeerFridge", Vector3(-4.95, 0, -1.2), 90.0)
 	B.model(fridge, "props/beer_fridge", Vector3.ZERO)
 	B.solid(fridge, Vector3(3.76, 2.8, 0.72), Vector3.ZERO)
-	B.sign_text(fridge, "ZIMNE PIWO", Vector3(0, 3.02, 0.38), 0.38, Color.WHITE)
+	B.sign_text(fridge, "ZIMNE PIWO", Vector3(0, 3.02, 0.38), 0.38, Color.WHITE).add_to_group("fridge_sign")
 	for i in Catalog.BEERS.size():
 		var beer := Catalog.BEERS[i]
 		var y := 0.27 + i * 0.5
@@ -384,6 +392,8 @@ func _price_line(parent: Node3D, product: StringName, pos: Vector3, width: float
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var price := B.sign_text(parent, Catalog.format_money(Catalog.price_of(product)), pos + Vector3(width * 0.5, 0, 0), height, price_color)
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	price.set_meta("product", product)
+	price.add_to_group("price_text")
 
 
 ## Rzad jednakowych sztuk wzdluz X, od `first` co `step`. Kazda stoi troche krzywo, ale u kazdego gracza tak samo.
@@ -400,6 +410,7 @@ func _shop_light(parent: Node3D, pos: Vector3, color: Color, energy: float, reac
 	lamp.omni_range = reach
 	lamp.light_energy = energy
 	lamp.light_color = color
+	lamp.add_to_group("shop_light")
 	parent.add_child(lamp)
 
 

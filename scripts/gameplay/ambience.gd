@@ -74,8 +74,10 @@ func _process(delta: float) -> void:
 	var indoors := LifeSounds.SHOP.has_point(Vector2(here.x, here.z))
 	_wind.volume_db = move_toward(_wind.volume_db, -40.0 if indoors else -22.0, delta * 25.0)
 	_crickets.volume_db = move_toward(_crickets.volume_db, -60.0 if hour < CRICKETS_HOUR else (-42.0 if indoors else -26.0), delta * 12.0)
+	_fridge.stream_paused = not life.events.today.has_power()
 	_ring(hour, delta)
-	_sing(here, hour, delta)
+	if life.events.today.id != DayEvents.DayEvent.RAIN:
+		_sing(here, hour, delta)
 	_croak(hour, delta)
 
 

@@ -93,11 +93,16 @@ func _payable() -> Array[StringName]:
 	return ready_ids
 
 
+## Zaplata z dzisiejsza premia.
+func money_for(id: StringName) -> int:
+	return Data.QUESTS[id]["money"] + life.events.today.job_bonus()
+
+
 func reward_text(id: StringName) -> String:
 	var parts := PackedStringArray()
 	var quest: Dictionary = Data.QUESTS[id]
-	if quest["money"] > 0:
-		parts.append(Catalog.format_money(quest["money"]))
+	if money_for(id) > 0:
+		parts.append(Catalog.format_money(money_for(id)))
 	if quest.has("product"):
 		parts.append(tr(Catalog.PRODUCTS[quest["product"]]["name"]))
 	return ", ".join(parts)
@@ -241,7 +246,7 @@ func _talk(peer: int, zul: ZulState, id: StringName) -> void:
 	else:
 		if id == &"hen" and hen_holder == peer:
 			book.do_step(id, 0)
-		if book.pay(id, zul):
+		if book.pay(id, zul, life.events.today.job_bonus()):
 			topic = "job_done"
 			if id == &"hen":
 				hen_holder = 0

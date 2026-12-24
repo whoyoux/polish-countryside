@@ -7,6 +7,8 @@ const Data := preload("res://scripts/quests/quest_data.gd")
 const QuestLog := preload("res://scripts/quests/quest_log.gd")
 const WIDTH := 314.0
 const TOP := 128.0
+## Miejsce na plakietke ze zdarzeniem dnia.
+const EVENT_ROW := 39.0
 
 var quests: Quests
 
@@ -84,6 +86,10 @@ func _update() -> void:
 			_current = id
 			_show(id, detail)
 	_coupon.visible = not taken.is_empty() and not Player.menu_open and not JobsBoard.is_open and not FrontPage.is_open
+	var top := TOP + (0.0 if quests.life.events.today.id == &"" else EVENT_ROW)
+	if _coupon.offset_top != top:
+		_coupon.offset_top = top
+		_coupon.reset_size()
 	if taken.is_empty():
 		return
 	if not taken.has(_current):
@@ -99,9 +105,9 @@ func _show(id: StringName, detail: String) -> void:
 	_coupon.set_color(UiKit.YELLOW if ready else UiKit.WHITE)
 	_title.text = Data.QUESTS[id]["title"]
 	_detail.text = detail
-	var money: int = Data.QUESTS[id]["money"]
+	var money := quests.money_for(id)
 	_price.visible = money > 0
 	_price.set_money(money)
-	_prize.visible = money == 0
+	_prize.visible = Data.QUESTS[id].has("product")
 	_coupon.reset_size()
 	UiKit.bump(_coupon, 1.06)

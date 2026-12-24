@@ -81,6 +81,9 @@ func _is_chased() -> bool:
 
 ## U wszystkich gra to samo miejsce tego samego utworu, bo liczy sie z zegara gry.
 func _play_radio(player: Player) -> void:
+	if not life.events.today.has_power():
+		_radio.stop()
+		return
 	var now := life.day_cycle.time
 	var index := 0
 	var total := 0.0

@@ -13,10 +13,11 @@ extends Node
 ##   --lang=pl|en         wymusza jezyk,
 ##   --shot=plik.png      po --shot-delay sekundach (domyslnie 3) zapisuje zrzut ekranu i konczy,
 ##   --menu-screen=settings|credits|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
+##   --day-event=promo|strike|inspection|blackout|harvest|rain|birthday  gospodarz zaczyna od tego zdarzenia dnia,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
 ##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --show-effects, --hands=sip:0.7 (eat, swing, grab), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
-##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute   testy z tests/game, uruchamia je tools/check.sh.
+##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
 
@@ -49,7 +50,8 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event"]
+	DayEvents.random_days = not args.has("test")
 	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -179,6 +181,8 @@ func _on_game_started() -> void:
 		add_child(shop)
 	pause = PauseMenu.new()
 	add_child(pause)
+	if args.has("day-event") and world.life != null and world.life.is_authority():
+		world.life.events.start(StringName(args["day-event"]))
 	if args.has("view"):
 		_place_for_view(String(args.view).split_floats(","))
 	if args.has("open-shop") and shop != null:

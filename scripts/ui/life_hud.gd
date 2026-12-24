@@ -25,6 +25,9 @@ var _hand: VBoxContainer
 var _hand_tag: Control
 var _day: Label
 var _clock: Label
+## Zdarzenie dnia, pod data.
+var _event: Label
+var _event_tag: PanelContainer
 var _flask: Label
 var _flask_tag: PanelContainer
 var _subtitle: HBoxContainer
@@ -143,7 +146,7 @@ static func _caption(tag: Control) -> Label:
 	return tag.get_child(0).get_child(0) as Label
 
 
-## Prawy gorny rog: dzien, godzina i flaszka na wieczor. Pod spodem stoi kupon na fuche (QuestHud).
+## Prawy gorny rog: dzien, godzina, zdarzenie dnia i flaszka na wieczor. Pod spodem stoi kupon na fuche (QuestHud).
 func _build_day() -> void:
 	var column := UiKit.vbox(3)
 	column.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -160,6 +163,11 @@ func _build_day() -> void:
 	row.add_child(UiKit.badge(_day, UiKit.BLACK, [14, 5]))
 	_clock = UiKit.head_name("", 46, UiKit.BLACK, false, 1.0)
 	row.add_child(UiKit.badge(_clock, UiKit.YELLOW, [14, 5]))
+	_event = UiKit.head_name("", 29, UiKit.BLACK, false, 1.0)
+	_event.uppercase = true
+	_event_tag = UiKit.badge(_event, UiKit.WHITE, [14, 3])
+	_event_tag.size_flags_horizontal = Control.SIZE_SHRINK_END
+	column.add_child(_event_tag)
 	_flask = UiKit.name_label("", 18, UiKit.WHITE, true)
 	_flask_tag = UiKit.badge(_flask, UiKit.RED, [14, 5])
 	_flask_tag.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -251,6 +259,8 @@ func _process(delta: float) -> void:
 	_show_hand(zul)
 	_day.text = tr("Dzień %d") % life.day
 	_clock.text = life.day_cycle.clock_text()
+	_event.text = life.events.today.title()
+	_event_tag.visible = life.events.today.id != &""
 	_show_flask(zul)
 	_notice("money", zul.money, _money.get_parent().get_parent())
 	_notice("bag", zul.empties_count(), _bag_tag)

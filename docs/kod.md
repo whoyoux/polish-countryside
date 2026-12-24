@@ -35,6 +35,9 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd`, `station.gd`, `cart.gd`, `guard_dog.gd`, `vow.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek (też złodziej), komisariat z izbą wytrzeźwień, wózek, pies, umowa z księdzem. Nowa część to klasa dziedzicząca po `LifeModule` |
 | `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
 | `scripts/npc/officer.gd`, `officer_rules.gd` | Dzielnicowy: obchód, pościg i mandat (`LifeModule`) oraz same zasady tego, co widzi |
+| `scripts/gameplay/day_event.gd`, `day_events.gd` | Zdarzenie dnia: treść, losowanie i wpływ na zasady (`DayEvent`) oraz sieć i poczęstunki (`DayEvents`, `LifeModule`) |
+| `scripts/village/event_scene.gd`, `rain.gd` | Jak zdarzenie dnia wygląda we wsi. Na koniec dnia `EventScene` sama wszystko cofa |
+| `scripts/npc/inspector.gd` | Inspektor z gminy, chodzi tylko w dniu kontroli i woła dzielnicowego |
 | `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |
 | `scripts/theft/` | Podkradanie puszek graczom: zasady klikania (`grab.gd`), gra i sieć (`theft.gd`, też `LifeModule`). Ostrzeżenie rysuje `scripts/ui/theft_hud.gd` |
 | `scripts/dispute/` | Kłótnia o puszki: zasady kości i oczka (`dice.gd`, `cards.gd`, wspólne `table_game.gd`), gra i sieć (`dispute.gd`, też `LifeModule`), stół ze stawką (`dispute_table.gd`). Ekrany to `dispute_menu.gd` i `dispute_hud.gd` w `scripts/ui/` |
@@ -47,6 +50,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 ## Jak coś dodać
 
 - **Przedmiot:** nowy plik z klasą dziedziczącą po `Item` (wzór: `scripts/items/crate.gd`), wpis w `Items.make()` i miejsce na mapie w `Field.ITEMS`.
+- **Zdarzenie dnia:** wpis w `EVENTS` w `day_event.gd` (nagłówek i zdanie do gazetki). Wpływ na zasady to metoda w `DayEvent`, o którą pyta reszta gry przez `life.events.today`, a wygląd to funkcja `_build_...` w `event_scene.gd`. Rzeczy zmieniane we wsi idą przez `_change()`, wtedy same wracają do normy. Postać skomentuje dzień, gdy w `npc_data.gd` ma temat `event_<id>`. Do prób służy `--day-event=<id>`.
 - **Fucha:** wpis w `QUESTS` w `quest_data.gd`, tematy `job_offer`, `job_wait`, `job_done` i `job_rest` u zleceniodawcy w `npc_data.gd`, opis w `Quests.describe()`. Jeden zleceniodawca ma jedną fuchę. Robota, która polega na nowej czynności, potrzebuje jeszcze wpisu w `candidates()`, `hint_for()`, `use_target()` i `handle()` w `quests.gd`.
 - **Czynność, przy której gracz stoi** (pojedynek, kradzież): moduł zwraca `true` z `is_busy(peer)`, a `Life` zatrzymuje gracza i chowa mu inne podpowiedzi. Zanim zaczniesz taką czynność, sprawdź u gospodarza `life.is_busy(peer)` dla obu stron. Pasek na wyczucie rysuje `TimingBar`.
 - **Kara od dzielnicowego:** u gospodarza `life.station.warn(peer, &"zigzag")` daje pouczenie, a trzecie jednego dnia samo zamyka gracza w izbie na 5 minut. `life.station.lock_up(peer)` zamyka od razu. Gracz w izbie ma `zul.is_jailed()`, więc `can_act()` zwraca `false`.

@@ -165,9 +165,9 @@ func _coupon(id: StringName, detail: String) -> Control:
 		goal.size_flags_vertical = Control.SIZE_SHRINK_END
 		progress.add_child(goal)
 	last.add_child(UiKit.spacer())
-	if int(quest["money"]) > 0:
-		last.add_child(PriceLabel.new(90).set_money(quest["money"]))
-	else:
+	if life.quests.money_for(id) > 0:
+		last.add_child(PriceLabel.new(90).set_money(life.quests.money_for(id)))
+	if quest.has("product"):
 		last.add_child(ProductArt.image(quest["product"], 86))
 	return coupon
 
