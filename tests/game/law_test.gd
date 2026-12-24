@@ -21,6 +21,7 @@ func judge() -> void:
 	await _test_rival_robs_asleep()
 	await _test_warnings()
 	await _test_bail()
+	await _test_window()
 	await _test_jail_after_rejoin()
 	await _test_dog()
 	await _test_vow()
@@ -132,6 +133,49 @@ func _test_bail() -> void:
 	_zul(b).money = DayRules.bail(_life().day) + 100
 	await ask("b", "tap", ["interact"])
 	await expect("kaucja wypuszcza od razu", func(): return _at_exit(a) and _zul(b).money == 100, 3.0)
+
+
+func _test_window() -> void:
+	var station := _life().station
+	var officer := _life().officer
+	var under: Vector3 = station._cell.global_transform * Station.UNDER_WINDOW + Vector3.UP * 0.05
+	var window: Vector3 = station._cell.global_transform * Station.WINDOW
+	officer._walker.position = Vector3(-56, 0, 0)
+	station.lock_up(a)
+	await expect("zamkniety czeka na kumpli", func(): return _in_cell(a), 2.0)
+	await ask("b", "stand", [under, window])
+	await wait(0.4)
+	check(String(await ask("b", "hints")).contains("Wyciągnij przez okno: a"), "pod oknem da sie go ciagnac")
+	await ask("b", "tap", ["interact"])
+	await expect("kumpel ciagnie", func(): return station.pullers == [b] and station.pulled == a, 2.0)
+	await ask("b", "stand", [under + Vector3(12, 0, 0), window])
+	await expect("kto odejdzie, ten puszcza", func(): return station.pulled == 0 and _zul(a).is_jailed(), 2.0)
+	check(Station.pull_chance(1) <= 0.1 and Station.pull_chance(3) < 0.2, "szansa jest bardzo mala")
+	await ask("b", "stand", [under, window])
+	await ask("b", "ask_life", [{ "a": "window", "o": a }])
+	await wait(0.2)
+	check(station.pulled == 0, "druga proba dopiero po chwili")
+	station._pull_rest = 0.0
+	await ask("b", "ask_life", [{ "a": "window", "o": a }])
+	await expect("a potem znowu mozna", func(): return station.pulled == a, 2.0)
+	station._pulled_out()
+	await expect("wyciagniety laduje pod oknem", func(): return not _zul(a).is_jailed() and main.world.player_of(a).global_position.distance_to(under) < 1.5, 2.0)
+	check(officer._wanted.has(a), "ale dzielnicowy go szuka")
+	officer._wanted.clear()
+	officer._tip = Vector3.INF
+	station.lock_up(a)
+	station._pull_rest = 0.0
+	await expect("wraca do celi", func(): return _in_cell(a), 2.0)
+	await ask("b", "stand", [under, window])
+	await ask("b", "ask_life", [{ "a": "window", "o": a }])
+	await expect("ciagna znowu", func(): return station.pulled == a, 2.0)
+	officer._walker.position = Vector3(under.x + 3.0, 0, under.z)
+	officer._walker.yaw = -PI / 2.0
+	await expect("przylapany kumpel laduje w tej samej celi", func(): return _in_cell(a) and _in_cell(b) and _zul(b).is_jailed(), 3.0)
+	for peer: int in [a, b]:
+		_zul(peer).jail_left = 0.1
+	await expect("i obaj wychodza po odsiadce", func(): return _at_exit(a) and _at_exit(b), 3.0)
+	officer._walker.position = Vector3(-56, 0, 0)
 
 
 func _test_jail_after_rejoin() -> void:

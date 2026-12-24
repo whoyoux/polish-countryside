@@ -318,6 +318,11 @@ func _sees(player: Player, alert: bool) -> bool:
 	return sees_from(_npc, _walker, player, alert)
 
 
+## Dla Station: czy widzi teraz tego gracza, gdziekolwiek patrzy sie rozejrzec.
+func spots(player: Player) -> bool:
+	return _walker != null and _sees(player, true)
+
+
 ## Czy ktos na patrolu widzi gracza. Tak samo patrzy inspektor z gminy (Inspector).
 func sees_from(watcher: Npc, walker: Walker, player: Player, alert: bool) -> bool:
 	var eye := walker.position + Vector3.UP * EYE_HEIGHT

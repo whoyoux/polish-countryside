@@ -3680,3 +3680,36 @@ msgstr "The engine is taking a smoke break."
 
 msgid "Przejechał cię Ursus. Wolno, ale z przekonaniem."
 msgstr "You got run over by an Ursus. Slowly, but with conviction."
+
+msgid "Wyciąganie osadzonych oknem? To proszę wejść drzwiami. Do środka!"
+msgstr "Pulling inmates out the window? Then please use the door. In you go!"
+
+msgid "Kumpel chce na zewnątrz, a panowie do środka. Da się załatwić."
+msgstr "Your mate wants out and you want in. That can be arranged."
+
+msgid "Ciągniesz! Nie odchodź (%d s)"
+msgstr "Pulling! Don't walk away (%d s)"
+
+msgid "Pomóż ciągnąć"
+msgstr "Help pull"
+
+msgid "Wyciągnij przez okno: %s (marne szanse)"
+msgstr "Pull out through the window: %s (slim chance)"
+
+msgid "Krata jeszcze drży. Odczekaj chwilę."
+msgstr "The bars are still shaking. Wait a moment."
+
+msgid "Kumple ciągną cię przez okno! Wciągnij brzuch."
+msgstr "Your mates are pulling you through the window! Suck in your belly."
+
+msgid "Krata zgrzytnęła na całą wieś. Dzielnicowy idzie sprawdzić!"
+msgstr "The bars screeched across the whole village. The constable is coming to check!"
+
+msgid "Utknął w połowie i wpadł z powrotem. Można próbować dalej."
+msgstr "Got stuck halfway and fell back in. You can keep trying."
+
+msgid "Poszło! Kumpel na wolności, w nogi!"
+msgstr "He's out! Your mate is free, leg it!"
+
+msgid "Dzielnicowy wszystko widział. Będzie wam raźniej."
+msgstr "The constable saw everything. At least you'll have company."
