@@ -14,6 +14,8 @@ const BAG := 12
 const START_CANS := 3
 const WALK_SPEED := 2.8
 const FLEE_SPEED := 5.6
+## Z wozkiem ucieka wolniej, wiec da sie go dogonic sprintem.
+const CART_FLEE_SPEED := 4.9
 const TIRED_SPEED := 1.8
 const PICK_SECONDS := 4.0
 const FLEE_SECONDS := 5.0
@@ -39,6 +41,10 @@ const SEEN_SECONDS := 1.0
 const SHOP_DOOR := Vector3(-18, 0, -5)
 
 var cans := START_CANS
+## Ukradziony wozek. Nadmiar puszek z niego jest w cans, a zlom czeka na tego, kto odbije wozek.
+var cart := false
+## Jak czesto przytomnemu kradnie wozek zamiast puszek.
+var cart_chance := 0.5
 var state := State.WALK
 ## Pojedynek lokalnego gracza albo null.
 var duel: Duel
@@ -52,6 +58,8 @@ var _goal_spot := -1
 var _fighter := 0
 var _victim := 0
 var _seen := 0.0
+var _cart_scrap := {}
+var _cart_stolen := {}
 
 
 func _ready() -> void:
@@ -69,7 +77,7 @@ func is_busy(peer: int) -> bool:
 
 
 func can_fight() -> bool:
-	return cans > 0 and state not in [State.DUEL, State.KNOCKED, State.STEAL]
+	return (cans > 0 or cart) and state not in [State.DUEL, State.KNOCKED, State.STEAL]
 
 
 func candidates() -> Array[Dictionary]:
@@ -79,6 +87,8 @@ func candidates() -> Array[Dictionary]:
 
 
 func hint_for(_target: Dictionary) -> String:
+	if cart and not life.local_zul().cart:
+		return tr("Pobij Mietka i odbij wózek")
 	return tr("Pobij Mietka i zabierz puszki (%d)") % cans
 
 
@@ -126,7 +136,7 @@ func host_tick(delta: float) -> void:
 				_goal_spot = -1
 				_set_state(State.WALK)
 		State.FLEE:
-			_walker.step(delta, FLEE_SPEED)
+			_walker.step(delta, CART_FLEE_SPEED if cart else FLEE_SPEED)
 			if not _walker.is_moving():
 				_run_away(_nearest_player(INF))
 			if _left <= 0.0:
@@ -157,7 +167,7 @@ func host_tick(delta: float) -> void:
 				_escape(robbed)
 			elif robbed != null:
 				_walker.face(robbed.global_position)
-	if state in [State.WALK, State.PICK] and cans > 0:
+	if state in [State.WALK, State.PICK] and (cans > 0 or cart):
 		var scary := _nearest_player(SCARE_DISTANCE)
 		if scary != null:
 			_goal_spot = -1
@@ -253,12 +263,23 @@ func steal_from(zul: ZulState, count: int) -> int:
 	return stolen
 
 
+## Z pelnym wozkiem idzie prosto do sklepu, bo ma juz dosc puszek na sprzedaz.
+func take_cart(cargo: Dictionary) -> void:
+	cart = true
+	_cart_scrap = cargo.scrap
+	_cart_stolen = cargo.stolen
+	for amount: int in cargo.empties.values():
+		cans += amount
+
+
 func _walk(delta: float) -> void:
 	if cans >= BAG:
 		_walker.go_to(SHOP_DOOR)
 		_walker.step(delta, WALK_SPEED)
 		if _walker.position.distance_to(SHOP_DOOR) < 1.5 or not _walker.is_moving():
 			cans = 0
+			_cart_scrap = {}
+			_cart_stolen = {}
 			_walker.stop()
 			_broadcast()
 		return
@@ -342,6 +363,10 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 func _end_duel(won: bool) -> void:
 	var zul := life.zul_of(_fighter)
 	if won and zul != null:
+		if cart and zul.give_cart({ "empties": {}, "scrap": _cart_scrap, "stolen": _cart_stolen }):
+			cart = false
+			_cart_scrap = {}
+			_cart_stolen = {}
 		while cans > 0 and zul.collect(&"can"):
 			cans -= 1
 	elif zul != null:
@@ -371,7 +396,7 @@ func _broadcast() -> void:
 
 
 func _message() -> Dictionary:
-	return { "a": "rival", "c": cans, "s": state }
+	return { "a": "rival", "c": cans, "s": state, "k": cart }
 
 
 func movers() -> Dictionary:
@@ -388,6 +413,7 @@ func apply(message: Dictionary) -> void:
 	match String(message.a):
 		"rival":
 			cans = int(message.c)
+			cart = bool(message.k)
 			state = int(message.s) as State
 			_npc.lying = state == State.KNOCKED
 		"duel_start":

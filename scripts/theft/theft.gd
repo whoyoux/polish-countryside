@@ -6,6 +6,7 @@ extends LifeModule
 ## - prosby: "theft" (siegam do reklamowki gracza "o"), "theft_click" (znacznik byl w "m"),
 ## - "theft": zlodziej "t" siega do reklamowki "v", zielone pole jest w "z",
 ## - "theft_end": wynik "r" (Grab.Result), "n" straconych puszek i "s" sekund spokoju dla okradanego.
+## Tak samo kradnie sie caly wozek ("k": true), razem z tym, co nie miesci sie w reklamowce.
 ## WAITING jako wynik znaczy, ze do niczego nie doszlo, na przyklad ktos wyszedl z gry.
 
 const Grab := preload("res://scripts/theft/grab.gd")
@@ -30,8 +31,10 @@ const ANIMATION_SECONDS := 1.2
 
 ## Ratowanie puszek lokalnego gracza albo null.
 var grab: Grab
+## Czy lokalny gracz broni wozka, a nie puszek.
+var cart_at_stake := false
 
-## Trwajace kradzieze: okradany -> { thief, zone, left }. Czas liczy tylko gospodarz.
+## Trwajace kradzieze: okradany -> { thief, zone, left, cart }. Czas liczy tylko gospodarz.
 var _thefts := {}
 ## Ile sekund okradany bedzie jeszcze pilnowal reklamowki.
 var _guard := {}
@@ -54,28 +57,34 @@ func candidates() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for player: Player in life.world.players():
 		var zul := life.zul_of(player.peer_id)
-		if player.is_local or zul == null or zul.is_jailed() or zul.empties_count() == 0 or life.is_busy(player.peer_id):
+		if player.is_local or zul == null or zul.is_jailed() or life.is_busy(player.peer_id):
 			continue
 		var awake := zul.can_act()
+		if zul.cart and not life.local_zul().cart:
+			found.append({ "type": "theft", "cart": true, "peer": player.peer_id, "point": life.cart.place_of(player.peer_id) + Vector3.UP * 0.6, "reach": Life.TALK_REACH, "size": 0.5 })
+		if zul.empties_count() == 0:
+			continue
 		found.append({ "type": "theft", "peer": player.peer_id, "point": player.global_position + Vector3.UP * (0.7 if awake else 0.3),
 			"reach": Life.REACH, "size": 0.4 if awake else 0.7 })
 	return found
 
 
 func hint_for(target: Dictionary) -> String:
-	var obstacle := _obstacle(life.world.local_player(), target.peer)
-	return tr(obstacle) if not obstacle.is_empty() else tr("Podkradnij puszki: %s") % _name_of(target.peer)
+	var obstacle := _obstacle(life.world.local_player(), target.peer, target.has("cart"))
+	if not obstacle.is_empty():
+		return tr(obstacle)
+	return (tr("Ukradnij wózek: %s") if target.has("cart") else tr("Podkradnij puszki: %s")) % _name_of(target.peer)
 
 
 func use_target(target: Dictionary) -> void:
-	if _obstacle(life.world.local_player(), target.peer).is_empty():
-		life.request({ "a": "theft", "o": target.peer })
+	if _obstacle(life.world.local_player(), target.peer, target.has("cart")).is_empty():
+		life.request({ "a": "theft", "o": target.peer, "k": target.has("cart") })
 
 
 ## Dlaczego nie da sie teraz krasc, jako klucz tlumaczenia. Pusty tekst, gdy sie da.
-func _obstacle(thief: Player, victim: int) -> String:
+func _obstacle(thief: Player, victim: int, cart: bool) -> String:
 	var zul := life.zul_of(thief.peer_id)
-	if zul.empties_count() >= zul.bag_capacity():
+	if not cart and zul.empties_count() >= zul.bag_capacity():
 		return zul.full_bag_note()
 	if _guard.has(victim):
 		return "Pilnuje reklamówki. Spróbuj za chwilę."
@@ -119,7 +128,7 @@ func _physics_process(delta: float) -> void:
 func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bool:
 	match String(message.a):
 		"theft":
-			_try_to_rob(peer, player, zul, int(message.get("o", 0)))
+			_try_to_rob(peer, player, zul, int(message.get("o", 0)), bool(message.get("k", false)))
 		"theft_click":
 			if _thefts.has(peer):
 				_finish(peer, Grab.judge(float(message.get("m", 1.0)), _thefts[peer].zone))
@@ -128,36 +137,45 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 	return true
 
 
-func _try_to_rob(peer: int, player: Player, zul: ZulState, victim: int) -> void:
+func _try_to_rob(peer: int, player: Player, zul: ZulState, victim: int, cart: bool) -> void:
 	var victim_zul := life.zul_of(victim)
 	var victim_player := life.world.player_of(victim)
-	if victim == peer or victim_zul == null or victim_player == null or victim_zul.is_jailed() or victim_zul.empties_count() == 0 or not zul.can_act():
+	if victim == peer or victim_zul == null or victim_player == null or victim_zul.is_jailed() or not zul.can_act():
+		return
+	if (cart and (zul.cart or not victim_zul.cart)) or (not cart and victim_zul.empties_count() == 0):
 		return
 	if life.is_busy(peer) or life.is_busy(victim) or not life.near(player, victim_player):
 		return
-	var obstacle := _obstacle(player, victim)
+	var obstacle := _obstacle(player, victim, cart)
 	if not obstacle.is_empty():
 		life.tell(peer, { "a": "note", "t": obstacle })
 	elif victim_zul.can_act():
-		life.broadcast({ "a": "theft", "t": peer, "v": victim, "z": Grab.random_zone() })
+		life.broadcast({ "a": "theft", "t": peer, "v": victim, "z": Grab.random_zone(), "k": cart })
 	else:
-		_take(peer, victim, Grab.Result.LATE, ASLEEP_SECONDS)
+		_take(peer, victim, Grab.Result.LATE, ASLEEP_SECONDS, cart)
 
 
 ## Czy Mietek moze teraz siegnac do reklamowki tego gracza.
 func can_be_robbed(victim: int) -> bool:
 	var zul := life.zul_of(victim)
-	return zul != null and not zul.is_jailed() and not zul.is_out() and zul.empties_count() > 0 and not life.is_busy(victim) and not _guard.has(victim)
+	return zul != null and not zul.is_jailed() and not zul.is_out() and (zul.empties_count() > 0 or _tempts_rival(zul)) and not life.is_busy(victim) and not _guard.has(victim)
 
 
-## Nieprzytomnemu Mietek zabiera polowe puszek, czyli tyle, ile i tak by przepadlo.
+func _tempts_rival(zul: ZulState) -> bool:
+	return zul.cart and not life.rival.cart
+
+
+## Nieprzytomnemu Mietek zabiera polowe puszek, czyli tyle, ile i tak by przepadlo. Wozek bierze chetniej
+## niz puszki, a przytomnemu tylko czasem.
 func rob_as_rival(victim: int) -> void:
 	if not can_be_robbed(victim):
 		return
-	if life.zul_of(victim).is_passed_out():
-		_take(MIETEK, victim, Grab.Result.LATE, GUARD_SECONDS)
+	var zul := life.zul_of(victim)
+	var cart := _tempts_rival(zul) and (zul.is_passed_out() or zul.empties_count() == 0 or randf() < life.rival.cart_chance)
+	if zul.is_passed_out():
+		_take(MIETEK, victim, Grab.Result.LATE, GUARD_SECONDS, cart)
 	else:
-		life.broadcast({ "a": "theft", "t": MIETEK, "v": victim, "z": Grab.random_zone() })
+		life.broadcast({ "a": "theft", "t": MIETEK, "v": victim, "z": Grab.random_zone(), "k": cart })
 
 
 func host_tick(delta: float) -> void:
@@ -174,19 +192,33 @@ func host_tick(delta: float) -> void:
 
 
 func _finish(victim: int, result: Grab.Result) -> void:
-	_take(_thefts[victim].thief, victim, result, 0.0 if result == Grab.Result.WAITING else GUARD_SECONDS)
+	_take(_thefts[victim].thief, victim, result, 0.0 if result == Grab.Result.WAITING else GUARD_SECONDS, _thefts[victim].cart)
 
 
-func _take(thief: int, victim: int, result: Grab.Result, guard: float) -> void:
+func _take(thief: int, victim: int, result: Grab.Result, guard: float, cart: bool) -> void:
 	var count := 0
 	if result == Grab.Result.EARLY or result == Grab.Result.LATE:
-		if thief == MIETEK:
+		if cart:
+			count = 1 if _move_cart(thief, life.zul_of(victim)) else 0
+		elif thief == MIETEK:
 			count = life.rival.steal_from(life.zul_of(victim), LOOT)
 		else:
 			count = life.zul_of(thief).steal_from(life.zul_of(victim), LOOT)
+		if thief != MIETEK:
 			life.send_zul(thief)
 		life.send_zul(victim)
-	life.broadcast({ "a": "theft_end", "t": thief, "v": victim, "r": result, "n": count, "s": guard })
+	life.broadcast({ "a": "theft_end", "t": thief, "v": victim, "r": result, "n": count, "s": guard, "k": cart })
+
+
+func _move_cart(thief: int, victim: ZulState) -> bool:
+	if not victim.cart or (life.rival.cart if thief == MIETEK else life.zul_of(thief).cart):
+		return false
+	victim.robbed = victim.robbed or victim.is_passed_out()
+	var cargo := victim.take_cart()
+	if thief == MIETEK:
+		life.rival.take_cart(cargo)
+		return true
+	return life.zul_of(thief).give_cart(cargo)
 
 
 # --- U wszystkich -------------------------------------------------------------
@@ -194,34 +226,35 @@ func _take(thief: int, victim: int, result: Grab.Result, guard: float) -> void:
 func sync_messages() -> Array[Dictionary]:
 	var messages: Array[Dictionary] = []
 	for victim: int in _thefts:
-		messages.append({ "a": "theft", "t": _thefts[victim].thief, "v": victim, "z": _thefts[victim].zone })
+		messages.append({ "a": "theft", "t": _thefts[victim].thief, "v": victim, "z": _thefts[victim].zone, "k": _thefts[victim].cart })
 	return messages
 
 
 func apply(message: Dictionary) -> void:
 	match String(message.a):
 		"theft":
-			_start(int(message.t), int(message.v), float(message.z))
+			_start(int(message.t), int(message.v), float(message.z), bool(message.k))
 		"theft_end":
-			_end(int(message.t), int(message.v), int(message.r) as Grab.Result, int(message.n), float(message.s))
+			_end(int(message.t), int(message.v), int(message.r) as Grab.Result, int(message.n), float(message.s), bool(message.k))
 		"night":
 			# Wszyscy zasneli, zanim cokolwiek zniknelo.
 			_thefts.clear()
 			grab = null
 
 
-func _start(thief: int, victim: int, zone: float) -> void:
-	_thefts[victim] = { "thief": thief, "zone": zone, "left": Grab.SECONDS + LAG_SECONDS }
+func _start(thief: int, victim: int, zone: float, cart: bool) -> void:
+	_thefts[victim] = { "thief": thief, "zone": zone, "left": Grab.SECONDS + LAG_SECONDS, "cart": cart }
 	_reach_out(thief)
 	if victim == Net.local_id():
 		grab = Grab.new(zone, life.local_zul().sway())
+		cart_at_stake = cart
 		_answered = false
 		warned.emit()
 	elif thief == Net.local_id():
-		life.subtitle.emit("", "Kitrasz puszki. Ani drgnij!")
+		life.subtitle.emit("", "Zwijasz wózek. Oby nie skrzypiał!" if cart else "Kitrasz puszki. Ani drgnij!")
 
 
-func _end(thief: int, victim: int, result: Grab.Result, count: int, guard: float) -> void:
+func _end(thief: int, victim: int, result: Grab.Result, count: int, guard: float, cart: bool) -> void:
 	# Nieprzytomnego okrada sie od razu, bez wczesniejszego "theft".
 	var warned_before := _thefts.erase(victim)
 	if not warned_before:
@@ -231,17 +264,23 @@ func _end(thief: int, victim: int, result: Grab.Result, count: int, guard: float
 	if victim == Net.local_id():
 		grab = null
 		if warned_before:
-			life.subtitle.emit("", _victim_text(thief, result, count))
+			life.subtitle.emit("", _victim_text(thief, result, count, cart))
 	elif thief == Net.local_id():
 		if result == Grab.Result.SAVED:
 			life.subtitle.emit("", tr("%s trzyma reklamówkę. Nic z tego.") % _name_of(victim))
+		elif count > 0 and cart:
+			life.subtitle.emit("", "Wózek jest twój! Pchaj, zanim się kapnie.")
 		elif count > 0:
 			life.subtitle.emit("", tr("Skitrane puszki: %d") % count)
 
 
 ## Kto kradl, dowiaduje sie tylko ten, kto zlapal zlodzieja za reke.
-func _victim_text(thief: int, result: Grab.Result, count: int) -> String:
+func _victim_text(thief: int, result: Grab.Result, count: int, cart: bool) -> String:
+	if cart and result != Grab.Result.SAVED:
+		return tr("Wózek odjechał! Goń złodzieja!") if count > 0 else ""
 	match result:
+		Grab.Result.SAVED when cart:
+			return tr("Łapy precz, %s! Wózek uratowany.") % _name_of(thief)
 		Grab.Result.SAVED:
 			return tr("Łapy precz, %s! Puszki uratowane.") % _name_of(thief)
 		Grab.Result.EARLY:

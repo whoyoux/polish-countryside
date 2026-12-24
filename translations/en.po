@@ -2183,3 +2183,51 @@ msgstr "Your sleeve was clean. Accept the apology."
 
 msgid "Rękaw był czysty. Trzeba przeprosić."
 msgstr "The sleeve was clean. Time to apologise."
+
+msgid "Kradzione. Lepiej nie pokazuj tego dzielnicowemu."
+msgstr "Stolen goods. Better not show them to the constable."
+
+msgid "Ukradnij wózek: %s"
+msgstr "Steal the cart: %s"
+
+msgid "Zwijasz wózek. Oby nie skrzypiał!"
+msgstr "You're nicking the cart. Hope it doesn't squeak!"
+
+msgid "Wózek jest twój! Pchaj, zanim się kapnie."
+msgstr "The cart is yours! Push before they notice."
+
+msgid "Wózek odjechał! Goń złodzieja!"
+msgstr "Your cart is gone! Chase the thief!"
+
+msgid "Łapy precz, %s! Wózek uratowany."
+msgstr "Hands off, %s! Your cart is safe."
+
+msgid "Pobij Mietka i odbij wózek"
+msgstr "Beat up Mietek and take the cart back"
+
+msgid "Stać! Ten kaloryfer ma jeszcze ciepłą wodę!"
+msgstr "Halt! That radiator still has warm water in it!"
+
+msgid "Halo! Skąd ten złom? Tylko nie mów, że z drzewa!"
+msgstr "Hey! Where's that scrap from? Don't say it grew on a tree!"
+
+msgid "Stój! Rynna sama od domu nie odchodzi!"
+msgstr "Stop! A gutter doesn't leave home by itself!"
+
+msgid "Wózek jedzie na komisariat. Jako dowód. I bo ma dobre kółka."
+msgstr "The cart goes to the station. As evidence. And because the wheels are good."
+
+msgid "Kradzione na kółkach? Konfiskuję razem z kółkami."
+msgstr "Stolen goods on wheels? Confiscated, wheels included."
+
+msgid "To zabieram. Właściciel już dzwonił. Trzy razy."
+msgstr "I'm taking this. The owner already called. Three times."
+
+msgid "Złom wraca do domu. Ty też mógłbyś."
+msgstr "The scrap goes home. So could you."
+
+msgid "Ktoś ci zwija wózek!"
+msgstr "Someone's taking your cart!"
+
+msgid "Zamknij menu i łap za wózek!"
+msgstr "Close the menu and grab your cart!"

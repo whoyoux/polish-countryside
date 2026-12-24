@@ -124,13 +124,15 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 			if index < 0 or index >= spots.size() or spots[index] == &"" or not zul.can_act() or not life.near(player, _nodes[index]):
 				return true
 			var kind := spots[index]
-			if not zul.add_scrap(kind):
+			if not zul.add_scrap(kind, house_of(index) >= 0):
 				life.tell(peer, { "a": "note", "t": "Więcej nie uniesiesz. Zanieś to do skupu przy stodole." })
 				return true
 			life.broadcast({ "a": "scrap_spot", "i": index, "k": &"" })
 			var house := house_of(index)
 			if house >= 0 and not _chases.has(house) and (lights[house] or randf() < NOTICE_CHANCE):
 				start_chase(house, peer, kind)
+			elif house >= 0:
+				life.tell(peer, { "a": "note", "t": "Kradzione. Lepiej nie pokazuj tego dzielnicowemu." })
 		"sell_scrap":
 			if zul.can_act() and life.near(player, _buyer) and zul.sell_scrap() > 0:
 				life.tell(peer, { "a": "note", "t": "Złom sprzedany. Nikt nie pyta skąd." })

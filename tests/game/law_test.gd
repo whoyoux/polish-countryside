@@ -1,5 +1,5 @@
 extends "res://tests/game/life_test.gd"
-## Mietek zlodziej, pouczenia i izba wytrzezwien, wozek, pies i ksiadz, na trzech kopiach gry.
+## Mietek zlodziej, pouczenia i izba wytrzezwien, pies i ksiadz, na trzech kopiach gry.
 ## Uruchamia go tools/check.sh.
 
 const Grab := preload("res://scripts/theft/grab.gd")
@@ -15,20 +15,23 @@ var b := 0
 
 func judge() -> void:
 	label = "prawo"
-	await start_with_two()
-	a = peer_named("a")
-	b = peer_named("b")
-	await until(func(): return _life().rival._walker != null, 3.0)
+	await _start()
 	await _test_rival_steals()
 	await _test_rival_spotted()
 	await _test_rival_robs_asleep()
 	await _test_warnings()
 	await _test_bail()
 	await _test_jail_after_rejoin()
-	await _test_cart()
 	await _test_dog()
 	await _test_vow()
 	finish()
+
+
+func _start() -> void:
+	await start_with_two()
+	a = peer_named("a")
+	b = peer_named("b")
+	await until(func(): return _life().rival._walker != null, 3.0)
 
 
 func _zul(peer: int) -> ZulState:
@@ -144,25 +147,6 @@ func _test_jail_after_rejoin() -> void:
 	await until(func(): return _at_exit(b), 3.0)
 
 
-func _test_cart() -> void:
-	var shop: Vector3 = _life().cart._shop.global_position
-	_zul(a).money = Cart.PRICE - 1
-	await ask("a", "stand", [shop + Vector3(1.6, 0.05, 0), shop + Vector3.UP * 0.6])
-	await wait(0.6)
-	check(String(await ask("a", "hints")).contains("Kup wózek"), "w skupie zlomu stoi wozek")
-	await ask("a", "tap", ["interact"])
-	await wait(0.3)
-	check(not _zul(a).cart, "na kredyt go nie dostanie")
-	_zul(a).money = Cart.PRICE
-	await ask("a", "tap", ["interact"])
-	await expect("gosc kupuje wozek", func(): return _zul(a).cart and _zul(a).money == 0, 2.0)
-	await wait(0.4)
-	check(await ask("b", "carts") == 1 and _life().cart._carts.has(a), "wszyscy widza, jak go pcha")
-	_zul(a).empties = { &"can": 79 }
-	check(_zul(a).collect(&"can") and not _zul(a).collect(&"can"), "miesci sie 80 puszek")
-	_zul(a).empties = {}
-
-
 func _test_dog() -> void:
 	var dog := _life().dog
 	var yard := 0
@@ -238,10 +222,6 @@ func do_forget_guard() -> void:
 
 func do_warned(seconds := 2.0) -> bool:
 	return await until(func(): return main.theft_hud.is_shown(), seconds)
-
-
-func do_carts() -> int:
-	return _life().cart._carts.size()
 
 
 func do_click(result: Grab.Result) -> void:

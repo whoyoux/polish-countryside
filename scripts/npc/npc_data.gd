@@ -81,6 +81,19 @@ const PEOPLE := {
 				"Stać! Obaj! A, to jeden.",
 				"Proszę się zatrzymać! Domek też niech się zatrzyma!",
 			],
+			"shout_stolen": [
+				"Stać! Ten kaloryfer ma jeszcze ciepłą wodę!",
+				"Halo! Skąd ten złom? Tylko nie mów, że z drzewa!",
+				"Stój! Rynna sama od domu nie odchodzi!",
+			],
+			"took_cart": [
+				"Wózek jedzie na komisariat. Jako dowód. I bo ma dobre kółka.",
+				"Kradzione na kółkach? Konfiskuję razem z kółkami.",
+			],
+			"took_scrap": [
+				"To zabieram. Właściciel już dzwonił. Trzy razy.",
+				"Złom wraca do domu. Ty też mógłbyś.",
+			],
 			"lost": [
 				"Uff... Sekunda... Buty służbowe obcierają.",
 				"Wsiąkł. W notesie napiszę, że to był dzik.",

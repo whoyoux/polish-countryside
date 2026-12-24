@@ -23,7 +23,7 @@ const NOTICE_FAR := 2.0
 
 
 static func offends(zul: ZulState, drinking: bool) -> bool:
-	return zul.can_act() and (drinking or zul.promile >= TOO_DRUNK)
+	return zul.can_act() and (drinking or zul.promile >= TOO_DRUNK or not zul.stolen_scrap.is_empty())
 
 
 ## Czy glowa gracza jest w zasiegu i kacie wzroku. yaw jak u postaci: 0 to +Z.

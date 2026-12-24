@@ -25,6 +25,7 @@ func _init() -> void:
 	_test_scrap()
 	_test_duel()
 	_test_cart()
+	_test_cart_moves()
 	_test_jail()
 	_test_vow()
 	print("zul_state: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
@@ -55,6 +56,26 @@ func _test_cart() -> void:
 	_check(copy.cart, "the cart is copied")
 	zul.reset()
 	_check(not zul.cart and zul.bag_capacity() == 20, "a new start is without the cart")
+
+
+func _test_cart_moves() -> void:
+	var victim := ZulState.new()
+	var thief := ZulState.new()
+	victim.cart = true
+	victim.empties = {&"can": 70}
+	victim.add_scrap(&"radiator", true)
+	victim.add_scrap(&"radiator", true)
+	victim.add_scrap(&"pipe")
+	var weight := victim.scrap_weight()
+	thief.empties = {&"can": 20}
+	_check(thief.give_cart(victim.take_cart()), "the cart changes hands")
+	_check(victim.empties_count() == 20 and thief.empties_count() == 70, "the bag stays, the rest goes with the cart")
+	_check(victim.scrap_weight() <= ZulState.SCRAP_CAPACITY and victim.scrap_weight() + thief.scrap_weight() == weight, "no scrap is lost or made")
+	_check(thief.stolen_scrap.size() > 0, "stolen scrap stays stolen")
+	_check(victim.take_cart().is_empty() and not thief.give_cart({"empties": {}, "scrap": {}, "stolen": {}}), "one cart each")
+	thief.add_scrap(&"pot")
+	_check(thief.confiscate() and not thief.cart and thief.stolen_scrap.is_empty() and thief.scrap == {&"pot": 1}, "the officer takes only what is stolen and the cart")
+	_check(not victim.confiscate() or victim.stolen_scrap.is_empty(), "nothing stolen is left")
 
 
 func _test_jail() -> void:

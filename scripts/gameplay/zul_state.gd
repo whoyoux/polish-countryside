@@ -65,6 +65,8 @@ var products := {}
 var flask_halves := 0
 ## Zlom na plecach: rodzaj -> liczba.
 var scrap := {}
+## Ktora czesc zlomu jest skradziona z posesji: rodzaj -> liczba.
+var stolen_scrap := {}
 var cart := false
 ## Pouczenia z tego dnia.
 var warnings := 0
@@ -89,6 +91,7 @@ func reset() -> void:
 	products = {}
 	flask_halves = 0
 	scrap = {}
+	stolen_scrap = {}
 	cart = false
 	warnings = 0
 	jail_left = 0.0
@@ -400,20 +403,67 @@ func scrap_value() -> int:
 	return total
 
 
-func add_scrap(kind: StringName) -> bool:
+func add_scrap(kind: StringName, stolen := false) -> bool:
 	if not can_act() or not Catalog.SCRAP.has(kind) or scrap_weight() + Catalog.SCRAP[kind]["kg"] > scrap_capacity():
 		return false
 	scrap[kind] = scrap.get(kind, 0) + 1
+	if stolen:
+		stolen_scrap[kind] = stolen_scrap.get(kind, 0) + 1
 	changed.emit()
 	return true
 
 
+## Najpierw znika skradziony.
 func remove_scrap(kind: StringName) -> void:
 	if scrap.get(kind, 0) > 0:
-		scrap[kind] -= 1
-		if scrap[kind] == 0:
-			scrap.erase(kind)
+		_less(scrap, kind)
+		if stolen_scrap.has(kind):
+			_less(stolen_scrap, kind)
 		changed.emit()
+
+
+static func _less(bag: Dictionary, kind: StringName) -> void:
+	bag[kind] -= 1
+	if bag[kind] == 0:
+		bag.erase(kind)
+
+
+## Oddaje wozek razem z tym, co nie miesci sie w reklamowce i na plecach. Ladunek dla give_cart()
+## albo pusty slownik, gdy gracz nie ma wozka.
+func take_cart() -> Dictionary:
+	if not cart:
+		return {}
+	cart = false
+	var cargo := { "empties": remove_empties(maxi(empties_count() - bag_capacity(), 0)), "scrap": {}, "stolen": {} }
+	while scrap_weight() > scrap_capacity():
+		# Kradziony jedzie z wozkiem w pierwszej kolejnosci.
+		var kind: StringName = (scrap if stolen_scrap.is_empty() else stolen_scrap).keys()[0]
+		if stolen_scrap.has(kind):
+			cargo.stolen[kind] = cargo.stolen.get(kind, 0) + 1
+		cargo.scrap[kind] = cargo.scrap.get(kind, 0) + 1
+		remove_scrap(kind)
+	changed.emit()
+	return cargo
+
+
+## Bierze wozek z ladunkiem. Nadmiar zawsze sie miesci: wozek ma miejsca tyle, co plecy i ten nadmiar razem.
+func give_cart(cargo: Dictionary) -> bool:
+	if cart or cargo.is_empty():
+		return false
+	cart = true
+	for pair: Array in [[empties, cargo.empties], [scrap, cargo.scrap], [stolen_scrap, cargo.stolen]]:
+		for kind: StringName in pair[1]:
+			pair[0][kind] = pair[0].get(kind, 0) + pair[1][kind]
+	changed.emit()
+	return true
+
+
+## Dzielnicowy zabiera skradziony zlom, a z nim wozek z nadmiarem. Zwraca true, gdy przepadl tez wozek.
+func confiscate() -> bool:
+	for kind: StringName in stolen_scrap.keys():
+		while stolen_scrap.has(kind):
+			remove_scrap(kind)
+	return not take_cart().is_empty()
 
 
 func sell_scrap() -> int:
@@ -421,6 +471,7 @@ func sell_scrap() -> int:
 		return 0
 	var earned := scrap_value()
 	scrap.clear()
+	stolen_scrap.clear()
 	add_money(earned)
 	return earned
 
@@ -450,6 +501,7 @@ func to_dict() -> Dictionary:
 		"products": products.duplicate(),
 		"flask_halves": flask_halves,
 		"scrap": scrap.duplicate(),
+		"stolen_scrap": stolen_scrap.duplicate(),
 		"cart": cart,
 		"warnings": warnings,
 		"jail_left": jail_left,
@@ -471,6 +523,7 @@ func from_dict(data: Dictionary) -> void:
 	products = data["products"].duplicate()
 	flask_halves = data["flask_halves"]
 	scrap = data["scrap"].duplicate()
+	stolen_scrap = data["stolen_scrap"].duplicate()
 	cart = data["cart"]
 	warnings = data["warnings"]
 	jail_left = data["jail_left"]

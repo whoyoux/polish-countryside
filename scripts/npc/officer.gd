@@ -1,8 +1,9 @@
 class_name Officer
 extends LifeModule
-## Dzielnicowy Palka: obchodzi wies stala trasa i lapie za picie na widoku i za bycie zbyt pijanym.
+## Dzielnicowy Palka: obchodzi wies stala trasa i lapie za picie na widoku, za bycie zbyt pijanym i za kradziony zlom.
 ## Najpierw sie przyglada, potem krzyczy i daje chwile na ucieczke, a potem goni wolniej, niz gracz
 ## sprintuje. Za picie jest mandat (bez grosza: pouczenie), a za zygzaki pouczenie z komisariatu (Station).
+## Skradziony zlom konfiskuje razem z wozkiem i na tym poprzestaje.
 ## Kto zniknie mu z oczu, tego szuka tam, gdzie go ostatnio widzial. Zasady wzroku sa w OfficerRules.
 ## Wiadomosc: "officer" (stan "s", gracz "t"). Liczy wszystko gospodarz.
 
@@ -188,7 +189,8 @@ func _watch(delta: float) -> void:
 		_notice.clear()
 		_set_state(State.SHOUT, suspect, SHOUT_SECONDS)
 		_for_drinking = _drinking.has(suspect)
-		_says("shout_drinking" if _drinking.has(suspect) else "shout_drunk")
+		var stolen := not life.zul_of(suspect).stolen_scrap.is_empty()
+		_says("shout_drinking" if _for_drinking else ("shout_stolen" if stolen else "shout_drunk"))
 	elif target != suspect:
 		_set_state(State.LOOK, suspect)
 		life.tell(suspect, { "a": "note", "t": "Dzielnicowy się na ciebie gapi. Znikaj, póki czas!" })
@@ -216,6 +218,12 @@ func _chase(delta: float) -> void:
 
 func _catch() -> void:
 	_calm[target] = CALM_AFTER_TICKET
+	var zul := life.zul_of(target)
+	if not zul.stolen_scrap.is_empty():
+		_says("took_cart" if zul.confiscate() else "took_scrap")
+		life.send_zul(target)
+		_set_state(State.TICKET, target, TICKET_SECONDS)
+		return
 	var paid := life.charge_fine(target) if _for_drinking else 0
 	if paid > 0:
 		_says("fine")

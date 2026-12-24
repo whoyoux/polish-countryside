@@ -14,6 +14,7 @@ var _root: PanelContainer
 var _bar: TimingBar
 var _key: Control
 var _hint: Label
+var _title: Label
 
 
 func _ready() -> void:
@@ -35,6 +36,7 @@ func _ready() -> void:
 	title.uppercase = true
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	_title = title
 	_bar = TimingBar.new(Grab.ZONE)
 	_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_bar)
@@ -56,6 +58,7 @@ func is_shown() -> bool:
 func _process(_delta: float) -> void:
 	var grab: Grab = life.theft.grab if is_instance_valid(life) else null
 	if grab != null and not _root.visible:
+		_title.text = "Ktoś ci zwija wózek!" if life.theft.cart_at_stake else "Ktoś ci kitra puszki!"
 		UiKit.pop_in(_root, 0.0, Vector2(1.5, 1.5))
 	_root.visible = grab != null
 	if grab == null:
@@ -71,4 +74,4 @@ func _process(_delta: float) -> void:
 	if outcome != 0:
 		_hint.text = "Uratowane!" if outcome > 0 else "Pudło!"
 	else:
-		_hint.text = "Zamknij menu i łap za reklamówkę!" if Player.menu_open else "Łap, gdy na zielonym"
+		_hint.text = ("Zamknij menu i łap za wózek!" if life.theft.cart_at_stake else "Zamknij menu i łap za reklamówkę!") if Player.menu_open else "Łap, gdy na zielonym"

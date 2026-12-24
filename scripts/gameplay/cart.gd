@@ -2,6 +2,7 @@ class_name Cart
 extends LifeModule
 ## Wozek jak ze sklepu, do kupienia w skupie zlomu. Miesci sie w nim duzo wiecej puszek i zlomu
 ## (pojemnosci sa w ZulState). Tutaj jest zakup (prosba "cart") i wozek, ktory gracz pcha przed soba.
+## Wozek mozna stracic: kradnie go inny gracz albo Mietek (Theft), a dzielnicowy konfiskuje (Officer).
 
 const B := preload("res://scripts/village/builder.gd")
 
@@ -63,7 +64,10 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 # --- Wozek przed graczem ------------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	_update_rival()
 	for peer: int in _carts.keys():
+		if peer == Theft.MIETEK:
+			continue
 		if life.world.player_of(peer) == null or not _pushes(peer):
 			(_carts[peer] as Node).queue_free()
 			_carts.erase(peer)
@@ -81,6 +85,33 @@ func _process(_delta: float) -> void:
 			cart.global_transform = Transform3D(turn, player.get_global_transform_interpolated().origin + turn * Vector3(0, 0, -AHEAD))
 		(cart.get_node("Cans") as Node3D).visible = zul.empties_count() > ZulState.BAG_CAPACITY / 2.0
 		(cart.get_node("Scrap") as Node3D).visible = zul.scrap_weight() > 0
+
+
+## Mietek z ukradzionym wozkiem. Pobity lezy, a wozek stoi obok.
+func _update_rival() -> void:
+	var rival := life.rival
+	if not rival.cart:
+		if _carts.has(Theft.MIETEK):
+			(_carts[Theft.MIETEK] as Node).queue_free()
+			_carts.erase(Theft.MIETEK)
+		return
+	if not _carts.has(Theft.MIETEK):
+		_carts[Theft.MIETEK] = make_model()
+		add_child(_carts[Theft.MIETEK])
+	var cart: Node3D = _carts[Theft.MIETEK]
+	var body := rival.npc_body()
+	if not body.lying:
+		# Postacie maja przod w +Z, a wozek w -Z.
+		var turn := Basis(Vector3.UP, body.rotation.y + PI)
+		cart.global_transform = Transform3D(turn, body.global_position + turn * Vector3(0, 0, -AHEAD))
+	(cart.get_node("Cans") as Node3D).visible = rival.cans > 0
+
+
+## Gdzie stoi wozek tego gracza.
+func place_of(peer: int) -> Vector3:
+	if _carts.has(peer):
+		return (_carts[peer] as Node3D).global_position
+	return life.world.player_of(peer).global_position
 
 
 ## Do celi wozka nie wpuszczaja.
