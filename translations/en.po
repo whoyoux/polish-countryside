@@ -3713,3 +3713,87 @@ msgstr "He's out! Your mate is free, leg it!"
 
 msgid "Dzielnicowy wszystko widział. Będzie wam raźniej."
 msgstr "The constable saw everything. At least you'll have company."
+
+msgid "Pomaluj gminny płot"
+msgstr "Paint the parish fence"
+
+msgid "Malowanie płotu"
+msgstr "Fence painting"
+
+msgid "Skoś gminną łąkę"
+msgstr "Mow the parish meadow"
+
+msgid "Koszenie łąki"
+msgstr "Meadow mowing"
+
+msgid "Koś"
+msgstr "Mow"
+
+msgid "Maluj"
+msgstr "Paint"
+
+msgid "Przerzuć gnój na przyczepę"
+msgstr "Fork the manure onto the trailer"
+
+msgid "Przerzuć gnój"
+msgstr "Fork the manure"
+
+msgid "Przerzucanie gnoju"
+msgstr "Manure forking"
+
+msgid "Płot przy łące ma być zielony. Płacę za sztachetę, nie za trawnik na zielono."
+msgstr "The fence by the meadow must be green. I pay for pickets, the lawn is green already."
+
+msgid "Łąka gminna zarosła, radni się w niej gubią. Kosić równo!"
+msgstr "The parish meadow is overgrown, councillors get lost in it. Mow it evenly!"
+
+msgid "Gnój na przyczepę. Na przyczepę, mówię, nie obok. Bierz widły i nie oddychaj."
+msgstr "Manure onto the trailer. Onto it, I say, not next to it. Grab a fork and don't breathe."
+
+msgid "Jeszcze nieskończone. Widzę z okna. Okna też są do umycia."
+msgstr "Not finished yet. I can see it from my window. The windows need washing too."
+
+msgid "Elegancko! Zrobię zdjęcie i powiem, że to z funduszy unijnych."
+msgstr "Elegant! I'll take a photo and say EU funds paid for it."
+
+msgid "Ujdzie. Jak na gminę, to nawet za dobrze."
+msgstr "It'll do. For this parish it's even too good."
+
+msgid "To jest robota? Kura Grażyna zrobiłaby to lepiej. Macie na otarcie łez."
+msgstr "You call this work? Grażyna the hen would do better. Here, something to dry your tears."
+
+msgid "Na dziś wszystko rozdane. Jutro płot znowu się złuszczy, spokojna głowa."
+msgstr "Everything's taken for today. The fence will peel again tomorrow, don't you worry."
+
+msgid "Rozlicz robotę u sołtysa (jakość %d%%)"
+msgstr "Settle the job with the village head (quality %d%%)"
+
+msgid "Zapytaj o robotę"
+msgstr "Ask about the job"
+
+msgid "Na dziś brak robót"
+msgstr "No more work today"
+
+msgid "Weź robotę: %s"
+msgstr "Take the job: %s"
+
+msgid "Robota skończona. Po zapłatę do tablicy sołtysa, chyba że chcecie coś poprawić."
+msgstr "Job finished. Get paid at the village head's board, unless you want to touch something up."
+
+msgid "Jakość %d%%, twoja działka: %s."
+msgstr "Quality %d%%, your share: %s."
+
+msgid "ROBOTY U SOŁTYSA"
+msgstr "VILLAGE HEAD'S JOBS"
+
+msgid "Popraw po fachowcu"
+msgstr "Fix the expert's work"
+
+msgid "do %s dla ekipy"
+msgstr "up to %s for the crew"
+
+msgid "Robota u sołtysa"
+msgstr "Village head's job"
+
+msgid "Zrobione: %d z %d"
+msgstr "Done: %d of %d"

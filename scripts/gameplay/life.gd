@@ -93,6 +93,7 @@ var bells: Bells
 var wardrobe: Wardrobe
 var night_shift: NightShift
 var tractor: Tractor
+var odd_jobs: OddJobs
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -167,6 +168,7 @@ func _ready() -> void:
 	wardrobe = _add_module(Wardrobe.new(), "Wardrobe")
 	night_shift = _add_module(NightShift.new(), "NightShift")
 	tractor = _add_module(Tractor.new(), "Tractor")
+	odd_jobs = _add_module(OddJobs.new(), "OddJobs")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)

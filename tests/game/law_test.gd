@@ -140,6 +140,8 @@ func _test_window() -> void:
 	var officer := _life().officer
 	var under: Vector3 = station._cell.global_transform * Station.UNDER_WINDOW + Vector3.UP * 0.05
 	var window: Vector3 = station._cell.global_transform * Station.WINDOW
+	var path := _life().nav.path(Vector3(0, 0, 1), Vector3(under.x, 0, under.z))
+	check(not path.is_empty() and path[-1].distance_to(Vector3(under.x, 0, under.z)) < 1.0, "pod okienko celi da sie dojsc z drogi")
 	officer._walker.position = Vector3(-56, 0, 0)
 	station.lock_up(a)
 	await expect("zamkniety czeka na kumpli", func(): return _in_cell(a), 2.0)

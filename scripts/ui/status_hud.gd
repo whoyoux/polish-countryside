@@ -21,6 +21,12 @@ var _vow_text: Label
 var _shift: Control
 var _shift_time: Label
 var _shift_text: Label
+var _odd: Control
+var _odd_level: Label
+var _odd_text: Label
+## Pasek przy fuchach soltysa.
+var _work: Control
+var _work_bar: TimingBar
 var _seen := 0
 ## Kartki z lewej strony, jedna pod druga. Dopisuje sie tu FirstSteps.
 var column: VBoxContainer
@@ -39,6 +45,8 @@ func _ready() -> void:
 	_build_warnings()
 	_build_vow()
 	_build_shift()
+	_build_odd()
+	_build_work_bar()
 	_build_jail()
 
 
@@ -90,6 +98,34 @@ func _build_shift() -> void:
 	row.add_child(_shift_text)
 
 
+## Fucha u soltysa: jaka, ile juz zrobione i jak dobrze.
+func _build_odd() -> void:
+	_odd = UiKit.sheet(UiKit.paper(UiKit.WHITE, [14, 8, 14, 10]))
+	_odd.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_odd)
+	var box := UiKit.vbox(5)
+	_odd.add_child(box)
+	box.add_child(UiKit.label("Robota u sołtysa", 15, UiKit.BLACK, true))
+	var row := UiKit.hbox(10)
+	box.add_child(row)
+	_odd_level = UiKit.head_name("", 40, UiKit.RED, false, 1.0)
+	row.add_child(_odd_level)
+	_odd_text = UiKit.name_label("", 16, UiKit.BLACK)
+	row.add_child(_odd_text)
+
+
+func _build_work_bar() -> void:
+	_work = UiKit.sheet(UiKit.paper(UiKit.WHITE, [14, 16]))
+	_work.set_anchors_preset(Control.PRESET_CENTER)
+	_work.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_work.offset_top = 130.0
+	_work.offset_bottom = 130.0
+	_work.scale = Vector2(0.6, 0.6)
+	_content.add_child(_work)
+	_work_bar = TimingBar.new(OddJobs.ZONE)
+	_work.add_child(_work_bar)
+
+
 func _build_jail() -> void:
 	_jail = UiKit.sheet(UiKit.paper(UiKit.BLACK, [20, 7]))
 	_jail.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -118,6 +154,16 @@ func _process(_delta: float) -> void:
 	_shift.visible = shift.phase == NightShift.Phase.ON and shift.crew.has(Net.local_id())
 	_shift_time.text = _time(shift.left)
 	_shift_text.text = "%s\n%s" % [tr("Do podziału: %s") % Catalog.format_money(shift.pot), tr("Zostało sztuk: %d") % shift.things.size()]
+	var odd := life.odd_jobs
+	_odd.visible = odd.active != &""
+	if _odd.visible:
+		var done := odd.steps_done(odd.active)
+		_odd_level.text = "%d%%" % roundi(odd.average(odd.active) * 100.0) if done > 0 else "–"
+		_odd_text.text = "%s\n%s" % [tr(OddJobs.JOBS[odd.active]["short"]), tr("Zrobione: %d z %d") % [done, OddJobs.JOBS[odd.active]["steps"]]]
+	_work.visible = odd.shows_bar()
+	if _work.visible:
+		_work.pivot_offset = _work.size / 2.0
+		_work_bar.show_state(odd.marker, 0.5, 0 if not odd.is_working() else (1 if OddJobs.quality_at(odd.marker) >= OddJobs.GOOD else -1))
 	_vow.visible = zul.vow_pay > 0
 	_vow_time.visible = zul.vow_is_kept() or zul.promile <= 0.0
 	_vow_time.text = Catalog.format_money(zul.vow_pay) if zul.vow_is_kept() else _time(zul.vow_left)
