@@ -283,6 +283,10 @@ func _message() -> Dictionary:
 
 # --- U wszystkich --------------------------------------------------------------------------------
 
+func saved() -> Dictionary:
+	return _message()
+
+
 func sync_messages() -> Array[Dictionary]:
 	return [_message()]
 

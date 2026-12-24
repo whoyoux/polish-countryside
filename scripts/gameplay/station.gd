@@ -28,6 +28,10 @@ const LINES := {
 		"Wolny. Proszę nas ocenić, pięć gwiazdek mile widziane.",
 		"Do widzenia. Znaczy, oby nie.",
 	],
+	&"asleep": [
+		"Hotel pod chmurką zamknięty. Dobę dokończy pan u nas.",
+		"Leżał na widoku, to zabrałem. Rower też bym zabrał.",
+	],
 	&"window": [
 		"Wyciąganie osadzonych oknem? To proszę wejść drzwiami. Do środka!",
 		"Kumpel chce na zewnątrz, a panowie do środka. Da się załatwić.",

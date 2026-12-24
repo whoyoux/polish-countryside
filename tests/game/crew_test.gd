@@ -10,6 +10,7 @@ func judge() -> void:
 	await _start_with_one()
 	await _test_den()
 	await _test_haul()
+	await _test_barrow()
 	await _test_heist()
 	await _test_wardrobe()
 	finish()
@@ -89,6 +90,81 @@ func _test_haul() -> void:
 	await wait(0.4)
 	check(den.is_inside(rider.global_position) and _zul().empties_count() == 10, "na miejscu i z calym dobytkiem")
 	_mine().cart = false
+
+
+func _test_barrow() -> void:
+	var life := _life()
+	var barrow := life.barrow
+	check(not barrow.exists, "bez szczescia na zlomowisku nie ma taczki")
+	barrow._send(true, false, 0, Barrow.YARD, Barrow.YARD_YAW)
+	_mine().promile = 1.0
+	_mine().cart = false
+	life.officer._calm = { a: 600.0, 1: 600.0 }
+	await do_stand(Barrow.YARD + Vector3(1.3, 0.05, 1.3), Barrow.YARD + Vector3.UP * 0.5)
+	check(do_seen_hints().contains("Zwiń taczkę"), "taczke ze zlomowiska da sie zwinac")
+	await do_tap("interact")
+	await expect("i jest kradziona", func(): return barrow.is_hot(1), 2.0)
+	var start := Vector3(-14, 0.05, 45)
+	_zul().empties = { &"can": 10 }
+	_zul().promile = 1.0
+	_zul().blackout_left = 6.0
+	life.send_zul(a)
+	await ask("a", "stand", [start, start + Vector3(0, 1, -5)])
+	await do_stand(start + Vector3(0, 0, 2.4), start + Vector3.UP * 0.95)
+	check(do_seen_hints().contains("Załaduj na taczkę: a"), "lezacego da sie na nia zaladowac")
+	await do_tap("interact")
+	await expect("i jedzie", func(): return life.haul.rides.get(a, 0) == 1, 2.0)
+	await do_walk(0.0, 0.8)
+	await wait(0.4)
+	var rider := main.world.player_of(a) as Player
+	check(rider.global_position.distance_to(barrow.place_of(1)) < 1.6, "razem z taczka")
+	var there: Vector3 = await ask("a", "barrow_at")
+	check(there.distance_to(barrow.place_of(1)) < 0.5, "pasazer widzi ja w tym samym miejscu")
+	var at := life.den._center.global_position
+	await do_stand(at + Vector3(0, 0.05, 0.6), at + Vector3(0, 1.6, -6))
+	await wait(0.4)
+	life.request({ "a": "haul_drop" })
+	await expect("w melinie sie budzi", func(): return not _zul().is_passed_out(), 6.0)
+	await wait(0.4)
+	check(life.den.is_inside(rider.global_position) and _zul().empties_count() == 10, "z calym dobytkiem")
+	life.request({ "a": "barrow_put" })
+	check(barrow.holder == 0 and life.den.is_inside(barrow.at), "a taczka zostaje w melinie")
+	await _test_sleeper()
+	life.officer._calm.erase(1)
+	life.request({ "a": "barrow_take" })
+	await do_stand(Vector3(34, 0.05, 0), Vector3(30, 1, 0))
+	barrow._send(true, true, 1, barrow.at, 0.0)
+	_mine().promile = 1.0
+	life.officer._walker.stop()
+	life.officer._walker.position = Vector3(30, 0, 0)
+	life.officer._walker.yaw = PI / 2.0
+	await expect("dzielnicowy zabiera kradziona taczke", func(): return not barrow.exists, 8.0)
+	life.officer._calm = { a: 600.0, 1: 600.0 }
+	await until(func(): return life.officer.state == Officer.State.PATROL, 8.0)
+
+
+## Nieprzytomnego na widoku dzielnicowy zabiera do izby.
+func _test_sleeper() -> void:
+	var life := _life()
+	await until(func(): return life.officer.state == Officer.State.PATROL, 5.0)
+	_zul().promile = 1.0
+	_zul().blackout_left = 14.0
+	life.send_zul(a)
+	await ask("a", "stand", [Vector3(26, 0.05, 0), Vector3(30, 1, 0)])
+	life.officer._walker.stop()
+	life.officer._walker.position = Vector3(31, 0, 0)
+	life.officer._walker.yaw = -PI / 2.0
+	life.officer._left = 2.0
+	life.officer._look_yaw = -PI / 2.0
+	life.officer._calm.erase(a)
+	await expect("a lezacego na drodze zabiera do izby", func(): return _zul().is_jailed(), 8.0)
+	_zul().jail_left = 0.1
+	await until(func(): return not _zul().is_jailed(), 3.0)
+	life.officer._calm = { a: 600.0, 1: 600.0 }
+
+
+func do_barrow_at() -> Vector3:
+	return _life().barrow.place_of(1)
 
 
 func _test_heist() -> void:

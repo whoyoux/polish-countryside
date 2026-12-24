@@ -1,6 +1,6 @@
 class_name Haul
 extends LifeModule
-## Podwozka: nieprzytomnego kumpla wklada sie do wozka i wiezie, dokad sie chce. Budzi sie tam, gdzie go
+## Podwozka: nieprzytomnego kumpla wklada sie do wozka albo na taczke (Barrow) i wiezie, dokad sie chce. Budzi sie tam, gdzie go
 ## wylozono, a nie w losowym rowie, a w melinie nie traci tez puszek i ma mniejszego kaca.
 ## Wiadomosci: prosby "haul" (gracz "o") i "haul_drop", stan "haul" (kto "v" jedzie u kogo "c", 0 = nikt).
 
@@ -10,6 +10,7 @@ const RIDE_SECONDS := 120.0
 const HOLD_BLACKOUT := 3.0
 const DEN_RELIEF := 25.0
 const SEAT := Vector3(0, 0.75, 0)
+const BARROW_SEAT := Vector3(0, 0.5, 0)
 
 ## Pasazer -> wozacy.
 var rides := {}
@@ -25,6 +26,16 @@ func rider_of(carrier: int) -> int:
 	return 0
 
 
+## Wozek albo taczka, ktora ten gracz trzyma.
+func _has_wheels(peer: int) -> bool:
+	var zul := life.zul_of(peer)
+	return zul != null and (zul.cart or life.barrow.holder == peer)
+
+
+func wheels_of(peer: int) -> Vector3:
+	return life.cart.place_of(peer) if life.zul_of(peer).cart else life.barrow.place_of(peer)
+
+
 func _ready() -> void:
 	# Po graczu i Life, zeby pasazer nie zostawal w tyle.
 	process_physics_priority = 12
@@ -33,10 +44,10 @@ func _ready() -> void:
 func candidates() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var me := Net.local_id()
-	if not life.local_zul().cart:
+	if not _has_wheels(me):
 		return found
 	if rider_of(me) != 0:
-		found.append({ "type": "haul_drop", "peer": 0, "point": life.cart.place_of(me) + Vector3.UP * 0.8, "reach": REACH, "size": 0.9 })
+		found.append({ "type": "haul_drop", "peer": 0, "point": wheels_of(me) + Vector3.UP * 0.8, "reach": REACH, "size": 0.9 })
 		return found
 	for player: Player in life.world.players():
 		var zul := life.zul_of(player.peer_id)
@@ -48,8 +59,8 @@ func candidates() -> Array[Dictionary]:
 
 func hint_for(target: Dictionary) -> String:
 	if target.type == "haul_drop":
-		return tr("Wyłóż kumpla z wózka")
-	return tr("Wrzuć do wózka: %s") % String(Net.players.get(target.peer, {}).get("name", ""))
+		return tr("Wyłóż kumpla z wózka") if life.local_zul().cart else tr("Wyładuj kumpla z taczki")
+	return (tr("Wrzuć do wózka: %s") if life.local_zul().cart else tr("Załaduj na taczkę: %s")) % String(Net.players.get(target.peer, {}).get("name", ""))
 
 
 func use_target(target: Dictionary) -> void:
@@ -62,13 +73,13 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 			var victim := int(message.get("o", 0))
 			var friend := life.zul_of(victim)
 			var body := life.world.player_of(victim)
-			if victim == peer or friend == null or body == null or not friend.is_passed_out() or not zul.cart or not zul.can_act():
+			if victim == peer or friend == null or body == null or not friend.is_passed_out() or not _has_wheels(peer) or not zul.can_act():
 				return true
 			if rides.has(victim) or rider_of(peer) != 0 or not life.near(player, body):
 				return true
 			_left[victim] = RIDE_SECONDS
 			life.broadcast({ "a": "haul", "v": victim, "c": peer })
-			life.tell(peer, { "a": "note", "t": "Kumpel w wózku. Do meliny z nim, tam nic nie zginie." })
+			life.tell(peer, { "a": "note", "t": "Kumpel w wózku. Do meliny z nim, tam nic nie zginie." if zul.cart else "Kumpel na taczce. Do meliny z nim, zanim zobaczy was dzielnicowy!" })
 		"haul_drop":
 			var rider := rider_of(peer)
 			if rider != 0:
@@ -111,7 +122,7 @@ func host_tick(delta: float) -> void:
 		_left[victim] = float(_left.get(victim, RIDE_SECONDS)) - delta
 		if zul == null or not zul.is_passed_out() or life.world.player_of(victim) == null:
 			life.broadcast({ "a": "haul", "v": victim, "c": 0 })
-		elif carrier == null or not carrier.cart or not carrier.can_act() or life.world.player_of(rides[victim]) == null or _left[victim] <= 0.0:
+		elif carrier == null or not _has_wheels(rides[victim]) or not carrier.can_act() or life.world.player_of(rides[victim]) == null or _left[victim] <= 0.0:
 			_drop(victim)
 		else:
 			zul.blackout_left = maxf(zul.blackout_left, HOLD_BLACKOUT)
@@ -154,4 +165,4 @@ func _physics_process(_delta: float) -> void:
 	if player == null or not rides.has(Net.local_id()):
 		return
 	player.velocity = Vector3.ZERO
-	player.position = life.cart.place_of(rides[Net.local_id()]) + SEAT
+	player.position = wheels_of(rides[Net.local_id()]) + (SEAT if life.zul_of(rides[Net.local_id()]).cart else BARROW_SEAT)

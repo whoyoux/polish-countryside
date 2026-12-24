@@ -76,8 +76,9 @@ func _process(delta: float) -> void:
 			_carts.erase(peer)
 			_pushed.erase(peer)
 	for player: Player in life.world.players():
-		player.pushing = _pushes(player.peer_id)
-		if not player.pushing:
+		var pushes := _pushes(player.peer_id)
+		player.pushing = pushes or life.barrow.holder == player.peer_id
+		if not pushes:
 			continue
 		if not _carts.has(player.peer_id):
 			_carts[player.peer_id] = make_model()

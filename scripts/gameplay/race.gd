@@ -192,6 +192,15 @@ func _send(new_phase: Phase, who: Array) -> void:
 
 # --- U wszystkich ---------------------------------------------------------------------------
 
+## Zostaje rekord wsi.
+func saved() -> Dictionary:
+	return { "record": record }
+
+
+func restore(data: Dictionary) -> void:
+	record = float(data.record)
+
+
 func sync_messages() -> Array[Dictionary]:
 	return [{ "a": "race", "s": phase, "r": Array(racers), "t": _left, "b": record }]
 

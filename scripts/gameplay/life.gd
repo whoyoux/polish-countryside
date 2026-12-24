@@ -26,6 +26,9 @@ signal shop_said(text: String)
 ## Lokalny gracz zaplacil mandat (w groszach).
 signal fined(amount: int)
 
+## Gospodarz zapisuje gre rano, przy wyjsciu i co tyle sekund, gdyby cos sie wylozylo.
+const SAVE_SECONDS := 60.0
+
 const EMPTY_NAMES := {
 	&"can": "puszkę",
 	&"crushed_can": "zgniecioną puszkę",
@@ -98,6 +101,7 @@ var night_shift: NightShift
 var tractor: Tractor
 var odd_jobs: OddJobs
 var chronicle: Chronicle
+var barrow: Barrow
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -112,6 +116,7 @@ var zuls := {}
 ## Stan graczy, ktorzy wyszli. Po powrocie dostaja go z powrotem.
 var _left := {}
 var _keys := {}
+var _names := {}
 var spot_nodes: Array[Node3D] = []
 var _bin_nodes: Array[Node3D] = []
 var _models := {}
@@ -119,6 +124,10 @@ var _respawn_in := RESPAWN_SECONDS
 var _state_in := 0.0
 var _move_in := 0.0
 var _modules: Array[LifeModule] = []
+## Plik tej rozgrywki. Pusty u goscia i w testach.
+var _save_path := ""
+var _save_in := SAVE_SECONDS
+var _was_restored := false
 
 
 func _ready() -> void:
@@ -176,7 +185,10 @@ func _ready() -> void:
 	night_shift = _add_module(NightShift.new(), "NightShift")
 	tractor = _add_module(Tractor.new(), "Tractor")
 	odd_jobs = _add_module(OddJobs.new(), "OddJobs")
+	barrow = _add_module(Barrow.new(), "Barrow")
 	chronicle = _add_module(Chronicle.new(), "Chronicle")
+	if is_authority() and SaveGame.enabled:
+		_load_save()
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -194,6 +206,63 @@ func _add_module(module: LifeModule, module_name: String) -> LifeModule:
 	_modules.append(module)
 	add_child(module)
 	return module
+
+
+## Zapis obejmuje takze graczy, ktorzy wyszli wczesniej.
+func _exit_tree() -> void:
+	save_game()
+
+
+func _load_save() -> void:
+	var data := SaveGame.read(SaveGame.chosen)
+	_save_path = SaveGame.new_path() if data.is_empty() else SaveGame.chosen
+	SaveGame.chosen = ""
+	if not data.is_empty():
+		_was_restored = true
+		restore(data)
+		_note_restored.call_deferred()
+
+
+func _note_restored() -> void:
+	subtitle.emit("", tr("Gracie dalej. Dzień %d, wszystko stoi tak, jak zostawiliście.") % day)
+
+
+func save_game() -> void:
+	_save_in = SAVE_SECONDS
+	# Gra wlaczona i zaraz wylaczona nie zostawia zapisu, bo zaslonilaby ten wlasciwy.
+	if _save_path != "" and (_was_restored or day > 1 or day_cycle.time >= SAVE_SECONDS):
+		SaveGame.write(_save_path, to_save())
+
+
+## Stan rozgrywki dla SaveGame. Gracze sa po kluczu z NetSession, bo numery sa za kazdym razem inne.
+func to_save() -> Dictionary:
+	var players := _left.duplicate(true)
+	for peer: int in zuls:
+		players[_keys[peer]] = _leaving(peer)
+	var modules := {}
+	for module in _modules:
+		var part := module.saved()
+		if not part.is_empty():
+			modules[String(module.name)] = part
+	return { "day": day, "names": players.values().map(func(entry: Dictionary) -> String: return entry.name), "players": players, "modules": modules }
+
+
+## Przed wejsciem graczy: kazdy dostanie swoje rzeczy tak, jakby tylko wyszedl na chwile.
+func restore(data: Dictionary) -> void:
+	day = int(data.day)
+	for key: String in data.players:
+		var entry: Dictionary = data.players[key].duplicate(true)
+		# Zapis sprzed nowej rzeczy w ZulState nie ma jej wcale.
+		var zul := ZulState.new().to_dict()
+		zul.merge(entry.zul, true)
+		# Pobudka i wycieczka zalezaly od miejsca, w ktorym gracz juz nie jest.
+		zul.blackout_left = 0.0
+		zul.trip = {}
+		entry.zul = zul
+		_left[key] = entry
+	for module in _modules:
+		if data.modules.has(String(module.name)):
+			module.restore(data.modules[String(module.name)])
 
 
 func in_village(group: String) -> Array:
@@ -286,7 +355,7 @@ func _apply_to_players() -> void:
 		var zul := zul_of(player.peer_id)
 		if zul != null:
 			player.lying = zul.is_down()
-			player.speed_scale = zul.speed_multiplier() * (race.speed_boost() if player.is_local else 1.0) * night_shift.pace(player.peer_id)
+			player.speed_scale = zul.speed_multiplier() * (race.speed_boost() if player.is_local else 1.0) * night_shift.pace(player.peer_id) * barrow.pace(player.peer_id)
 			player.sway = zul.sway()
 
 
@@ -398,6 +467,9 @@ func _host_tick(delta: float) -> void:
 			_build_nav()
 	for module in _modules:
 		module.host_tick(delta)
+	_save_in -= delta
+	if _save_in <= 0.0:
+		save_game()
 	_send_moves(delta)
 	var sobering := DayRules.sobering_multiplier(day)
 	for zul: ZulState in zuls.values():
@@ -618,6 +690,7 @@ func _on_players_changed() -> void:
 			continue
 		var zul := ZulState.new()
 		zuls[id] = zul
+		_names[id] = String(Net.players[id].name)
 		_keys[id] = NetSession.slot_key(Net.players[id].name, Net.players[id].steam_id)
 		if is_authority():
 			if _left.has(_keys[id]):
@@ -631,10 +704,16 @@ func _on_players_changed() -> void:
 				_send_sync.call_deferred(id)
 	for id: int in zuls.keys():
 		if not Net.players.has(id):
-			_left[_keys[id]] = { "zul": zul_of(id).to_dict(), "crew": day_cycle.crew.members.has(id) }
+			_left[_keys[id]] = _leaving(id)
 			day_cycle.crew.leave(id)
 			zuls.erase(id)
 			_keys.erase(id)
+			_names.erase(id)
+
+
+## To, co czeka na gracza, az wroci.
+func _leaving(peer: int) -> Dictionary:
+	return { "name": _names[peer], "zul": zul_of(peer).to_dict(), "crew": day_cycle.crew.members.has(peer) }
 
 
 func _send_sync(peer: int) -> void:

@@ -413,6 +413,19 @@ func movers() -> Dictionary:
 
 # --- U wszystkich -------------------------------------------------------------
 
+func saved() -> Dictionary:
+	return { "cans": cans, "cart": cart, "chance": cart_chance, "scrap": _cart_scrap, "stolen": _cart_stolen, "gear": _cart_gear }
+
+
+func restore(data: Dictionary) -> void:
+	cans = int(data.cans)
+	cart = bool(data.cart)
+	cart_chance = float(data.chance)
+	_cart_scrap = data.scrap
+	_cart_stolen = data.stolen
+	_cart_gear = data.gear
+
+
 func sync_messages() -> Array[Dictionary]:
 	return [_message()]
 

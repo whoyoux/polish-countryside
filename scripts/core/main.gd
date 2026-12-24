@@ -19,7 +19,7 @@ extends Node
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
 ##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --show-chronicle=day (albo game), --show-town=buyback (zajecie albo pusto; z --hour=9.35 jazda PKS-em), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
-##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|shift|tractor|chores|town|crew|trade|season|outskirts|intro|slapstick|gestures|traffic   testy z tests/game, uruchamia je tools/check.sh.
+##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|shift|tractor|chores|save|town|crew|trade|season|outskirts|intro|slapstick|gestures|traffic   testy z tests/game, uruchamia je tools/check.sh.
 
 const ChronicleRules := preload("res://scripts/gameplay/chronicle_rules.gd")
 const TESTS := "res://tests/game/%s_test.gd"
@@ -59,8 +59,10 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "perf"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "save", "perf"]
+	SaveGame.enabled = not args.has("test") and not args.has("shot")
 	DayEvents.random_days = not args.has("test")
+	Barrow.random_mornings = not args.has("test")
 	Weather.forced = int(args.get("weather", -1))
 	Slapstick.random_trips = not args.has("test")
 	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab

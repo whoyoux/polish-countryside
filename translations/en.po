@@ -4401,3 +4401,57 @@ msgstr "The machine ate your coins and is blinking. It's asking for a kick."
 
 msgid "Hot dog letni jak sierpień. Smakuje jak zwycięstwo."
 msgstr "A lukewarm hot dog. It tastes like victory."
+
+msgid "Gracie dalej. Dzień %d, wszystko stoi tak, jak zostawiliście."
+msgstr "You play on. Day %d, everything is right where you left it."
+
+msgid "Nowa gra ma osobny zapis, więc stary zostaje."
+msgstr "A new game gets its own save, so the old one stays."
+
+msgid "Nowa gra"
+msgstr "New game"
+
+msgid "Gracie dalej?"
+msgstr "Play on?"
+
+msgid "Postaw taczkę"
+msgstr "Put the wheelbarrow down"
+
+msgid "Weź taczkę"
+msgstr "Take the wheelbarrow"
+
+msgid "Zwiń taczkę"
+msgstr "Swipe the wheelbarrow"
+
+msgid "Pchasz już wózek. Taczka wymaga dwóch rąk, a trzeciej nie masz."
+msgstr "You're already pushing a cart. A wheelbarrow takes two hands and you don't have a third."
+
+msgid "Kółko pisnęło na pół wsi. Dzielnicowy idzie sprawdzić, znikaj!"
+msgstr "The wheel squealed across half the village. The constable is coming to check, vanish!"
+
+msgid "Masz taczkę. Zmieści się w niej jeden kumpel, na siedząco półtora."
+msgstr "You've got a wheelbarrow. It fits one mate, or one and a half sitting up."
+
+msgid "Taczka zniknęła przez noc. Na przyszłość zostawiajcie ją w melinie."
+msgstr "The wheelbarrow vanished overnight. Next time leave it at the den."
+
+msgid "Wyładuj kumpla z taczki"
+msgstr "Tip your mate out of the wheelbarrow"
+
+msgid "Załaduj na taczkę: %s"
+msgstr "Load onto the wheelbarrow: %s"
+
+msgid "Kumpel na taczce. Do meliny z nim, zanim zobaczy was dzielnicowy!"
+msgstr "Mate loaded. Get him to the den before the constable sees you!"
+
+msgid "Dzielnicowy zauważył leżącego i idzie po niego. Zabierzcie kumpla!"
+msgstr "The constable spotted someone lying around and is coming for him. Grab your mate!"
+
+msgid "Taczka wraca na złomowisko. Pasażer, jeśli jakiś był, wraca na nogi."
+msgstr "The wheelbarrow goes back to the scrapyard. The passenger, if any, goes back on foot."
+
+msgid "Hotel pod chmurką zamknięty. Dobę dokończy pan u nas."
+msgstr "The open-air hotel is closed. You can finish your stay with us."
+
+msgid "Leżał na widoku, to zabrałem. Rower też bym zabrał."
+msgstr "He was lying in plain sight, so I took him. I'd have taken a bike too."

@@ -57,6 +57,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/bells.gd` | Zegar na wieży, bicie w południe i o 18:00 oraz sznur od dzwonu, który budzi całą wieś |
 | `scripts/gameplay/night_shift.gd` | Nocka w PGR co drugi dzień: zapisy pod bramą, ciężki złom niesiony we dwóch, korki, hałas, podział łupu |
 | `scripts/gameplay/tractor.gd` | Ursus składany z części z nocki: wrak, miejsca dla czterech, jazda liczona u gospodarza, gaśnięcie i potrącenia |
+| `scripts/core/save_game.gd` | Zapisy gry gospodarza w `user://saves`: jeden plik na rozgrywkę, z sumą kontrolną. Co się zapisuje, decydują `Life.to_save()` i `saved()` w modułach. W testach i na zrzutach wyłączone |
+| `scripts/gameplay/barrow.gd` | Taczka ze złomowiska: kradzież, kto trzyma uchwyty, gubienie w nocy. Wożenie kumpla jest w `haul.gd` |
 | `scripts/village/yards.gd` | Podwórka: co stoi przy którym domu i jakie ma kolizje |
 | `scripts/gameplay/odd_jobs.gd` | Fuchy przy tablicy sołtysa: płot, łąka i gnój, wspólna robota, jakość z paska i podział zapłaty |
 | `scripts/gameplay/babble.gd` | Głosy mieszkańców (`Babble`). Każda kwestia z `life.subtitle` z imieniem postaci sama dostaje bełkot, który słyszą też inni. Nowa postać potrzebuje wpisu w `VOICES` |
@@ -89,6 +91,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Kradzież, którą ktoś może zobaczyć:** u gospodarza `life.residents.saw_crime(peer)`. Resztę (opinia, donos, dzielnicowy) robi `Residents`.
 - **Chodząca postać:** jej kolizje muszą być pominięte przy budowie dróg (`nav.build` w `Life._host_tick`), inaczej zablokuje miejsce, w którym stała na początku.
 - **Zajęcie w mieście:** wpis w `PLACES` w `town_rules.gd`, cena w `cost()`, powód odmowy w `refusal()`, wynik w `finish()`, a w `town_menu.gd` rysunek w `ART` i zdanie w `_about()`.
+- **Rzecz, która ma przetrwać wyjście z gry:** w module `saved()` zwraca słownik, a `restore(data)` go wczytuje (domyślnie podaje go do `apply()`). Bez numerów graczy, bo po wczytaniu są inne. Nowe pole w `ZulState` wystarczy dopisać do `to_dict()` i `from_dict()`. Zmiana znaczenia starego pola wymaga podniesienia `SaveGame.VERSION`.
 - **Gracz poza wsią:** wycieczka leży w `ZulState.trip`, a `life.trip.is_away(peer)` mówi, że gracza nie ma we wsi. Kto szuka graczy po położeniu, na przykład żeby kogoś gonić, ma o to zapytać. Przez cały ten czas gracz jest też zajęty (`is_busy`).
 - **Kryjówka przed dzielnicowym:** `_cover()` w `village.gd` z rozmiarem. Kto kucnie w środku albo za nią, tego nie widać z daleka, o ile kryjówka jest wyższa niż oczy kucającego (0,95 m). Krzaki dopisuje się w `BUSHES`.
 - **Uczynek do kroniki:** u gospodarza `zul.note_deed("nazwa")`, a tytuł za niego to wpis w `TITLES` w `chronicle_rules.gd`.

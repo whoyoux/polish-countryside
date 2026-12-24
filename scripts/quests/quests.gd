@@ -327,6 +327,20 @@ func take_all() -> void:
 
 # --- U wszystkich -------------------------------------------------------------
 
+## Wzieta fucha zostaje wzieta. Niesiona kura wraca na swoje miejsce.
+func saved() -> Dictionary:
+	var stages := {}
+	for id: StringName in Data.QUESTS:
+		stages[id] = book.to_dict(id)
+	return { "stages": stages }
+
+
+func restore(data: Dictionary) -> void:
+	for id: StringName in data.stages:
+		book.from_dict(id, data.stages[id])
+	_refresh()
+
+
 func sync_messages() -> Array[Dictionary]:
 	var messages: Array[Dictionary] = []
 	for id: StringName in Data.QUESTS:

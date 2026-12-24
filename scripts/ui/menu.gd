@@ -94,12 +94,14 @@ func _show(screen: Screen) -> void:
 
 func host_steam() -> void:
 	message = ""
+	SaveGame.choose_latest()
 	Net.host_steam(visibility)
 	_show(Screen.CONNECTING)
 
 
 func host_ip(port := Net.DEFAULT_PORT) -> void:
 	message = ""
+	SaveGame.choose_latest()
 	if Net.host_enet(port) == OK:
 		_show(Screen.LOBBY)
 

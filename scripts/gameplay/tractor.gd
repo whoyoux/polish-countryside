@@ -395,6 +395,11 @@ func _send() -> void:
 
 # --- U wszystkich --------------------------------------------------------------------------------
 
+## Sam postep. Ursus po wczytaniu stoi tam, gdzie co rano.
+func saved() -> Dictionary:
+	return { "a": "tractor", "n": parts, "r": [0, 0, 0, 0], "e": false }
+
+
 func sync_messages() -> Array[Dictionary]:
 	return [_message()]
 

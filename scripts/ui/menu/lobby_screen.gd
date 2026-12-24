@@ -30,6 +30,8 @@ func _ready() -> void:
 	if Net.mode == Net.Mode.STEAM:
 		columns.add_child(UiKit.line(UiKit.BLACK, 2, true))
 		columns.add_child(_menu.friends.build())
+	if Net.is_host():
+		_build_saves(leaf)
 	_build_foot(leaf)
 	Voice.speaking_changed.connect(_on_speaking)
 
@@ -92,6 +94,38 @@ func _free_seat() -> Control:
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	seat.add_child(text)
 	return seat
+
+
+## Wybor miedzy ostatnimi zapisami a nowa gra. Bez zapisow nie ma czego wybierac.
+func _build_saves(leaf: Leaf) -> void:
+	var saves := SaveGame.latest()
+	if saves.is_empty():
+		return
+	var options: Array = []
+	var about := tr("Nowa gra ma osobny zapis, więc stary zostaje.")
+	for entry in saves:
+		options.append([entry.path, tr("Dzień %d") % entry.day])
+		if entry.path == SaveGame.chosen:
+			about = "%s  •  %s" % [_when(entry.when), ", ".join(PackedStringArray(entry.names))]
+	options.append(["", tr("Nowa gra")])
+	leaf.body.add_child(UiKit.line(UiKit.BLACK, 2))
+	var strip := UiKit.sheet(UiKit.paper(UiKit.PALE, [22, 10]))
+	leaf.body.add_child(strip)
+	var row := UiKit.hbox(16)
+	strip.add_child(row)
+	row.add_child(UiKit.label("Gracie dalej?", 18, UiKit.BLACK, true))
+	row.add_child(UiKit.segmented(options, SaveGame.chosen, func(value: String):
+		SaveGame.chosen = value
+		_menu._show(MainMenu.Screen.LOBBY)))
+	var text := UiKit.ellipsis(UiKit.name_label(about, 18, UiKit.TEXT))
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+
+
+static func _when(unix: int) -> String:
+	var zone := int(Time.get_time_zone_from_system().bias) * 60
+	var date := Time.get_datetime_dict_from_unix_time(unix + zone)
+	return "%d.%02d, %d:%02d" % [date.day, date.month, date.hour, date.minute]
 
 
 func _build_foot(leaf: Leaf) -> void:

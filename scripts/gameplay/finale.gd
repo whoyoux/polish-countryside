@@ -115,6 +115,15 @@ func _message(crew: int, mietek: int, whose: Owner) -> Dictionary:
 
 # --- U wszystkich ----------------------------------------------------------------------------------------
 
+func saved() -> Dictionary:
+	return { "bench": _message(crew_cans, rival_cans, bench), "total": rival_total }
+
+
+func restore(data: Dictionary) -> void:
+	apply(data.bench)
+	rival_total = int(data.total)
+
+
 func sync_messages() -> Array[Dictionary]:
 	return [_message(crew_cans, rival_cans, bench)]
 

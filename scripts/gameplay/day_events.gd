@@ -86,6 +86,16 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 	return true
 
 
+## Kto juz dostal poczestunek, tego sie nie pamieta, bo numery graczy beda inne.
+func saved() -> Dictionary:
+	return { "event": today.id, "product": today.product, "past": Array(_past) }
+
+
+func restore(data: Dictionary) -> void:
+	_past.assign(data.past)
+	apply({ "a": "event", "e": data.event, "p": data.product, "s": [] })
+
+
 func sync_messages() -> Array[Dictionary]:
 	return [_message(today.id, today.product)]
 

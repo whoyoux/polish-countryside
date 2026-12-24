@@ -51,6 +51,17 @@ func sync_messages() -> Array[Dictionary]:
 	return []
 
 
+## U gospodarza: co z tej czesci ma przetrwac wyjscie z gry (SaveGame). Kto wysyla caly swoj stan jedna
+## wiadomoscia, moze zwrocic wlasnie ja.
+func saved() -> Dictionary:
+	return {}
+
+
+## U gospodarza, zanim gra ruszy: to, co zwrocilo saved().
+func restore(data: Dictionary) -> void:
+	apply(data)
+
+
 ## U gospodarza: polozenia chodzacych postaci, klucz -> [pozycja, obrot].
 func movers() -> Dictionary:
 	return {}

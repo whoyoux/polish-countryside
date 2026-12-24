@@ -3,7 +3,8 @@ extends LifeModule
 ## Dzielnicowy Palka: obchodzi wies stala trasa i lapie za picie na widoku, za bycie zbyt pijanym i za kradziony zlom.
 ## Najpierw sie przyglada, potem krzyczy i daje chwile na ucieczke, a potem goni wolniej, niz gracz
 ## sprintuje. Za picie jest mandat (bez grosza: pouczenie), a za zygzaki pouczenie z komisariatu (Station).
-## Skradziony zlom konfiskuje razem z wozkiem i na tym poprzestaje.
+## Skradziony zlom konfiskuje razem z wozkiem, a kradziona taczke sama, i na tym poprzestaje.
+## W grze z kumplami zabiera do izby nieprzytomnego, ktorego znajdzie na ziemi, wiec trzeba go wywiezc (Haul).
 ## Kto zniknie mu z oczu, tego szuka tam, gdzie go ostatnio widzial. Zasady wzroku sa w OfficerRules.
 ## Wiadomosc: "officer" (stan "s", gracz "t"). Liczy wszystko gospodarz.
 
@@ -73,6 +74,8 @@ var _calm := {}
 ## Gracz -> ile sekund szuka go z donosu, a do tego miejsce, w ktorym byl widziany.
 var _wanted := {}
 var _tip := Vector3.INF
+## Lezacy, po ktorego idzie, albo 0.
+var _sleeper := 0
 
 
 func _ready() -> void:
@@ -151,6 +154,7 @@ func host_tick(delta: float) -> void:
 		_back_to_patrol()
 	match state:
 		State.PATROL:
+			_look_for_sleepers()
 			_patrol(delta)
 			_watch(delta)
 		State.LOOK:
@@ -190,7 +194,39 @@ func report(peer: int) -> bool:
 
 ## Czy gracz robi teraz cos, za co mozna oberwac.
 func offends(peer: int) -> bool:
-	return OfficerRules.offends(life.zul_of(peer), _drinking.has(peer))
+	return OfficerRules.offends(life.zul_of(peer), _drinking.has(peer)) or (life.barrow.is_hot(peer) and life.zul_of(peer).can_act())
+
+
+func _lies_around(peer: int) -> bool:
+	var zul := life.zul_of(peer)
+	var player := life.world.player_of(peer)
+	return zul != null and player != null and zul.is_passed_out() and not life.haul.rides.has(peer) and not life.trip.is_away(peer) \
+		and not life.den.is_inside(player.global_position)
+
+
+## W pojedynke nikt by lezacego nie uratowal, wiec wtedy dzielnicowy udaje, ze go nie widzi.
+func _look_for_sleepers() -> void:
+	if _sleeper != 0:
+		if not _lies_around(_sleeper):
+			_sleeper = 0
+			_tip = Vector3.INF
+		elif _walker.position.distance_to(life.world.player_of(_sleeper).global_position) < CATCH_DISTANCE:
+			var found := _sleeper
+			_sleeper = 0
+			_tip = Vector3.INF
+			life.station.lock_up(found, &"asleep")
+		return
+	if life.zuls.size() < 2 or _tip != Vector3.INF:
+		return
+	for player: Player in life.world.players():
+		if _lies_around(player.peer_id) and not _calm.has(player.peer_id) and _sees(player, false):
+			_sleeper = player.peer_id
+			_tip = player.global_position
+			_left = 0.0
+			for peer: int in life.zuls:
+				if peer != _sleeper:
+					life.tell(peer, { "a": "note", "t": "Dzielnicowy zauważył leżącego i idzie po niego. Zabierzcie kumpla!" })
+			return
 
 
 func _patrol(delta: float) -> void:
@@ -218,7 +254,7 @@ func _watch(delta: float) -> void:
 		if zul == null or zul.is_jailed():
 			continue
 		var notice: float = _notice.get(peer, 0.0)
-		if not _calm.has(peer) and (OfficerRules.offends(zul, _drinking.has(peer)) or (_wanted.has(peer) and zul.can_act())) and _sees(player, false):
+		if not _calm.has(peer) and (offends(peer) or (_wanted.has(peer) and zul.can_act())) and _sees(player, false):
 			notice += delta / OfficerRules.notice_seconds(_walker.position.distance_to(player.global_position))
 			if peer == target:
 				_last_seen = player.global_position
@@ -239,7 +275,7 @@ func _watch(delta: float) -> void:
 		_set_state(State.SHOUT, suspect, SHOUT_SECONDS)
 		_for_drinking = _drinking.has(suspect)
 		_tip = Vector3.INF
-		var stolen := not life.zul_of(suspect).stolen_scrap.is_empty()
+		var stolen := not life.zul_of(suspect).stolen_scrap.is_empty() or life.barrow.is_hot(suspect)
 		_says("shout_drinking" if _for_drinking else ("shout_stolen" if stolen else ("shout_reported" if _wanted.has(suspect) else "shout_drunk")))
 	elif target != suspect:
 		_set_state(State.LOOK, suspect)
@@ -270,6 +306,12 @@ func _catch() -> void:
 	_calm[target] = CALM_AFTER_TICKET
 	var zul := life.zul_of(target)
 	var reported := _wanted.erase(target)
+	if life.barrow.is_hot(target):
+		life.barrow.confiscate()
+		life.tell(target, { "a": "line", "w": _npc.display_name, "t": "Taczka wraca na złomowisko. Pasażer, jeśli jakiś był, wraca na nogi." })
+		if zul.stolen_scrap.is_empty():
+			_set_state(State.TICKET, target, TICKET_SECONDS)
+			return
 	if not zul.stolen_scrap.is_empty():
 		_says("took_cart" if zul.confiscate() else "took_scrap")
 		life.send_zul(target)
@@ -381,6 +423,7 @@ func apply(message: Dictionary) -> void:
 			_drinking.clear()
 			_wanted.clear()
 			_tip = Vector3.INF
+			_sleeper = 0
 			_notice.clear()
 			if _walker != null and state != State.PATROL:
 				_back_to_patrol()

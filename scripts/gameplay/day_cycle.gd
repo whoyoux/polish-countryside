@@ -90,10 +90,12 @@ func host_night() -> void:
 			halves[peer] = zul.flask_halves
 			zul.sleep_through_night()
 	life.den.after_night()
+	life.barrow.after_night()
 	for peer: int in halves:
 		life.send_zul(peer)
 	life.broadcast({ "a": "night", "d": life.day + 1, "h": halves })
 	life.chronicle.host_morning()
+	life.save_game.call_deferred()
 
 
 func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bool:
@@ -122,6 +124,16 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 			return false
 	life.broadcast(_crew_message())
 	return true
+
+
+## Dzien jest w zapisie Life, a czlonkow ekipy poznaje sie po tym, kto wrocil.
+func saved() -> Dictionary:
+	return { "time": time, "fund": crew.fund }
+
+
+func restore(data: Dictionary) -> void:
+	time = float(data.time)
+	crew.fund = int(data.fund)
 
 
 func sync_messages() -> Array[Dictionary]:
