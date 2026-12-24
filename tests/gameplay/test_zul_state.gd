@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_cart_moves()
 	_test_jail()
 	_test_vow()
+	_test_cheer()
 	print("zul_state: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -114,6 +115,23 @@ func _test_vow() -> void:
 	late.promile = 0.0
 	late.sober_seconds = 200.0
 	_check(not late.can_vow(), "no vow that cannot be kept")
+
+
+func _test_cheer() -> void:
+	var zul := ZulState.new()
+	zul.promile = 1.0
+	zul.hangover = 40.0
+	_check(zul.cheer() and is_equal_approx(zul.promile, 1.1) and zul.hangover == 25.0, "a toast helps a bit")
+	zul.promile = 3.95
+	zul.cheer()
+	_check(zul.promile == 3.95 and not zul.is_passed_out(), "but never knocks anyone out")
+	var sober := ZulState.new()
+	sober.promile = 0.0
+	sober.take_vow(2000)
+	sober.cheer()
+	_check(sober.promile == 0.0 and sober.vow_pay == 2000, "a vow survives a toast")
+	sober.lock_up()
+	_check(not sober.cheer(), "no toasts in jail")
 
 
 func _test_loop() -> void:

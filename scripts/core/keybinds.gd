@@ -17,6 +17,7 @@ const ACTIONS: Array[Dictionary] = [
 	{ "action": "use", "label": "Użyj" },
 	{ "action": "alt_use", "label": "Rzuć" },
 	{ "action": "kick", "label": "Kopnij" },
+	{ "action": "gesture", "label": "Gesty (przytrzymaj)" },
 	{ "action": "drink", "label": "Wypij" },
 	{ "action": "eat", "label": "Zjedz" },
 	{ "action": "jobs", "label": "Fuchy i kieszenie" },
@@ -141,7 +142,7 @@ const PAD := {
 	"use": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "alt_use": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 	"jump": JOY_BUTTON_A, "crouch": JOY_BUTTON_B, "interact": JOY_BUTTON_X,
 	"sprint": JOY_BUTTON_LEFT_STICK, "voice": JOY_BUTTON_RIGHT_SHOULDER,
-	"pause": JOY_BUTTON_START, "kick": JOY_BUTTON_RIGHT_STICK,
+	"pause": JOY_BUTTON_START, "kick": JOY_BUTTON_RIGHT_STICK, "gesture": JOY_BUTTON_LEFT_SHOULDER,
 }
 
 

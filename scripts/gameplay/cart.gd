@@ -8,11 +8,15 @@ const B := preload("res://scripts/village/builder.gd")
 
 const PRICE := 4500
 const AHEAD := 0.95
+## Siadajac, gracz odpycha wozek o tyle metrow, zeby raczka nie wisiala mu przed oczami.
+const SIT_PUSH := 0.9
 const HANDLE := Color("b3282d")
 
 var _shop: Node3D
 ## Gracz -> jego wozek.
 var _carts := {}
+## Gracz -> o ile odepchnal wozek, siadajac.
+var _pushed := {}
 
 
 func _ready() -> void:
@@ -62,7 +66,7 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 
 # --- Wozek przed graczem ------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_rival()
 	for peer: int in _carts.keys():
 		if peer == Theft.MIETEK:
@@ -70,6 +74,7 @@ func _process(_delta: float) -> void:
 		if life.world.player_of(peer) == null or not _pushes(peer):
 			(_carts[peer] as Node).queue_free()
 			_carts.erase(peer)
+			_pushed.erase(peer)
 	for player: Player in life.world.players():
 		player.pushing = _pushes(player.peer_id)
 		if not player.pushing:
@@ -79,10 +84,15 @@ func _process(_delta: float) -> void:
 			add_child(_carts[player.peer_id])
 		var cart: Node3D = _carts[player.peer_id]
 		var zul := life.zul_of(player.peer_id)
-		# Przewrocony puszcza raczke.
-		if not zul.is_down() and not player.is_fallen():
+		# Przewrocony, siedzacy i tanczacy puszcza raczke.
+		var pushed: float = _pushed.get(player.peer_id, 0.0)
+		_pushed[player.peer_id] = move_toward(pushed, SIT_PUSH if player.gesture == &"sit" else 0.0, delta * 2.2)
+		if not zul.is_down() and not player.lets_go():
 			var turn := Basis(Vector3.UP, player.yaw)
-			cart.global_transform = Transform3D(turn, player.get_global_transform_interpolated().origin + turn * Vector3(0, 0, -AHEAD))
+			cart.global_transform = Transform3D(turn, player.get_global_transform_interpolated().origin + turn * Vector3(0, 0, -AHEAD - pushed))
+		elif player.gesture == &"sit":
+			# Toczy sie prosto, nawet gdy siedzacy rozglada sie na boki.
+			cart.global_position -= cart.global_basis.z.normalized() * (_pushed[player.peer_id] - pushed)
 		(cart.get_node("Cans") as Node3D).visible = zul.empties_count() > ZulState.BAG_CAPACITY / 2.0
 		(cart.get_node("Scrap") as Node3D).visible = zul.scrap_weight() > 0
 

@@ -13,6 +13,7 @@ const PACES := {&"dog": [1.9, 4.05]}
 const PERSON_PACES: Array = [1.3, 3.4]
 ## Rozmówca, który odejdzie dalej, kończy rozmowę.
 const LISTEN_DISTANCE := 4.5
+const WAVE_SECONDS := 2.4
 
 var npc_id: StringName
 var display_name: String
@@ -34,6 +35,10 @@ var _speed := 0.0
 var _listener: Node3D
 ## Dokad postac plynnie dojezdza, gdy chodzi (move_to).
 var _goal := Vector3.INF
+## Machanie i taniec, nakładane na zwykłe animacje. Null, gdy postać jest z brył albo to zwierzę.
+var _gestures: GesturePose
+var _wave_left := 0.0
+var _dance_with: Node3D
 var _goal_yaw := 0.0
 
 
@@ -67,6 +72,7 @@ func _process(delta: float) -> void:
 	_speed = lerpf(_speed, _follow_goal(delta), 1.0 - exp(-8.0 * delta))
 	_face_listener(delta)
 	_act_left -= delta
+	_gesture(delta)
 	if _animation != null:
 		_animate()
 	else:
@@ -84,6 +90,34 @@ func act(animation: StringName, seconds: float) -> void:
 	_act_left = seconds
 
 
+## Odmachuje przez chwilę, także w marszu.
+func wave() -> void:
+	_wave_left = WAVE_SECONDS
+
+
+## Tańczy z tym graczem, w rytm radia, dopóki nie dostanie null.
+func dance_with(who: Node3D, beat := Callable(), style := 0) -> void:
+	_dance_with = who
+	if _gestures != null and who != null:
+		_gestures.beat = beat
+		_gestures.style = style
+
+
+func _gesture(delta: float) -> void:
+	_wave_left -= delta
+	if _gestures == null:
+		return
+	var wanted := &""
+	if _wave_left > 0.0:
+		wanted = &"wave"
+	elif is_instance_valid(_dance_with) and _speed < 0.3 and not lying:
+		wanted = &"dance"
+	if wanted == &"":
+		_gestures.stop()
+	elif not _gestures.is_shown(wanted):
+		_gestures.start(wanted)
+
+
 ## Czy stoi i nic nie robi.
 func is_idle() -> bool:
 	return _speed < 0.3 and not is_acting() and not is_instance_valid(_listener)
@@ -95,6 +129,10 @@ func is_acting() -> bool:
 
 func _face_listener(delta: float) -> void:
 	var turn := 0.0
+	if is_instance_valid(_dance_with) and _speed < 0.5:
+		var partner := _dance_with.global_position - global_position
+		_body.rotation.y = lerp_angle(_body.rotation.y, atan2(partner.x, partner.z) - global_rotation.y, 1.0 - exp(-8.0 * delta))
+		return
 	if is_instance_valid(_listener):
 		var to := _listener.global_position - global_position
 		if lying or _speed > 0.5 or to.length() > LISTEN_DISTANCE:
@@ -181,6 +219,7 @@ func _add_model() -> void:
 	model.scale = Vector3.ONE * CharacterModel.SCALE
 	_body.add_child(model)
 	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
+	_gestures = GesturePose.attach(model)
 	_animate()
 	# Każdy zaczyna w innym miejscu, żeby cała wieś nie oddychała równo.
 	_animation.seek(randf() * _animation.current_animation_length)

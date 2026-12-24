@@ -17,8 +17,8 @@ extends Node
 ##   --hour=8..22         godzina w grze, do zrzutow,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|crew|trade|season|outskirts|intro|slapstick|traffic   testy z tests/game, uruchamia je tools/check.sh.
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|crew|trade|season|outskirts|intro|slapstick|gestures|traffic   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
 
@@ -35,6 +35,7 @@ var dispute_menu: DisputeMenu
 var duel_hud: DuelHud
 var theft_hud: TheftHud
 var status_hud: StatusHud
+var emote_wheel: EmoteWheel
 var jobs_board: JobsBoard
 var front_page: FrontPage
 var finale_page: FinalePage
@@ -54,7 +55,7 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "traffic", "perf"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "perf"]
 	DayEvents.random_days = not args.has("test")
 	Slapstick.random_trips = not args.has("test")
 	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab
@@ -177,6 +178,10 @@ func _on_game_started() -> void:
 		jobs_board.life = world.life
 		jobs_board.force_open = args.has("open-jobs")
 		add_child(jobs_board)
+		emote_wheel = EmoteWheel.new()
+		emote_wheel.life = world.life
+		emote_wheel.force_pick = int(args.get("gesture-wheel", "-1"))
+		add_child(emote_wheel)
 		front_page = FrontPage.new()
 		front_page.life = world.life
 		add_child(front_page)
@@ -234,7 +239,7 @@ func _on_session_ended(message: String) -> void:
 	if _shows_off() and world != null:
 		transition.cover(true)
 		transition.reveal(false)
-	for node: Node in [first_steps, pause, shop, dispute_menu, dispute_hud, finale_page, front_page, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
+	for node: Node in [first_steps, pause, shop, dispute_menu, dispute_hud, finale_page, front_page, emote_wheel, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
@@ -246,6 +251,7 @@ func _on_session_ended(message: String) -> void:
 	front_page = null
 	finale_page = null
 	jobs_board = null
+	emote_wheel = null
 	duel_hud = null
 	theft_hud = null
 	status_hud = null

@@ -51,6 +51,8 @@ const JAIL_SECONDS := 300.0
 ## Tyle sekund z 0 promili trzeba wytrzymac dla ksiedza.
 const VOW_SECONDS := 180.0
 const MAX_OPINION := 3
+const CHEER_RELIEF := 15.0
+const CHEER_PROMILE := 0.1
 
 var promile := START_PROMILE
 var hangover := 0.0
@@ -343,6 +345,19 @@ func eat(food: float) -> void:
 func add_money(amount: int) -> void:
 	money = maxi(money + amount, 0)
 	changed.emit()
+
+
+## Toast z kumplem: mniejszy kac i odrobina promili, ale nigdy tyle, zeby urwal sie film.
+## Kto obiecal ksiedzu trzezwosc, tylko macza usta.
+func cheer() -> bool:
+	if not can_act():
+		return false
+	hangover = maxf(hangover - CHEER_RELIEF, 0.0)
+	if vow_pay == 0:
+		promile = maxf(promile, minf(promile + CHEER_PROMILE, BLACKOUT_PROMILE - 0.1))
+		sober_seconds = 0.0
+	changed.emit()
+	return true
 
 
 ## `today` to dzisiejsza cena (DayEvent). Bez niej obowiązuje zwykła.

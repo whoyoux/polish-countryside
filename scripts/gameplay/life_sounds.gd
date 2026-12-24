@@ -20,6 +20,7 @@ var _carts := {}
 var _chasing := Officer.State.PATROL
 var _rival_cans := 0
 var _dog_in := 3.0
+var _beat := 0
 
 
 func _ready() -> void:
@@ -55,6 +56,11 @@ func apply(message: Dictionary) -> void:
 			_at_player(GameSound.Kind.PAGE, Net.local_id())
 		"brew_bang":
 			_at(GameSound.Kind.CHOP, life.den.point_of(&"still") + Vector3.UP, 6.0, 0.4)
+		"gesture":
+			_gestured(int(message.o), StringName(message.g))
+		"clink":
+			for peer: int in [int(message.o), int(message.w)]:
+				_at_player(GameSound.Kind.CLINK, peer, -3.0)
 		"kick":
 			_at_player(GameSound.Kind.WHOOSH, int(message.o))
 		"kick_can":
@@ -73,6 +79,19 @@ func apply(message: Dictionary) -> void:
 			elif message.m == "bark":
 				_at_dog(GameSound.Kind.BARK)
 				_dog_in = GuardDog.BARK_SECONDS
+
+
+func _gestured(peer: int, gesture: StringName) -> void:
+	match gesture:
+		&"wave":
+			_at_player(GameSound.Kind.HEY, peer)
+		&"point":
+			_at_player(GameSound.Kind.WHOOSH, peer, -4.0, 1.5)
+		&"sit":
+			await get_tree().create_timer(0.45, false).timeout
+			_at_player(GameSound.Kind.LAND, peer, -2.0, 0.8)
+		&"toast":
+			_at_player(GameSound.Kind.CAN_PICK, peer)
 
 
 func _consumed(peer: int, product: StringName) -> void:
@@ -101,6 +120,7 @@ func _process(delta: float) -> void:
 	for peer: int in _carts.keys():
 		if life.world.player_of(peer) == null:
 			_carts.erase(peer)
+	_clap()
 	_watch_officer()
 	_watch_rival()
 	_watch_dog(delta)
@@ -155,6 +175,21 @@ func _grumble(player: Player, zul: ZulState, delta: float) -> void:
 	if _hiccup_in[peer] <= 0.0:
 		_hiccup_in[peer] = randf_range(9.0, 28.0)
 		_at_player(GameSound.Kind.HICCUP, peer)
+
+
+## Kto tanczy, klaszcze co drugie uderzenie radia.
+func _clap() -> void:
+	var beat := floori(life.music.beat())
+	if beat == _beat:
+		return
+	_beat = beat
+	if beat % 2 == 0:
+		return
+	for player: Player in life.world.players():
+		if player.gesture == &"dance":
+			_at_player(GameSound.Kind.CLAP, player.peer_id)
+	for id: StringName in life.gestures.crowd:
+		_at(GameSound.Kind.CLAP, life.gestures.npc_of(id).global_position + Vector3.UP * 1.2, -4.0)
 
 
 func _roll_cart(player: Player) -> void:

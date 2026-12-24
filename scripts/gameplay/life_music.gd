@@ -3,6 +3,8 @@ extends LifeModule
 ## Co gra we wsi: radio w sklepie, od czasu do czasu spokojny utwor na spacer, a w klopotach poscig.
 
 const RADIO: Array[String] = ["menu", "radio_polka", "radio_slow"]
+## Tempo tych utworow (tools/audio/songs.py), zeby tanczacy trafiali w rytm.
+const RADIO_BPM: Array[float] = [128.0, 122.0, 76.0]
 ## Sekundy ciszy miedzy utworami na spacer. Muzyka ma byc wydarzeniem, a nie tapeta.
 const FIRST_WALK := Vector2(25.0, 45.0)
 const WALK_PAUSE := Vector2(70.0, 140.0)
@@ -31,7 +33,7 @@ func _ready() -> void:
 	_radio.unit_size = 5.0
 	_radio.max_distance = 32.0
 	add_child(_radio)
-	_radio.global_position = (life.in_village("radio")[0] as Node3D).global_position
+	_radio.global_position = radio_position()
 	life.day_cycle.night_passed.connect(func(_day: int, halves: int) -> void: Music.jingle("morning" if halves > 0 else "dry_morning"))
 
 
@@ -84,15 +86,9 @@ func _play_radio(player: Player) -> void:
 	if not life.events.today.has_power():
 		_radio.stop()
 		return
-	var now := life.day_cycle.time
-	var index := 0
-	var total := 0.0
-	for track in RADIO:
-		total += Music.stream(track, false).get_length()
-	now = fmod(now + life.day * 37.0, total)
-	while now >= Music.stream(RADIO[index], false).get_length():
-		now -= Music.stream(RADIO[index], false).get_length()
-		index += 1
+	var place := _radio_place()
+	var index: int = place[0]
+	var now: float = place[1]
 	if index != _radio_track or not _radio.playing or absf(_radio.get_playback_position() - now) > 1.5:
 		_radio_track = index
 		_radio.stream = Music.stream(RADIO[index], false)
@@ -101,3 +97,27 @@ func _play_radio(player: Player) -> void:
 	_radio.volume_db = move_toward(_radio.volume_db, (INSIDE_DB if inside else OUTSIDE_DB), 1.0)
 	_radio.attenuation_filter_cutoff_hz = 20500.0 if inside else OUTSIDE_CUTOFF
 	_radio.attenuation_filter_db = 0.0 if inside else -30.0
+
+
+## Co i od ktorej sekundy gra teraz radio: [numer utworu, sekunda].
+func _radio_place() -> Array:
+	var now := life.day_cycle.time
+	var total := 0.0
+	for track in RADIO:
+		total += Music.stream(track, false).get_length()
+	now = fmod(now + life.day * 37.0, total)
+	var index := 0
+	while now >= Music.stream(RADIO[index], false).get_length():
+		now -= Music.stream(RADIO[index], false).get_length()
+		index += 1
+	return [index, now]
+
+
+## Ktore uderzenie utworu z radia wlasnie trwa, z ulamkiem. U wszystkich takie samo.
+func beat() -> float:
+	var place := _radio_place()
+	return float(place[1]) * RADIO_BPM[place[0]] / 60.0
+
+
+func radio_position() -> Vector3:
+	return (life.in_village("radio")[0] as Node3D).global_position

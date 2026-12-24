@@ -35,6 +35,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
 | `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd`, `station.gd`, `cart.gd`, `guard_dog.gd`, `vow.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek (też złodziej), komisariat z izbą wytrzeźwień, wózek, pies, umowa z księdzem. Nowa część to klasa dziedzicząca po `LifeModule` |
 | `scripts/gameplay/residents.gd` | Plan dnia mieszkańców, świadkowie kradzieży, donosy pani Haliny i opinia o graczu |
+| `scripts/gameplay/gestures.gd`, `scripts/player/gesture_pose.gd`, `scripts/ui/emote_wheel.gd` | Gesty: zasady i reakcje mieszkańców, pozy oraz kółko pod klawiszem. Kółko na zrzucie otwiera `--gesture-wheel=0..4` |
 | `scripts/gameplay/slapstick.gd`, `scripts/player/ragdoll_pose.gd` | Kopniak i wywrotka po pijaku. O trafieniu decyduje gospodarz, a szmacianą lalkę każdy liczy sam z tych samych liczb, więc wygląda tak samo |
 | `scripts/gameplay/den.gd`, `haul.gd`, `heist.gd` | To, co robi się razem: melina ze sprzętem, kumpel w wózku, skok we dwóch |
 | `scripts/gameplay/cart_shop.gd`, `race.gd`, `moonshine.gd` | Ulepszenia wózka, wyścigi i bimbrownia w melinie |
@@ -71,6 +72,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Czynność, przy której gracz stoi** (pojedynek, kradzież): moduł zwraca `true` z `is_busy(peer)`, a `Life` zatrzymuje gracza i chowa mu inne podpowiedzi. Zanim zaczniesz taką czynność, sprawdź u gospodarza `life.is_busy(peer)` dla obu stron. Pasek na wyczucie rysuje `TimingBar`.
 - **Coś, co jeździ albo chodzi o stałej porze:** funkcja `where(time)` z sekundy dnia na miejsce, jak w `bus.gd`, `train.gd` i `village_cat.gd`. Wtedy wszyscy widzą to samo bez żadnych wiadomości. Postacie schodzą z drogi autobusowi, bo `Walker.danger` pokazuje kawałek, którym zaraz przejedzie.
 - **Przewrócenie gracza:** u gospodarza `life.slapstick.trip(peer)`. Samo sprawdza, czy gracz może teraz upaść (nie w izbie, nie w wózku, nie przy kościach), i zabiera mu najwyżej jedną puszkę. Leżący ma `player.is_fallen()`.
+- **Gest:** wpis w `Gestures.LIST` (kółko samo dzieli się na kawałki), poza w `GesturePose` dla innych graczy i w `ViewHands._gesture_pose()` dla własnych rąk, rysunek w `EmoteWheel`. Używaj lewej ręki, bo w prawej jest reklamówka.
 - **Kara od dzielnicowego:** u gospodarza `life.station.warn(peer, &"zigzag")` daje pouczenie, a trzecie jednego dnia samo zamyka gracza w izbie na 5 minut. `life.station.lock_up(peer)` zamyka od razu. Gracz w izbie ma `zul.is_jailed()`, więc `can_act()` zwraca `false`.
 - **Kradzież, którą ktoś może zobaczyć:** u gospodarza `life.residents.saw_crime(peer)`. Resztę (opinia, donos, dzielnicowy) robi `Residents`.
 - **Chodząca postać:** jej kolizje muszą być pominięte przy budowie dróg (`nav.build` w `Life._host_tick`), inaczej zablokuje miejsce, w którym stała na początku.

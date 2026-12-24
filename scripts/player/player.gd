@@ -71,6 +71,11 @@ const SLIDE_DECEL := 11.0
 const COLLAPSE_SECONDS := 1.8
 const KICK_SECONDS := 0.6
 const LYING_EYE := 0.3
+## Siad i taniec koncza sie, gdy gracz ruszy, ale chwile po wyborze moze jeszcze hamowac.
+const GESTURE_GRACE := 0.45
+const GESTURE_STOP_SPEED := 0.8
+const SIT_SPEED := 1.6
+const SEAT_DROP := 0.55
 ## Kroki: dlugosc kroku rosnie z predkoscia, ladowanie slychac po dluzszym locie.
 const STRIDE_BASE := 1.5
 const STRIDE_PER_SPEED := 0.12
@@ -120,6 +125,10 @@ var carrying := false
 var pushing := false
 ## Do kiedy trwa wywrotka (GameClock). Zaczyna ja Slapstick.
 var fallen_until := 0.0
+## Trwajacy gest (Gestures) albo &"". Kazdy sam zauwaza, ze sie skonczyl.
+var gesture := &""
+## Otwarte kolko gestow zabiera ruch prawej galki pada.
+var look_locked := false
 ## Ile razy gracz oberwal lecacym przedmiotem (testy).
 var hits_taken := 0
 
@@ -145,6 +154,12 @@ var _animation_lock := 0.0
 var _carry_pose: CarryPose
 var _sip_pose: SipPose
 var _ragdoll: RagdollPose
+var _gestures: GesturePose
+var _gesture_since := 0.0
+var _gesture_seconds := 0.0
+var _beat := Callable()
+## Jak nisko siedzi kamera, 0-1.
+var _seated := 0.0
 var _limp_until := 0.0
 var _was_lying := false
 ## W ktora strone byl obrocony, gdy upadl. Lezacy moze sie rozgladac, ale cialo zostaje.
@@ -228,6 +243,8 @@ func _spawn_model() -> void:
 	model.rotation.y = PI
 	_carry_pose = CarryPose.attach(model)
 	_sip_pose = SipPose.attach(model)
+	_gestures = GesturePose.attach(model)
+	_gestures.style = slot
 	# Ostatnia, bo lezacemu nie zostaje nic z innych poz.
 	_ragdoll = RagdollPose.attach(model, self)
 	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
@@ -268,7 +285,7 @@ func _look(turn: Vector2) -> void:
 ## Rozgladanie prawa galka pada (wolane co klatke u lokalnego gracza).
 func _pad_look(delta: float) -> void:
 	var pads := Input.get_connected_joypads()
-	if pads.is_empty() or not _has_control():
+	if pads.is_empty() or not _has_control() or look_locked:
 		return
 	var stick := Vector2(Input.get_joy_axis(pads[0], JOY_AXIS_RIGHT_X), Input.get_joy_axis(pads[0], JOY_AXIS_RIGHT_Y))
 	var strength := stick.length()
@@ -731,6 +748,67 @@ func kick() -> void:
 		hands.kick()
 
 
+## Gest z kolka. `seconds` 0 trwa, dopoki gracz sie nie ruszy, a `product` to rzecz podniesiona w toascie.
+func start_gesture(id: StringName, seconds: float, product: StringName, beat: Callable) -> void:
+	if _gestures == null or is_fallen() or lying:
+		return
+	stop_gesture()
+	gesture = id
+	_gesture_since = GameClock.now()
+	_gesture_seconds = seconds
+	_beat = beat
+	_gestures.beat = beat
+	if id == &"sit":
+		_play_once("Sit_Floor_Down", 1.0 / SIT_SPEED, SIT_SPEED)
+	else:
+		_gestures.start(id, _shadow_only(SipPose.make_prop(product)) if product != &"" else null)
+	if hands != null:
+		hands.gesture(id, product)
+
+
+func stop_gesture() -> void:
+	if gesture == &"":
+		return
+	if gesture == &"sit" and not is_fallen() and not lying:
+		_animation_lock = 0.0
+		if ground_speed() < 0.5:
+			_play_once("Sit_Floor_StandUp", 1.13 / STAND_UP_SPEED, STAND_UP_SPEED)
+	gesture = &""
+	_gestures.stop()
+	if hands != null:
+		hands.gesture(&"", &"")
+
+
+## Puszki stukaja sie w tym miejscu.
+func clink(point: Vector3) -> void:
+	_gestures.clink(point)
+	if hands != null:
+		hands.clink()
+
+
+## Rece i nogi sa zajete, wiec wozek i skrzynka musza poczekac.
+func lets_go() -> bool:
+	return is_fallen() or gesture in [&"sit", &"dance"]
+
+
+## Uderzenie radia, a gdy go nie znamy, zwykly zegar.
+func dance_beat() -> float:
+	return _beat.call() if _beat.is_valid() else GameClock.now() * 2.0
+
+
+func _update_gesture() -> void:
+	if gesture == &"":
+		return
+	var passed := GameClock.now() - _gesture_since
+	_gestures.pitch = pitch
+	var over := _gesture_seconds > 0.0 and passed > _gesture_seconds
+	if _gesture_seconds <= 0.0 and passed > GESTURE_GRACE:
+		var on_floor := is_on_floor() if is_local else _remote_on_floor
+		over = not on_floor or ground_speed() > GESTURE_STOP_SPEED or crouch_amount > 0.5
+	if over or lying or is_fallen():
+		stop_gesture()
+
+
 ## Predkosc po ziemi, u wlasnej postaci i u kukielki. W powietrzu zero.
 func ground_speed() -> float:
 	if is_local:
@@ -809,6 +887,7 @@ func _process(delta: float) -> void:
 	else:
 		_remote_move(delta)
 	_update_ragdoll()
+	_update_gesture()
 	_turn_body(delta)
 	head.position.y = lerpf(EYE_HEIGHT, CROUCH_EYE_HEIGHT, crouch_amount)
 	head.rotation = Vector3(pitch, yaw, 0.0)
@@ -819,7 +898,7 @@ func _process(delta: float) -> void:
 		# Jednorazowe animacje maja wlasny ruch rak, wiec na ich czas poza puszcza.
 		var busy := Time.get_ticks_msec() / 1000.0 < _animation_lock
 		_carry_pose.pushing = pushing
-		_carry_pose.holding = not busy and not is_fallen() and (carrying or pushing or (items != null and items.held_by(peer_id) != null))
+		_carry_pose.holding = not busy and not lets_go() and (carrying or pushing or (items != null and items.held_by(peer_id) != null))
 	_update_steps(delta)
 
 
@@ -877,9 +956,22 @@ func _update_camera(delta: float) -> void:
 	var drunk := DRUNK_ROLL * sway * float(Settings.value("camera_shake"))
 	camera.rotate_object_local(Vector3.BACK, sin(time * 1.1) * drunk)
 	camera.rotate_object_local(Vector3.RIGHT, sin(time * 0.7) * drunk * 0.4)
+	_follow_gesture(delta)
 	_lie_down(delta, body.origin)
 	var fov := float(Settings.value("fov")) + (SPRINT_FOV_BONUS if sprinting else 0.0)
 	camera.fov = lerpf(camera.fov, fov, 1.0 - exp(-8.0 * delta))
+
+
+## Siedzacy ma oczy nizej, a tanczacy podskakuje w rytm. Podskoki wylacza suwak wstrzasow.
+func _follow_gesture(delta: float) -> void:
+	_seated = move_toward(_seated, 1.0 if gesture == &"sit" else 0.0, delta * 2.4)
+	camera.global_position.y -= SEAT_DROP * smoothstep(0.0, 1.0, _seated)
+	if gesture != &"dance":
+		return
+	var now := dance_beat()
+	var weight := minf((GameClock.now() - _gesture_since) * 3.0, 1.0) * float(Settings.value("camera_shake"))
+	camera.global_position.y += absf(sin(now * PI)) * 0.07 * weight
+	camera.rotate_object_local(Vector3.BACK, sin(now * PI) * 0.035 * weight)
 
 
 ## Glowa lezy na ziemi, wiec oczy tez. Dalej da sie rozgladac. Przechyl wylacza suwak wstrzasow.
@@ -911,6 +1003,8 @@ func _update_animation() -> void:
 		wanted = "Lie_Idle"
 	elif not on_floor:
 		wanted = "Jump_Idle"
+	elif gesture == &"sit":
+		wanted = "Sit_Floor_Idle"
 	elif speed > SPEED * 1.1:
 		wanted = "Running_A"
 	elif speed > 0.5:
@@ -927,13 +1021,17 @@ func play_action(animation_name: String, seconds: float) -> void:
 func sip(product: StringName) -> void:
 	if _sip_pose == null:
 		return
-	var prop := SipPose.make_prop(product)
+	_sip_pose.start(_shadow_only(SipPose.make_prop(product)))
+	if hands != null:
+		hands.sip(product, float(Catalog.PRODUCTS[product]["promile"]) > 0.0)
+
+
+## Wlasna postac tylko rzuca cien, wiec to, co trzyma, tez.
+func _shadow_only(prop: Node3D) -> Node3D:
 	if prop != null and is_local:
 		for mesh: Node in prop.find_children("*", "GeometryInstance3D", true, false):
 			(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	_sip_pose.start(prop)
-	if hands != null:
-		hands.sip(product, float(Catalog.PRODUCTS[product]["promile"]) > 0.0)
+	return prop
 
 
 func _play_once(animation_name: String, seconds: float, speed := 1.0) -> void:

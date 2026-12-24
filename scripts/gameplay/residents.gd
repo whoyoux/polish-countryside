@@ -107,7 +107,7 @@ func host_tick(delta: float) -> void:
 		if id == &"halina" and snitching_on != 0:
 			continue
 		var walker: Walker = _walkers[id]
-		if life.player_within(walker.position, STOP_DISTANCE):
+		if life.player_within(walker.position, STOP_DISTANCE) or life.gestures.is_dancing(id):
 			continue
 		var entry := plan_of(id)
 		if walker.is_moving() or walker.position.distance_to(entry[1]) > 1.0:

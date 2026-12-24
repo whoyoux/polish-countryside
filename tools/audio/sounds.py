@@ -193,6 +193,34 @@ def whistle(i):
     return x * (0.72 + 0.28 * np.sin(2 * np.pi * 34 * t)) * curve(d, [(0, 0), (0.03, 1), (0.9, 0.9), (1, 0)])
 
 
+def hey(i):
+    """Gwizd na znajomego przez plot: "fiu-fiu"."""
+    top = rand(1750, 2050)
+    up = curve(0.17, [(0, top * 0.62), (0.75, top), (1, top * 1.02)])
+    down = curve(0.3, [(0, top * 0.72), (0.25, top * 1.06), (1, top * 0.55)])
+    parts = []
+    for at, f in ((0, up), (0.24, down)):
+        d = len(f) / s.SR
+        ph = 2 * np.pi * np.cumsum(f * (1 + 0.004 * smooth_noise(d, 60)[: len(f)])) / s.SR
+        breath = s.band(s.noise(d), 1500, 5000)[: len(f)] * 0.12
+        parts.append((at, (np.sin(ph) + 0.08 * np.sin(2 * ph) + breath) * curve(d, [(0, 0), (0.15, 1), (0.75, 0.8), (1, 0)])))
+    return place(0.62, parts)
+
+
+def clap(i):
+    """Dwie szorstkie dlonie: kilka trzasniec tuz po sobie."""
+    parts = [(at, s.band(s.noise(0.09), 700, 3400) * np.exp(-s.times(0.09) / rand(0.008, 0.014)) * g) for at, g in ((0, 0.6), (rand(0.006, 0.01), 0.8), (rand(0.016, 0.022), 1.0))]
+    return place(0.16, parts)
+
+
+def clink(i):
+    """Dwie pelne puszki: glucho, z blaszanym czubkiem i chlupnieciem."""
+    base = rand(780, 960)
+    knock = modal([base, base * 1.58, base * 2.7, base * 4.1], [0.05, 0.04, 0.025, 0.02], [1, 0.8, 0.5, 0.3], 0.25, 0.02)
+    slosh = s.band(s.noise(0.3), 400, 1500) * np.clip(smooth_noise(0.3, 40), 0, 1) * curve(0.3, [(0, 0), (0.2, 0.3), (1, 0)])
+    return place(0.45, [(0, knock), (0.045, knock * 0.35), (0.06, slosh)])
+
+
 def stamp(i):
     t = s.times(0.35)
     return modal([75, 130, 210], [0.06, 0.05, 0.03], [1, 0.8, 0.4], 0.35) + 0.5 * s.band(s.noise(0.35), 300, 2500) * np.exp(-t / 0.02)
@@ -444,7 +472,7 @@ SOUNDS = {
     "burp_small": (lambda i: burp(rand(0.35, 0.5), i), 3, 0.7, "game"), "burp_big": (lambda i: burp(rand(1.1, 1.7), i), 3, 0.9, "game"),
     "eat": (eat, 3, 0.6, "game"), "hiccup": (hiccup, 3, 0.7, "game"), "snore": (snore, 2, 0.7, "game"),
     "coins": (coins, 3, 0.6, "game"), "register": (register, 1, 0.8, "game"), "shop_bell": (shop_bell, 1, 0.6, "game"),
-    "chop": (chop, 4, 0.9, "game"), "whistle": (whistle, 1, 0.8, "game"), "stamp": (stamp, 2, 0.9, "game"), "cell_door": (cell_door, 1, 0.9, "game"),
+    "chop": (chop, 4, 0.9, "game"), "whistle": (whistle, 1, 0.8, "game"), "stamp": (stamp, 2, 0.9, "game"), "hey": (hey, 3, 0.6, "game"), "clap": (clap, 4, 0.7, "game"), "clink": (clink, 3, 0.8, "game"), "cell_door": (cell_door, 1, 0.9, "game"),
     "page": (page, 2, 0.7, "game"), "dice": (dice, 3, 0.7, "game"), "card": (card, 3, 0.6, "game"), "whoosh": (whoosh, 3, 0.6, "game"), "pop": (pop, 2, 0.6, "game"),
     "tumble": (tumble, 3, 0.9, "game"), "heartbeat": (heartbeat, 1, 0.9, "game"), "splash": (splash, 2, 0.7, "game"),
     "bark": (bark, 4, 0.9, "game"), "cluck": (cluck, 4, 0.7, "game"), "squawk": (squawk, 3, 0.8, "game"), "rooster": (rooster, 1, 0.8, "game"),

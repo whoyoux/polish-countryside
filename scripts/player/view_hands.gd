@@ -34,6 +34,12 @@ const RIGHT_BAG := [Vector3(0.86, -0.46, -1.12), Vector3(38, 12, 62)]
 const LEFT_SIP := [Vector3(-0.12, -0.36, -0.72), Vector3(24, -30, 10)]
 const LEFT_BITE := [Vector3(-0.1, -0.36, -0.7), Vector3(24, -30, 40)]
 const LEFT_REACH := [Vector3(-0.14, -0.4, -1.1), Vector3(26, -28, -30)]
+## Gesty: lewa reka, bo w prawej jest reklamowka.
+const LEFT_WAVE := [Vector3(-0.42, -0.1, -1.15), Vector3(72, 0, 0)]
+const LEFT_POINT := [Vector3(-0.16, -0.34, -0.95), Vector3(20, -14, 0)]
+const LEFT_TOAST := [Vector3(-0.2, -0.12, -1.15), Vector3(14, -24, 8)]
+const LEFT_DANCE := [Vector3(-0.55, -0.35, -1.15), Vector3(30, -12, -10)]
+const CLINK_SECONDS := 0.5
 ## Dlon na raczce wozka, wzgledem gracza: lewa, a prawa to jej lustro.
 const PUSH_TURN := Vector3(-14, 0, -90)
 ## Raczka jest blizej oka niz reklamowka, wiec dlonie bylyby za duze.
@@ -57,6 +63,13 @@ var _grab_time := INF
 var _swing_time := INF
 var _leg: Node3D
 var _kick_time := INF
+## Lewa dlon: zwykla, z wyciagnietym palcem i otwarta.
+var _fist: Node3D
+var _pointing: Node3D
+var _palm: Node3D
+var _gesture := &""
+var _gesture_time := 0.0
+var _clink_time := INF
 var _bag_key := ""
 var _walk := 0.0
 var _lag := Vector2.ZERO
@@ -71,6 +84,9 @@ func _ready() -> void:
 	_rig.scale = Vector3.ONE * RIG_SCALE
 	add_child(_rig)
 	_left = _make_arm(false)
+	_fist = _left.get_child(0)
+	_pointing = _add_arm(_left, "props/arm_point", false)
+	_palm = _add_arm(_left, "props/arm_open", false)
 	_right = _make_arm(true)
 	_bag = Node3D.new()
 	_rig.add_child(_bag)
@@ -91,11 +107,16 @@ func _ready() -> void:
 
 func _make_arm(right: bool) -> Node3D:
 	var holder := B.group(_rig, "Right" if right else "Left", Vector3.ZERO)
-	var arm := B.model(holder, "props/arm", Vector3.DOWN * GRIP)
+	_add_arm(holder, "props/arm", right)
+	return holder
+
+
+func _add_arm(holder: Node3D, model: String, right: bool) -> Node3D:
+	var arm := B.model(holder, model, Vector3.DOWN * GRIP)
 	# Model patrzy w +Z i jest wtedy lewa reka, prawa to jej lustro.
 	arm.basis = Basis(Vector3.UP, PI).scaled(Vector3(-1.0 if right else 1.0, 1.0, 1.0))
 	B.tint(arm, "Sleeve", SLEEVES[player.slot % SLEEVES.size()])
-	return holder
+	return arm
 
 
 ## Wlasne cialo rzuca cien, a rece sa w jego srodku, wiec cieni na nich nie rysujemy.
@@ -112,6 +133,7 @@ func _dress(root: Node3D) -> void:
 # --- Co robia rece ----------------------------------------------------------------
 
 func sip(product: StringName, drinks: bool) -> void:
+	gesture(&"", &"")
 	_drop_prop()
 	_prop = SipPose.make_prop(product)
 	if _prop == null:
@@ -121,6 +143,27 @@ func sip(product: StringName, drinks: bool) -> void:
 	_left.add_child(_prop)
 	_prop.position = Vector3.DOWN * 0.13
 	_dress(_prop)
+
+
+## Gest z kolka albo &"", gdy sie skonczyl. `product` to puszka podniesiona w toascie.
+func gesture(id: StringName, product: StringName) -> void:
+	if _gesture == &"toast":
+		_drop_prop()
+	_gesture = id
+	_gesture_time = 0.0
+	_clink_time = INF
+	if id != &"toast":
+		return
+	_drop_prop()
+	_prop = SipPose.make_prop(product) if product != &"" else null
+	if _prop != null:
+		_left.add_child(_prop)
+		_prop.position = Vector3.DOWN * 0.13
+		_dress(_prop)
+
+
+func clink() -> void:
+	_clink_time = 0.0
 
 
 func grab() -> void:
@@ -166,6 +209,10 @@ func fill(empties: Dictionary, capacity: int) -> void:
 ## Do zrzutow: ruch zatrzymany w tej sekundzie.
 func preview(what: String, seconds: float) -> void:
 	match what:
+		"wave", "dance", "point", "toast":
+			if _gesture != StringName(what):
+				gesture(StringName(what), &"harnol")
+			_gesture_time = seconds
 		"sip", "eat":
 			if _prop == null:
 				sip(&"harnol" if what == "sip" else &"roll", what == "sip")
@@ -189,13 +236,17 @@ func _drop_prop() -> void:
 
 func _process(delta: float) -> void:
 	var item := player.items != null and player.items.held_by(player.peer_id) != null
-	var both := player.pushing or item or player.carrying
+	var pushing := player.pushing and not player.lets_go()
+	var both := pushing or item or player.carrying
 	visible = not player.lying and not player.is_fallen() and player.camera.current
 	_kick_pose(delta)
+	_pointing.visible = _gesture == &"point"
+	_palm.visible = _gesture == &"wave"
+	_fist.visible = not _pointing.visible and not _palm.visible
 	var left: Array = LEFT_AWAY
 	var right: Array = RIGHT_BAG
 	var ease := 1.0 - exp(-EASE * delta)
-	if player.pushing:
+	if pushing:
 		left = _on_handle(-1.0)
 		right = _on_handle(1.0)
 	elif both:
@@ -205,6 +256,10 @@ func _process(delta: float) -> void:
 	_axe.visible = _swing_time != INF
 	if _sip_time != INF:
 		left = _sip_pose(delta)
+	elif _gesture != &"":
+		left = _gesture_pose(delta, left)
+		if _gesture == &"dance" and not both:
+			right = [RIGHT_BAG[0] + Vector3(0.0, 0.16, 0.0) * _dance_swing(PI), RIGHT_BAG[1]]
 	elif _grab_time != INF:
 		_grab_time += delta
 		left = LEFT_REACH if _grab_time < GRAB_SECONDS * 0.55 else LEFT_AWAY
@@ -217,9 +272,10 @@ func _process(delta: float) -> void:
 	_place(_left, left, 1.0 - exp(-EASE * delta) if _swing_time != INF else ease)
 	_place(_right, right, ease)
 	# Na raczce rece musza siedziec dokladnie, a nie doganiac kamere.
-	_held = move_toward(_held, 1.0 if player.pushing and _sip_time == INF else 0.0, delta * 5.0)
-	if player.pushing:
-		_place(_left, left, _held if _sip_time == INF else 0.0)
+	var left_busy := _sip_time != INF or _gesture != &""
+	_held = move_toward(_held, 1.0 if pushing and not left_busy else 0.0, delta * 5.0)
+	if pushing:
+		_place(_left, left, _held if not left_busy else 0.0)
 		_place(_right, right, _held)
 	_left.scale = Vector3.ONE * lerpf(1.0, HANDLE_SCALE, _held)
 	_right.scale = _left.scale
@@ -250,6 +306,29 @@ func _sip_pose(delta: float) -> Array:
 		return [LEFT_SIP[0] + Vector3(0.0, 0.1, 0.05) * tilt / 62.0, LEFT_SIP[1] + Vector3(tilt, 0, 0)]
 	# Trzy kesy.
 	return [LEFT_BITE[0] + Vector3(0, 0.05, 0.12) * maxf(sin(_sip_time * 15.0), 0.0), LEFT_BITE[1]]
+
+
+func _gesture_pose(delta: float, rest: Array) -> Array:
+	_gesture_time += delta
+	_clink_time += delta
+	match _gesture:
+		&"wave":
+			var swing := sin(_gesture_time * 12.0)
+			return [LEFT_WAVE[0] + Vector3(swing * 0.14, 0.0, 0.0), LEFT_WAVE[1] + Vector3(0.0, 0.0, swing * -40.0)]
+		&"point":
+			return [LEFT_POINT[0] + Vector3.FORWARD * exp(-_gesture_time * 7.0) * sin(_gesture_time * 20.0) * 0.12, LEFT_POINT[1]]
+		&"toast":
+			var knock := sin(minf(_clink_time / CLINK_SECONDS, 1.0) * PI)
+			return [LEFT_TOAST[0] + Vector3(0.1, 0.02, -0.28) * knock + Vector3.UP * sin(_gesture_time * 5.0) * 0.015, LEFT_TOAST[1]]
+		&"dance":
+			var up := _dance_swing(0.0)
+			return [LEFT_DANCE[0] + Vector3(0.12, 0.5, 0.0) * up, LEFT_DANCE[1] + Vector3(0.0, 0.0, -20.0 * up)]
+	return rest
+
+
+## 0-1 w rytm radia: rece na zmiane w gorze.
+func _dance_swing(shift: float) -> float:
+	return 0.5 + 0.5 * sin(player.dance_beat() * PI + shift)
 
 
 ## Zamach nad glowe i uderzenie.
@@ -299,7 +378,7 @@ func _sway(delta: float) -> void:
 	var bob := Vector3(cos(_walk) * 0.022, -absf(sin(_walk)) * 0.03, 0.0) * stride
 	var drunk := Vector3(sin(time * 1.3), sin(time * 1.9) * 0.6, 0.0) * 0.05 * player.sway
 	var breath := Vector3(0.0, sin(time * 1.6) * 0.006, 0.0)
-	if player.pushing:
+	if player.pushing and not player.lets_go():
 		bob = Vector3.ZERO
 		drunk = Vector3.ZERO
 		_lag = Vector2.ZERO

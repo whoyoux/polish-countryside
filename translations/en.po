@@ -3404,3 +3404,72 @@ msgstr "A BOTTLE?! Who printed these cards?! Take it, and not a word to anyone."
 
 msgid "Cała flaszka. Dwadzieścia lat tu stoję i nic, a ty z ulicy..."
 msgstr "A whole bottle. Twenty years I've stood here for nothing, and you just walk in..."
+
+msgid "Gesty (przytrzymaj)"
+msgstr "Gestures (hold)"
+
+msgid "Gesty"
+msgstr "Gestures"
+
+msgid "Pomachaj"
+msgstr "Wave"
+
+msgid "Zatańcz"
+msgstr "Dance"
+
+msgid "Usiądź"
+msgstr "Sit"
+
+msgid "Pokaż"
+msgstr "Point"
+
+msgid "Toast"
+msgstr "Cheers"
+
+msgid "Kto cię lubi, ten odmacha."
+msgstr "Anyone who likes you waves back."
+
+msgid "Przy radiu u Magdy porywa do tańca całą okolicę."
+msgstr "By Magda's radio it gets the whole neighbourhood dancing."
+
+msgid "Na ziemi, bo bliżej. Wstajesz, gdy ruszysz."
+msgstr "On the ground, it's closer. Move to get up."
+
+msgid "Palcem. Mama mówiła, że nieładnie."
+msgstr "With your finger. Mum said it's rude."
+
+msgid "We dwóch i z procentami w ręku: lżejszy kac i trochę promili."
+msgstr "Two of you, each with a drink: a lighter hangover and a little more alcohol."
+
+msgid "Wskaż myszą i puść klawisz"
+msgstr "Point with the mouse and let go of the key"
+
+msgid "Palcem to se w nosie pogrzeb."
+msgstr "Go stick that finger up your nose."
+
+msgid "No co? Puszek nie widziałeś?"
+msgstr "What? Never seen cans before?"
+
+msgid "Tylko mi półek nie poprzewracajcie!"
+msgstr "Just don't knock my shelves over!"
+
+msgid "Kolano mi strzyka, ale w rytm."
+msgstr "My knee clicks, but it clicks in time."
+
+msgid "Ostatni raz tak hulałem na dożynkach w osiemdziesiątym drugim."
+msgstr "Last time I danced like this was the harvest fair in eighty-two."
+
+msgid "Jako sołtys ogłaszam tańce za otwarte."
+msgstr "As village head, I declare the dancing open."
+
+msgid "Nieboszczyk mąż tak nie umiał, świeć Panie."
+msgstr "My late husband could never dance like that, God rest him."
+
+msgid "Dawid też tańczył. I to przed Arką."
+msgstr "David danced too. Before the Ark, no less."
+
+msgid "Toast na sucho się nie liczy. Potrzebujesz czegoś z procentami."
+msgstr "A dry toast doesn't count. You need something with alcohol in it."
+
+msgid "No to zdrowie! Od razu lżej na duszy i wątrobie."
+msgstr "Cheers! Easier on the soul and the liver already."
