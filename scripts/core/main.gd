@@ -196,12 +196,16 @@ func _on_game_started() -> void:
 		first_steps = FirstSteps.new()
 		first_steps.life = world.life
 		first_steps.column = status_hud.column
+		first_steps.tree_exited.connect(func(): first_steps = null)
 		add_child(first_steps)
 	if world.life != null and (args.has("intro") or _shows_off()):
 		var intro := Intro.new()
 		intro.player = world.local_player()
 		intro.hold = float(args.get("intro", -1.0))
 		world.add_child(intro)
+		# Lot czeka, az ktokolwiek go zobaczy.
+		intro.set_process(false)
+		transition.opening.connect(intro.set_process.bind(true), CONNECT_ONE_SHOT)
 	transition.reveal()
 	if args.has("day-event") and world.life != null and world.life.is_authority():
 		world.life.events.start(StringName(args["day-event"]))

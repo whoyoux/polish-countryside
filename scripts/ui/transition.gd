@@ -3,6 +3,9 @@ extends CanvasLayer
 ## Przejscie miedzy menu a wsia: trzy kartki gazetki zasuwaja ekran, a pod nimi buduje sie swiat.
 ## Swiat powstaje w jednej klatce, wiec ekran musi byc zasloniety, zanim to sie zacznie (Net.game_starting).
 
+## Ekran wlasnie zaczyna sie odslaniac (albo nie byl zasloniety).
+signal opening
+
 const COVER_SECONDS := 0.42
 const REVEAL_SECONDS := 0.5
 ## Tyle najkrocej widac rade, zeby dalo sie ja przeczytac.
@@ -41,7 +44,7 @@ class Page:
 	var back := 0.0
 
 	func _draw() -> void:
-		if front <= back:
+		if front - back < 0.005:
 			return
 		var width := size.x * (1.0 + SLANT) + 60.0
 		var slope := size.x * SLANT
@@ -122,6 +125,7 @@ func _show_words() -> void:
 ## Odslania to, co powstalo pod kartkami. Wolane zaraz po zbudowaniu swiata.
 func reveal(read := true) -> void:
 	if not _root.visible:
+		opening.emit()
 		return
 	# Pierwsze klatki nowego swiata trwaja dlugo i zjadlyby cala animacje.
 	for i in 4:
@@ -130,6 +134,7 @@ func reveal(read := true) -> void:
 	if left > 0.0:
 		await get_tree().create_timer(left).timeout
 	_stop()
+	opening.emit()
 	_words.visible = false
 	_tween = create_tween().set_parallel()
 	for i in _sheets.size():

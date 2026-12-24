@@ -54,5 +54,5 @@ func _test_steps() -> void:
 	zul.money += 250
 	await expect("potem flaszka", func(): return steps._step == FirstSteps.Step.FLASK)
 	zul.flask_halves = 1
-	await expect("i kartka znika", func(): return not is_instance_valid(steps))
+	await expect("i kartka znika", func(): return main.first_steps == null)
 	check(not Settings.value("first_steps"), "drugi raz juz sie nie pokaze")
