@@ -49,6 +49,12 @@ func apply(message: Dictionary) -> void:
 			_at_player(GameSound.Kind.PAGE, Net.local_id())
 		"bitten":
 			_at_player(GameSound.Kind.BARK, Net.local_id())
+		"dog":
+			if message.m == "eat":
+				_at_dog(GameSound.Kind.EAT)
+			elif message.m == "bark":
+				_at_dog(GameSound.Kind.BARK)
+				_dog_in = GuardDog.BARK_SECONDS
 
 
 func _consumed(peer: int, product: StringName) -> void:
@@ -164,17 +170,20 @@ func _watch_rival() -> void:
 	_rival_cans = cans
 
 
-## Burek szczeka na tego, kto podejdzie blisko.
+## Burek szczeka na tego, kto podejdzie blisko, chyba ze spi albo cos robi.
 func _watch_dog(delta: float) -> void:
 	_dog_in -= delta
 	if _dog_in > 0.0:
 		return
 	_dog_in = randf_range(0.5, 1.1)
-	var dog := life.dog.npc_body()
-	if life.player_within(dog.global_position, 9.0):
-		_at(GameSound.Kind.BARK, dog.global_position + Vector3.UP * 0.5)
+	if life.player_within(life.dog.npc_body().global_position, 9.0) and life.dog.bark():
+		_at_dog(GameSound.Kind.BARK)
 	else:
 		_dog_in = 0.4
+
+
+func _at_dog(kind: GameSound.Kind) -> void:
+	_at(kind, life.dog.npc_body().global_position + Vector3.UP * 0.5)
 
 
 # --- Odtwarzanie -----------------------------------------------------------------------------------

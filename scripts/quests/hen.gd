@@ -4,8 +4,6 @@ extends Node3D
 ## dojezdzaja. Boi sie stojacych i idacych, ale na kucaka da sie do niej podejsc.
 ## Przodem jest +Z.
 
-const B := preload("res://scripts/village/builder.gd")
-
 const FEAR_RADIUS := 5.0
 ## Kucajacy moze podejsc na wyciagniecie reki.
 const SNEAK_RADIUS := 1.3
@@ -20,6 +18,11 @@ const SMOOTHING := 10.0
 ## Od takiej predkosci widac, ze ucieka.
 const EXCITED_SPEED := 2.5
 const SNAP_DISTANCE := 4.0
+## Przy tych predkosciach lapki nie slizgaja sie po ziemi (rig.pace() w skrypcie modelu).
+const WALK_PACE := 0.63
+const RUN_PACE := 4.05
+## Dwa razy animacja "Peck".
+const PECK_SECONDS := 2.8
 ## Kierunki sprawdzane po kolei, gdy droga jest zajeta (stopnie od wymarzonego).
 const TURNS: Array[float] = [0, 25, -25, 50, -50, 80, -80, 110, -110, 145, -145, 180]
 
@@ -34,8 +37,9 @@ var _away := Vector3.FORWARD
 var _mood_left := 0.0
 var _stroll := Vector3.ZERO
 var _time := 0.0
-var _body: Node3D
-var _wings: Array[Node3D] = []
+var _speed := 0.0
+var _peck_in := 1.0
+var _animation: AnimationPlayer
 var _cluck: Label3D
 var _feeler := PhysicsShapeQueryParameters3D.new()
 
@@ -123,51 +127,58 @@ func _room(direction: Vector3) -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
-	var running := false
+	var speed := 0.0
 	if is_instance_valid(carrier):
-		# We wlasnych rekach dalej i nizej, zeby nie zaslaniala widoku.
-		var hold := Vector3(0.12, -0.42, -0.35) if carrier.is_local else Vector3(0, -0.12, 0)
-		global_transform = carrier.hold_transform() * Transform3D(Basis(Vector3.UP, PI * 0.75), hold)
+		# We wlasnych rekach dalej i nizej, zeby nie zaslaniala widoku, i bokiem, zeby widac bylo dziob.
+		var hold := Vector3(0.08, -0.68, -0.35) if carrier.is_local else Vector3(0, -0.12, 0)
+		var turn := PI * (0.58 if carrier.is_local else 0.75)
+		global_transform = carrier.hold_transform() * Transform3D(Basis(Vector3.UP, turn), hold)
 	else:
-		var before := position
 		var weight := 1.0 if position.distance_to(spot) > SNAP_DISTANCE else 1.0 - exp(-SMOOTHING * delta)
+		if weight < 1.0:
+			speed = position.distance_to(spot) * weight / maxf(delta, 0.0001)
 		position = position.lerp(spot, weight)
-		running = weight < 1.0 and position.distance_to(before) > EXCITED_SPEED * delta
 		rotation = Vector3(0, lerp_angle(rotation.y, facing, weight), 0)
-	var excited := running or is_instance_valid(carrier)
-	_body.position.y = absf(sin(_time * 14.0)) * 0.05 if running else 0.0
-	for i in _wings.size():
-		_wings[i].rotation.z = (sin(_time * 24.0) * 0.6 + 0.5 if excited else 0.0) * (1.0 if i == 0 else -1.0)
+	_speed = lerpf(_speed, speed, 1.0 - exp(-8.0 * delta))
+	var running := _speed > EXCITED_SPEED
+	_animate(delta, running)
 	_cluck.visible = running and not is_instance_valid(carrier)
 
 
+func _animate(delta: float, running: bool) -> void:
+	var wanted := &"Idle"
+	var pace := 1.0
+	if is_instance_valid(carrier):
+		wanted = &"Carried"
+	elif running:
+		wanted = &"Running_A"
+		pace = clampf(_speed / RUN_PACE, 0.7, 1.6)
+	elif _speed > 0.2:
+		wanted = &"Walking_A"
+		pace = clampf(_speed / WALK_PACE, 0.7, 2.5)
+	else:
+		# Co chwile cos dziobie.
+		_peck_in -= delta
+		if _peck_in < -PECK_SECONDS:
+			_peck_in = randf_range(0.8, 3.0)
+		if _peck_in < 0.0:
+			wanted = &"Peck"
+	_animation.speed_scale = pace
+	if _animation.current_animation != wanted:
+		_animation.play(wanted, 0.12)
+
+
 func _build() -> void:
-	_body = B.group(self, "Body", Vector3.ZERO)
-	var rust := Color("a4502a")
-	var dark := Color("7d3a1e")
-	var beak := Color("e2a33c")
-	var red := Color("c8322b")
-	for x: float in [-0.06, 0.06]:
-		B.box(_body, Vector3(0.025, 0.14, 0.025), Vector3(x, 0, 0), beak, false)
-		B.box(_body, Vector3(0.05, 0.02, 0.09), Vector3(x, 0, 0.02), beak, false)
-	B.box(_body, Vector3(0.24, 0.22, 0.34), Vector3(0, 0.13, 0), rust, false)
-	B.box(_body, Vector3(0.14, 0.2, 0.1), Vector3(0, 0.26, -0.18), dark, false)
-	B.box(_body, Vector3(0.13, 0.26, 0.13), Vector3(0, 0.27, 0.15), rust, false)
-	B.box(_body, Vector3(0.06, 0.05, 0.08), Vector3(0, 0.42, 0.24), beak, false)
-	B.box(_body, Vector3(0.04, 0.09, 0.14), Vector3(0, 0.53, 0.15), red, false)
-	B.box(_body, Vector3(0.05, 0.07, 0.03), Vector3(0, 0.34, 0.22), red, false)
-	for x: float in [-0.066, 0.066]:
-		B.box(_body, Vector3(0.012, 0.035, 0.035), Vector3(x, 0.455, 0.18), Color("1f1b18"), false)
-	for side: float in [1.0, -1.0]:
-		var wing := B.group(_body, "Wing", Vector3(side * 0.12, 0.32, -0.01))
-		B.box(wing, Vector3(0.04, 0.15, 0.24), Vector3(side * 0.02, -0.15, 0), dark, false)
-		_wings.append(wing)
+	var model := CharacterModel.make("hen")
+	model.scale = Vector3.ONE * CharacterModel.SCALE
+	add_child(model)
+	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
 	_cluck = Label3D.new()
 	_cluck.text = "Ko ko ko!"
 	_cluck.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_cluck.font_size = 44
 	_cluck.pixel_size = 0.0035
 	_cluck.outline_size = 12
-	_cluck.position.y = 0.8
+	_cluck.position.y = 0.95
 	_cluck.visibility_range_end = 22.0
 	add_child(_cluck)

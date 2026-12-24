@@ -60,20 +60,42 @@ func _check_body(npc: Npc) -> void:
 		_check(is_equal_approx(capsule.radius, 0.3) and is_equal_approx(capsule.height, 1.8), "%s keeps the collider" % id)
 
 
-func _spawn_magda() -> Npc:
-	var npc := Npc.create(&"magda")
+func _spawn(id: StringName) -> Npc:
+	var npc := Npc.create(id)
 	root.add_child(npc)
 	return npc
 
 
 ## Położenia przychodzą co 0,1 s jak od gospodarza, a animacja mimo to się nie przełącza w kółko.
 func _check_moves() -> void:
-	var npc := _spawn_magda()
 	# Wczytane dopiero tutaj, bo przy starcie programu nie ma jeszcze autoloadów, z których korzystają.
 	load("res://scripts/world/world.gd")
 	var rival: GDScript = load("res://scripts/gameplay/rival.gd")
 	var scrap: GDScript = load("res://scripts/gameplay/scrap.gd")
 	var cases := [[rival.TIRED_SPEED, "Walking_A"], [rival.WALK_SPEED, "Walking_A"], [scrap.OWNER_SPEED, "Running_A"], [rival.FLEE_SPEED, "Running_A"], [0.0, "Idle"]]
+	var npc := _spawn(&"magda")
+	_check_speeds(npc, cases)
+	npc.lying = true
+	npc._process(FRAME)
+	_check(npc._animation.current_animation == "Lie_Idle", "a beaten person lies down")
+	npc.free()
+	_check_dog()
+
+
+func _check_dog() -> void:
+	var guard: GDScript = load("res://scripts/gameplay/guard_dog.gd")
+	var dog := _spawn(&"dog")
+	_check_speeds(dog, [[guard.RETURN_SPEED, "Walking_A"], [guard.SPEED, "Running_A"], [0.0, "Idle"]])
+	dog.act(&"Bark", 0.5)
+	dog._process(FRAME)
+	_check(dog._animation.current_animation == "Bark" and not dog.is_idle(), "the dog barks")
+	dog.idle = &"Lie_Idle"
+	_wait(dog)
+	_check(dog._animation.current_animation == "Lie_Idle" and dog.is_idle(), "after barking the dog goes to sleep")
+	dog.free()
+
+
+func _check_speeds(npc: Npc, cases: Array) -> void:
 	var at := Vector3.ZERO
 	for case: Array in cases:
 		var seen := {}
@@ -84,15 +106,11 @@ func _check_moves() -> void:
 			npc._process(FRAME)
 			if frame >= 60:
 				seen[String(npc._animation.current_animation)] = true
-		_check(seen.keys() == [case[1]], "at %.1f m/s the animation is %s, got %s" % [case[0], case[1], seen.keys()])
-	npc.lying = true
-	npc._process(FRAME)
-	_check(npc._animation.current_animation == "Lie_Idle", "a beaten person lies down")
-	npc.free()
+		_check(seen.keys() == [case[1]], "%s at %.1f m/s: the animation is %s, got %s" % [npc.npc_id, case[0], case[1], seen.keys()])
 
 
 func _check_talk() -> void:
-	var npc := _spawn_magda()
+	var npc := _spawn(&"magda")
 	npc.rotation_degrees.y = 160.0
 	var player := Node3D.new()
 	root.add_child(player)

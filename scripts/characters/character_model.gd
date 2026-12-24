@@ -7,7 +7,8 @@ const SCALE := 0.75
 const ANIMATIONS := "res://assets/animations/people.glb"
 ## Import glTF nie zapętla animacji, a te muszą się powtarzać.
 const LOOPED: Array[StringName] = [&"Idle", &"Unarmed_Idle", &"Walking_A", &"Walking_B", &"Walking_C", &"Walking_Backwards",
-	&"Running_A", &"Running_B", &"Jump_Idle", &"Lie_Idle", &"Sit_Chair_Idle", &"Sit_Floor_Idle", &"Cheer"]
+	&"Running_A", &"Running_B", &"Jump_Idle", &"Lie_Idle", &"Sit_Chair_Idle", &"Sit_Floor_Idle", &"Cheer",
+	&"Bark", &"Eat", &"Dig", &"Peck", &"Carried"]
 
 
 static func exists(id: String) -> bool:

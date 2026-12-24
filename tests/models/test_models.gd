@@ -7,6 +7,11 @@ const ROOT := "res://assets/models"
 const PALETTE := ROOT + "/palette.png"
 ## Najwięcej trójkątów na model w danym folderze.
 const LIMITS := {"characters": 4500, "buildings": 3000, "props": 800, "nature": 300}
+## Zwierzęta mają własny szkielet, więc te animacje muszą być w ich plikach.
+const ANIMALS := {
+	"dog": ["Idle", "Walking_A", "Running_A", "Bark", "Bite", "Eat", "Scratch", "Dig", "Lie_Idle"],
+	"hen": ["Idle", "Peck", "Walking_A", "Running_A", "Carried"],
+}
 
 var _failures := 0
 
@@ -60,7 +65,10 @@ func _check_model(path: String, limit: int) -> void:
 func _check_character(path: String, model: Node3D) -> void:
 	var skeletons := model.find_children("*", "Skeleton3D", true, false)
 	_check(skeletons.size() == 1, "%s has one skeleton" % path)
-	if skeletons.is_empty() or (skeletons[0] as Skeleton3D).find_bone("upperarm.l") < 0:
+	if skeletons.is_empty():
+		return
+	if (skeletons[0] as Skeleton3D).find_bone("upperarm.l") < 0:
+		_check_animal(path)
 		return
 	var person := CharacterModel.make(path.get_file())
 	var player := person.get_node("AnimationPlayer") as AnimationPlayer
@@ -76,6 +84,16 @@ func _check_character(path: String, model: Node3D) -> void:
 		_check(CarryPose.attach(person) != null, "%s can carry things" % path)
 		_check(SipPose.attach(person) != null, "%s can drink" % path)
 	person.free()
+
+
+func _check_animal(path: String) -> void:
+	var animal := CharacterModel.make(path.get_file())
+	var player := animal.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	_check(player != null and ANIMALS.has(path.get_file()), "%s is a person or an animal from the list" % path)
+	if player != null:
+		for animation: String in ANIMALS.get(path.get_file(), []):
+			_check(player.has_animation(animation), "%s has the animation %s" % [path, animation])
+	animal.free()
 
 
 func _check_material(path: String, material: BaseMaterial3D) -> void:

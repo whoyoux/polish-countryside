@@ -61,6 +61,8 @@ COLORS = [
     ("can_green_dark", "24642f"), ("mustard_dark", "6b4300"), ("glass_clear", "b4d3e2"), ("crust", "a8652a"), ("sausage", "b34a32"),
     # domy: biel, którą gra maluje na kolor z tabeli, pustaki, okno nocą
     ("tint", "ffffff"), ("block", "b8aa9b"), ("block_dark", "94867a"), ("window_light", "ffd46b"),
+    # zwierzęta
+    ("dog", "b07a42"), ("dog_light", "ecd2a2"), ("dog_dark", "6b4526"), ("hen", "bf5a2c"), ("hen_light", "e09a58"), ("hen_dark", "7d3a1e"),
 ]
 
 INDEX = {name: i for i, (name, _) in enumerate(COLORS)}

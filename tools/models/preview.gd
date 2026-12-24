@@ -25,7 +25,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var args := OS.get_cmdline_user_args()
-	var views := PERSON_VIEWS if args[0].begins_with("characters/") else THING_VIEWS
+	var views := _views(args[0])
 	@warning_ignore("integer_division")
 	var sheet := Image.create_empty(PANEL.x * COLUMNS, PANEL.y * (views.size() / COLUMNS), false, Image.FORMAT_RGB8)
 	var stages: Array[SubViewport] = []
@@ -40,6 +40,25 @@ func _run() -> void:
 		@warning_ignore("integer_division")
 		sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, PANEL), Vector2i(i % COLUMNS, i / COLUMNS) * PANEL)
 	quit(sheet.save_png(args[1]))
+
+
+## Zwierzę ma własne animacje, inne niż ludzie: każda jest na dwóch obrazkach, w różnych chwilach.
+func _views(path: String) -> Array[Array]:
+	if not path.begins_with("characters/"):
+		return THING_VIEWS
+	var animal := (load("res://assets/models/%s.glb" % path) as PackedScene).instantiate()
+	var player := animal.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if player == null:
+		animal.free()
+		return PERSON_VIEWS
+	var views: Array[Array] = [[Vector2(20, 10), "Idle", 0.0], [Vector2(-90, 5), "Idle", 0.0], [Vector2(200, 15), "Idle", 0.0]]
+	for animation in player.get_animation_list():
+		for part: float in [0.3, 0.55]:
+			views.append([Vector2(55, 10), animation, player.get_animation(animation).length * part])
+	while views.size() % COLUMNS != 0:
+		views.append([Vector2(0, 5), "Idle", 0.0])
+	animal.free()
+	return views
 
 
 func _stage(path: String, shot: Array, last: bool) -> SubViewport:
@@ -67,7 +86,9 @@ func _stage(path: String, shot: Array, last: bool) -> SubViewport:
 		view.add_child(person)
 		_pose(person, shot[1], shot[2])
 		seen = AABB(Vector3(-0.75, 0, -0.75), Vector3(1.5, 2.3, 1.5))
-		if shot[1] == "Lie_Idle":
+		if person.get_node("Rig/Skeleton3D").find_bone("upperarm.l") < 0:
+			seen = bounds(person)
+		elif shot[1] == "Lie_Idle":
 			seen = AABB(Vector3(-0.9, 0, -1.9), Vector3(1.8, 0.8, 2.4))
 	else:
 		var model := (load("res://assets/models/%s.glb" % path) as PackedScene).instantiate() as Node3D

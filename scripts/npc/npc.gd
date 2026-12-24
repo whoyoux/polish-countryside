@@ -8,9 +8,9 @@ const B := preload("res://scripts/village/builder.gd")
 const SKIN := Color("d9a98a")
 ## Od tej prędkości (m/s) postać biegnie, a nie idzie.
 const RUN_FROM := 4.0
-## Przy tych prędkościach stopy z animacji nie ślizgają się po ziemi.
-const WALK_PACE := 1.3
-const RUN_PACE := 3.4
+## Przy tych prędkościach stopy z animacji nie ślizgają się po ziemi: [chód, bieg]. Pies liczy je z rig.pace().
+const PACES := {&"dog": [1.9, 4.05]}
+const PERSON_PACES: Array = [1.3, 3.4]
 ## Rozmówca, który odejdzie dalej, kończy rozmowę.
 const LISTEN_DISTANCE := 4.5
 
@@ -18,11 +18,16 @@ var npc_id: StringName
 var display_name: String
 ## Lezy pobity.
 var lying := false
+## Animacja, gdy postać stoi, na przykład drzemka psa.
+var idle := &"Idle"
 
 var _next_line := {}
 var _body: Node3D
 ## Odtwarzacz modelu albo null, gdy postać jest z brył.
 var _animation: AnimationPlayer
+## Jednorazowa animacja (act) i ile sekund jeszcze trwa.
+var _act := &""
+var _act_left := 0.0
 var _time := 0.0
 var _speed := 0.0
 ## Na kogo postać teraz patrzy.
@@ -50,12 +55,10 @@ func _ready() -> void:
 	var is_dog := look.has("dog")
 	if CharacterModel.exists(npc_id):
 		_add_model()
-	elif is_dog:
-		_build_dog(look)
 	else:
 		_build_person(look)
 	_build_collider(is_dog)
-	_build_name_tag(1.25 if is_dog else 2.0 if _animation != null else 2.2)
+	_build_name_tag(1.35 if is_dog else 2.0 if _animation != null else 2.2)
 
 
 func _process(delta: float) -> void:
@@ -63,6 +66,7 @@ func _process(delta: float) -> void:
 	# Nowe położenia przychodzą co 0,1 s, więc surowa prędkość skacze i myliłaby chód z biegiem.
 	_speed = lerpf(_speed, _follow_goal(delta), 1.0 - exp(-8.0 * delta))
 	_face_listener(delta)
+	_act_left -= delta
 	if _animation != null:
 		_animate()
 	else:
@@ -72,6 +76,21 @@ func _process(delta: float) -> void:
 ## Postać odwraca się do rozmówcy i patrzy na niego, dopóki ten nie odejdzie albo ona sama nie ruszy.
 func talk_to(who: Node3D) -> void:
 	_listener = who
+
+
+## Przez tyle sekund postać robi coś innego niż zwykle. W ruchu tego nie widać, bo nogi muszą iść.
+func act(animation: StringName, seconds: float) -> void:
+	_act = animation
+	_act_left = seconds
+
+
+## Czy stoi i nic nie robi.
+func is_idle() -> bool:
+	return _speed < 0.3 and not is_acting() and not is_instance_valid(_listener)
+
+
+func is_acting() -> bool:
+	return _act_left > 0.0
 
 
 func _face_listener(delta: float) -> void:
@@ -87,19 +106,23 @@ func _face_listener(delta: float) -> void:
 
 
 func _animate() -> void:
-	var wanted := &"Idle"
+	var paces: Array = PACES.get(npc_id, PERSON_PACES)
+	var wanted := &"Idle" if is_instance_valid(_listener) else idle
 	var pace := 1.0
 	if lying:
 		wanted = &"Lie_Idle"
 	elif _speed > RUN_FROM:
 		wanted = &"Running_A"
-		pace = clampf(_speed / RUN_PACE, 0.8, 1.8)
+		pace = clampf(_speed / float(paces[1]), 0.8, 1.8)
 	elif _speed > 0.3:
 		wanted = &"Walking_A"
-		pace = clampf(_speed / WALK_PACE, 0.8, 2.0)
+		pace = clampf(_speed / float(paces[0]), 0.8, 2.0)
+	elif is_acting():
+		wanted = _act
 	_animation.speed_scale = pace
 	if _animation.current_animation != wanted and _animation.has_animation(wanted):
-		_animation.play(wanted, 0.2)
+		# Kładzenie się i wstawanie trwa dłużej niż zmiana kroku.
+		_animation.play(wanted, 0.45 if &"Lie_Idle" in [StringName(_animation.current_animation), wanted] and _speed < 0.3 else 0.2)
 
 
 ## Ruch postaci z brył.
@@ -201,19 +224,6 @@ func _build_person(look: Dictionary) -> void:
 		B.box(_body, Vector3(0.4, 0.8, 0.02), Vector3(0, 0.5, 0.15), look["apron"], false)
 	if look.has("bag"):
 		B.box(_body, Vector3(0.12, 0.38, 0.3), Vector3(0.34, 0.38, 0.02), Color("d8dbe0"), false)
-
-
-func _build_dog(look: Dictionary) -> void:
-	var fur: Color = look["top"]
-	B.box(_body, Vector3(0.3, 0.32, 0.75), Vector3(0, 0.32, 0), fur, false)
-	for x: float in [-0.1, 0.1]:
-		for z: float in [-0.28, 0.28]:
-			B.box(_body, Vector3(0.09, 0.34, 0.09), Vector3(x, 0, z), fur, false)
-		B.box(_body, Vector3(0.07, 0.14, 0.05), Vector3(x, 0.9, 0.42), Color("5b3d20"), false)
-		B.box(_body, Vector3(0.04, 0.04, 0.02), Vector3(x * 0.7, 0.77, 0.61), Color("1f1b18"), false)
-	B.box(_body, Vector3(0.26, 0.28, 0.28), Vector3(0, 0.62, 0.46), fur, false)
-	B.box(_body, Vector3(0.14, 0.12, 0.2), Vector3(0, 0.64, 0.68), Color("5b3d20"), false)
-	B.box(_body, Vector3(0.07, 0.3, 0.07), Vector3(0, 0.6, -0.4), fur, false)
 
 
 func _build_collider(is_dog: bool) -> void:

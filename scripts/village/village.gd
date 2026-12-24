@@ -745,6 +745,5 @@ func _place_people() -> void:
 		npc.rotation_degrees.y = data[2]
 		people.add_child(npc)
 	# Buda psa.
-	B.box(self, Vector3(1.2, 0.9, 1.3), Vector3(51, 0, -23.6), WOOD)
-	B.box(self, Vector3(1.5, 0.12, 1.6), Vector3(51, 0.9, -23.6), MAGDA_RED, false)
-	B.box(self, Vector3(0.5, 0.6, 0.05), Vector3(51, 0, -22.93), Color("2b2018"), false)
+	B.model(self, "props/kennel", Vector3(51, 0, -23.6))
+	B.solid(self, Vector3(1.2, 0.9, 1.3), Vector3(51, 0, -23.6))

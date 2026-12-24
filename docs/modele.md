@@ -11,6 +11,7 @@ Każdy model powstaje ze skryptu, a w repo leży też gotowy plik. Do grania, te
 | Części budynków i drobiazgi do wielu modeli | `tools/models/parts.py` |
 | Puszki, butelki i etykiety | `tools/models/goods.py` |
 | Części postaci | `tools/models/people.py` |
+| Szkielet i animacje zwierząt | `tools/models/rig.py` i skrypt zwierzęcia |
 | Szkielet i animacje ludzi | `assets/animations/people.glb` |
 
 ## Polecenia
@@ -23,7 +24,7 @@ tools/models/build.sh props/bench                  # tylko wybrane
 tools/models/preview.sh props/bench /tmp/lawka.png # zrzut z kilku stron, w świetle gry
 ```
 
-Podgląd stawia obok przedmiotu postać gracza, żeby było widać skalę, a postacie pokazuje w pozach z gry: stoi, idzie, biegnie, leży, siedzi i niesie. Ten sam skrypt daje zawsze identyczny plik, więc git pokazuje tylko modele, które naprawdę się zmieniły.
+Podgląd stawia obok przedmiotu postać gracza, żeby było widać skalę, a postacie pokazuje w pozach z gry: stoi, idzie, biegnie, leży, siedzi i niesie. Zwierzę pokazuje w dwóch chwilach każdej animacji. Ten sam skrypt daje zawsze identyczny plik, więc git pokazuje tylko modele, które naprawdę się zmieniły.
 
 ## Nowy model
 
@@ -96,7 +97,7 @@ people.apron(m, "white", build="stout")
 - **Kości:** przed klockami wywołaj `m.bone("head")` (sztywno) albo `m.chain("y", [...])` (zgina się). Dół spódnicy i fartucha przypnij do `"upperleg.*"`, wtedy idzie za obiema nogami.
 - **Skala:** postacie są w skali szkieletu KayKit (około 2,2 jednostki). Gra zmniejsza je przez `CharacterModel.SCALE`.
 - **W grze:** nazwij plik tak jak id postaci w `npc_data.gd`, na przykład `halina.glb`. `npc.gd` sam go wczyta zamiast brył, dobierze animację do prędkości i obróci postać do gracza w rozmowie. Bez zmian w kodzie.
-- **Animacje:** `npc.gd` używa `Idle`, `Walking_A`, `Running_A` i `Lie_Idle`. Ludzie biorą je ze wspólnej biblioteki. Zwierzę ma inny szkielet, więc jego plik musi mieć własne animacje pod tymi samymi nazwami.
+- **Animacje:** `npc.gd` używa `Idle`, `Walking_A`, `Running_A` i `Lie_Idle`. Ludzie biorą je ze wspólnej biblioteki. Zwierzę ma własne, pod tymi samymi nazwami (niżej).
 - **Gracze** to `zul_dres`, `zul_waciak`, `zul_sweter` i `zul_marynarka`, po kolei na miejsca w lobby (`Player.CHARACTERS`). Mają się różnić z daleka: każdy ma inne nakrycie głowy i inny główny kolor.
 - **Ręce graczy:** `CarryPose` trzyma je przed brzuchem (niesienie) albo na rączce wózka, a `SipPose` podnosi towar do ust. Obie pozy nakładają się na chodzenie, więc nie potrzebują osobnych animacji.
 - **Poza `npc.gd`:** `CharacterModel.make("magda")` zwraca model z odtwarzaczem `AnimationPlayer`.
@@ -109,6 +110,21 @@ people.apron(m, "white", build="stout")
 | Nakrycia głowy | `cap` (z kolorowym przodem `front`), `ushanka`, `fedora`, `flat_cap`, `peaked_cap` (od munduru), `beanie`, `biretta`, `headscarf` |
 | Ubrania | `body` (osobny kolor rękawów `sleeves` i rękawiczek `gloves`), `jacket` (rozpięta z `gap`), `tie`, `skirt`, `apron`, `dungarees`, `belt`, `cross_belt`, `rope_belt`, `padded` (waciak), `scarf`, `stripes` (lampasy) |
 | Buty | `body(footwear=...)`: `"shoes"`, `"boots"`, `"slippers"` albo `"sandals"`. Para kolorów w `shoes` daje dwa różne buty |
+
+## Zwierzęta
+
+Szkielet i animacje zwierzęcia są w jego skrypcie, a gotowy plik `.glb` ma wszystko w środku. Wzory: `characters/dog.py` i `characters/hen.py`.
+
+```python
+m.rig = rig.Rig({"hips": (None, (0, 0.6, -0.2)), "head": ("hips", (0, 1, 0.4))})  # kość: (rodzic, punkt obrotu)
+m.rig.animate("Idle", 2.4, _idle)                                                # _idle(pose, t), t od 0 do 1
+```
+
+- **Poza:** `pose.turn` obraca kość, `pose.move` ją przesuwa, a `pose.place` i `pose.step` stawiają stopę w podanym miejscu i same zginają nogę.
+- **Bez ślizgania:** `rig.pace()` liczy, przy jakiej prędkości stopy stoją w miejscu. Po zmianie kroku pomnóż wynik przez `CharacterModel.SCALE` i przepisz do `PACES` w `npc.gd` (pies) albo do `WALK_PACE` i `RUN_PACE` w `hen.gd` (kura).
+- **Nowa animacja:** jeśli ma się powtarzać, dopisz ją do `LOOPED` w `character_model.gd`. Listę wymaganych animacji ma test modeli.
+- **Pies** poza ruchem ma `Bark`, `Bite`, `Eat`, `Scratch`, `Dig` i `Lie_Idle`. Kiedy je pokazać, decyduje `guard_dog.gd`.
+- **Kura** ma `Peck` i `Carried`. Wybiera je `hen.gd`, a w biegu macha skrzydłami.
 
 ## Styl
 

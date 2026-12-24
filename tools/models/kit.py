@@ -16,7 +16,7 @@ from mathutils import Euler, Matrix, Vector
 import glb
 import palette
 
-# Szkielet wszystkich postaci. Robi go extract_animations.py.
+# Szkielet wszystkich ludzi. Robi go extract_animations.py. Zwierzęta mają własny (patrz rig.py).
 RIG = pathlib.Path(__file__).resolve().parents[2] / "assets" / "animations" / "people.glb"
 # Gra -> Blender: przód modelu (+Z) to w Blenderze -Y, a eksport glTF odwraca to z powrotem.
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -40,6 +40,8 @@ class Model:
 
     def __init__(self, seed=1410):
         self.part = "Body"
+        # Własny szkielet zwierzęcia (rig.Rig), ustawiany przed pierwszym klockiem. None to szkielet ludzi.
+        self.rig = None
         self.random = random.Random(seed)
         self._parts = {}
         self._bones = None
@@ -253,7 +255,7 @@ class Model:
         else:
             layers = [mesh.verts.layers.float.new(name) for name in JOINTS + WEIGHTS]
             for vert in mesh.verts:
-                shares = _shares(self._bones, vert.co[self._axis], vert.co.x, self._split)
+                shares = _shares(self._bones, vert.co[self._axis], vert.co.x, self._split, self.rig.joint if self.rig else _joint)
                 shares += [(0, 0.0)] * (MAX_BONES - len(shares))
                 for layer, value in zip(layers, [joint for joint, _ in shares] + [share for _, share in shares]):
                     vert[layer] = value
@@ -280,7 +282,7 @@ class Model:
                 bpy.ops.object.join()
             pieces[0].name = pieces[0].data.name = name
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=False, export_attributes=True)
-        _finish(path, os.path.relpath(palette_path, os.path.dirname(path)).replace(os.sep, "/"), bool(self._bones))
+        _finish(path, os.path.relpath(palette_path, os.path.dirname(path)).replace(os.sep, "/"), bool(self._bones), self.rig)
 
 
 def _turn(degrees):
@@ -373,7 +375,7 @@ def _shell(rings, sides, square, arcs, depth):
     return mesh
 
 
-def _shares(stops, at, x, split):
+def _shares(stops, at, x, split, joint):
     """Pary (numer kości, udział) dla punktu o współrzędnej `at` na osi łańcucha."""
     named = [(stops[-1][1], 1.0)]
     if at <= stops[0][0]:
@@ -388,10 +390,10 @@ def _shares(stops, at, x, split):
     for name, share in named:
         if name.endswith("*"):
             left = min(max(x / split + 0.5, 0.0), 1.0)
-            result += [(_joint(name[:-1] + "l"), share * left), (_joint(name[:-1] + "r"), share * (1.0 - left))]
+            result += [(joint(name[:-1] + "l"), share * left), (joint(name[:-1] + "r"), share * (1.0 - left))]
         else:
-            result.append((_joint(name), share))
-    return [(joint, share) for joint, share in result if share > 1e-4]
+            result.append((joint(name), share))
+    return [(number, share) for number, share in result if share > 1e-4]
 
 
 _joints = {}
@@ -452,7 +454,7 @@ def _glass_material():
     return material
 
 
-def _finish(path, palette_uri, with_rig):
+def _finish(path, palette_uri, with_rig, own_rig):
     """Poprawia plik po eksporterze: paleta zostaje wspólnym plikiem, a postać dostaje szkielet."""
     gltf, binary = glb.read(path)
     writer = glb.Writer()
@@ -472,7 +474,7 @@ def _finish(path, palette_uri, with_rig):
         image.pop("mimeType")
         image["uri"] = palette_uri
     if with_rig:
-        _attach_rig(gltf, writer)
+        _attach_rig(gltf, writer, own_rig)
     writer.save(path, gltf)
 
 
@@ -484,16 +486,19 @@ def _skin_accessors(writer, columns):
             writer.add(weights, {"componentType": 5126, "count": count, "type": "VEC4"}, 34962))
 
 
-def _attach_rig(gltf, writer):
+def _attach_rig(gltf, writer, own_rig):
     """Kopiuje szkielet co do liczby. Przepuszczony przez Blendera miałby inaczej obrócone kości i animacje by nie pasowały."""
-    rig, binary = glb.read(RIG)
-    skin = dict(rig["skins"][0])
-    skin["inverseBindMatrices"] = writer.copy(rig, binary, skin["inverseBindMatrices"])
-    first = len(rig["nodes"])
+    if own_rig:
+        bones, skin, gltf["animations"] = own_rig.write(writer)
+    else:
+        rig, binary = glb.read(RIG)
+        bones, skin = rig["nodes"], dict(rig["skins"][0])
+        skin["inverseBindMatrices"] = writer.copy(rig, binary, skin["inverseBindMatrices"])
+    first = len(bones)
     bodies = gltf["nodes"]
     for body in bodies:
         body["skin"] = 0
-    nodes = rig["nodes"] + bodies
+    nodes = bones + bodies
     nodes[0]["children"] = nodes[0]["children"] + list(range(first, len(nodes)))
     gltf["nodes"] = nodes
     gltf["skins"] = [skin]
