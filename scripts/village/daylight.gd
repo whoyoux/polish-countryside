@@ -3,7 +3,7 @@ extends Node
 ## Pora dnia we wsi: slonce, niebo, mgla i to, co swieci wieczorem. Zalezy tylko od godziny i pogody,
 ## wiec u wszystkich wyglada tak samo. W grze ustawia ja DayCycle, a w menu zostaje na zlotej godzinie.
 ##
-## Grupy: street_lamp (latarnie), house_light (okna, zolte swiatlo zapala Scrap, gdy wlasciciel patrzy).
+## Grupy: street_lamp (latarnie), evening_light (swiecace czesci modeli), house_light (okna, zolte swiatlo zapala Scrap, gdy wlasciciel patrzy).
 ## Wieczorem w ciemnych oknach miga telewizor. Jest niebieski, zeby nie mylil sie z tym zoltym ostrzezeniem.
 
 const SKY := preload("res://assets/shaders/village_sky.gdshader")
@@ -53,6 +53,8 @@ var _lamps: Array[Dictionary] = []
 var _tvs: Array[Dictionary] = []
 var _halos: Array[Sprite3D] = []
 var _evening_lights: Array[Light3D] = []
+## Swiecace czesci modeli: okna kosciola, klosze lamp.
+var _evening_glass: Array[Node3D] = []
 var _off_material: StandardMaterial3D
 
 
@@ -95,6 +97,9 @@ func light_up(village: Node3D) -> void:
 	for marker: Node3D in village.get_tree().get_nodes_in_group("street_lamp"):
 		if village.is_ancestor_of(marker):
 			_add_lamp(marker)
+	for glass: Node3D in village.get_tree().get_nodes_in_group("evening_light"):
+		if village.is_ancestor_of(glass):
+			_evening_glass.append(glass)
 	for window: Node3D in village.get_tree().get_nodes_in_group("house_light"):
 		# Nie w kazdym domu ktos ma telewizor na chodzie.
 		if village.is_ancestor_of(window) and _tvs.size() % 4 != 3:
@@ -269,6 +274,8 @@ func _flicker() -> void:
 	for light in _evening_lights:
 		light.visible = evening > 0.0
 		light.light_energy = evening * float(light.get_meta("energy"))
+	for glass in _evening_glass:
+		glass.visible = evening > 0.25
 	for halo in _halos:
 		_set_halo(halo, evening * 0.6)
 	for tv: Dictionary in _tvs:

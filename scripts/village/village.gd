@@ -10,7 +10,7 @@ extends Node3D
 ##   scrap_spot    miejsca na zlom; meta "house" to numer domu albo -1, gdy zlom jest niczyj
 ##   scrap_buyer   waga w skupie zlomu przy stodole
 ##   house_light   swiatlo w oknach domu, w kolejnosci HOUSES
-##   evening_light swiatla kosciola, stodoly i lamp, zgaszone az do pory dnia (E06-05)
+##   evening_light swiatla kosciola, stodoly i lamp, zapala je daylight.gd
 ##   cart_shop     wozek na sprzedaz w skupie zlomu
 ##   station_cell  srodek celi w izbie wytrzezwien
 ##   station_desk  miejsce przed biurkiem na komisariacie
@@ -573,6 +573,7 @@ func _add_evening_lights() -> void:
 	daylight.add_evening_light(shop, Vector3(-2.55, 2.4, 4.35), Color("ffd99a"), 1.3, 6.0, 1.1)
 	daylight.add_evening_light(get_node("Shrine") as Node3D, Vector3(0, 1.5, 0.75), Color("ffae5a"), 0.9, 3.5, 0.9)
 	daylight.add_evening_light(get_node("Station") as Node3D, Vector3(2.5, 3.6, 4.0), Color("5f97ff"), 1.4, 7.0, 1.6)
+	daylight.add_evening_light(get_node("Barn") as Node3D, Vector3(1.6, 3.3, 6.5), Color("ffd08a"), 1.4, 8.0, 1.0)
 	daylight.add_evening_light(get_node("Firehouse") as Node3D, Vector3(4.0, 3.2, 5.4), Color("ffd99a"), 1.4, 7.5, 1.2)
 	daylight.add_evening_light(get_node("StationHouse") as Node3D, Vector3(0, 2.4, 3.6), Color("ffe2ae"), 1.4, 8.0, 1.2)
 	daylight.add_evening_light(get_node("Church") as Node3D, Vector3(0, 3.6, 11.5), Color("ffdca0"), 1.6, 10.0, 0.0)
