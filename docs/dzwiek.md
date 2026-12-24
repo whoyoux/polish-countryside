@@ -9,7 +9,8 @@ Muzyka i większość odgłosów są nasze: liczą je skrypty Pythona, bez nagra
 | `tools/audio/sounds.py` | Odgłosy: puszki, picie, kasa, zwierzęta, dzwon, pogoda |
 | `scripts/core/music.gd` | Odtwarza jeden utwór naraz i dżingle (`Music.play`, `Music.jingle`) |
 | `scripts/core/game_sound.gd` | Odtwarza dźwięk w miejscu zdarzenia (`GameSound.play`) |
-| `scripts/gameplay/life_music.gd` | Decyduje, co gra we wsi: radio, spacer, pościg |
+| `scripts/gameplay/life_music.gd` | Decyduje, co gra we wsi: radio, kolumna w remizie, spacer, pościg |
+| `scripts/gameplay/radio.gd` | Ramówka Radia Błotnica: piosenki z wykonawcami, reklamy, komunikaty i wiadomości o zdarzeniu dnia. Wynika z numeru dnia, więc wszyscy słyszą to samo |
 | `scripts/gameplay/life_sounds.gd` | Podpina odgłosy do tego, co robią gracze i postacie |
 | `scripts/gameplay/babble.gd` | Głosy mieszkańców: bełkot z sylab `assets/sounds/voice`, gdy ktoś coś mówi. Głos i tempo każdej postaci są w `VOICES` |
 | `scripts/gameplay/ambience.gd` | Tło: wiatr, ptaki, świerszcze, żaby, dzwon |
@@ -32,6 +33,10 @@ Skrypt sam zakłada środowisko w `tools/audio/.venv`. Gotowe pliki `.ogg` są w
 ## Nowy utwór
 
 Melodia to napis, na przykład `"E5/.75 r/.25 C5/1"`: nuta i czas w uderzeniach. Akordy to lista nazw, po jednym na takt. Wzorem jest najkrótszy utwór, `reward()`. Melodie muszą być nasze: nie przepisujemy znanych piosenek.
+
+## Nowa piosenka, reklama albo komunikat w radiu
+
+Piosenka: utwór w `SONGS` w `songs.py` i wpis w `Radio.SONGS` (tempo, wykonawca, tytuł). Reklama i komunikat to dwa krótkie zdania w `Radio.ADS` albo `Radio.NEWS`, a wiadomość o zdarzeniu dnia jest w `Radio.EVENT_NEWS`. Firmy i zespoły są zmyślone. Tłumaczenia trafiają do `translations/en.po`.
 
 ## Głośność
 

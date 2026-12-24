@@ -8,7 +8,8 @@ enum Mood { CALM, QUESTION, SHOUT }
 
 const SYLLABLES := 14
 const MAX_SYLLABLES := 22
-const VOWELS := "aeiouyąęóAEIOUYĄĘÓ"
+## Z polskimi ogonkami: a, e, o.
+const VOWELS := "aeiouy\u0105\u0119\u00f3"
 const LEVEL_DB := -11.0
 const FAR := 26.0
 ## Postac: [glos, wysokosc, sekundy na sylabe].
@@ -55,6 +56,7 @@ func _said(npc: Npc, text: String) -> void:
 ## Tyle belkotu, ile samoglosek, ale dluga kwestia nie ciagnie sie bez konca.
 static func count_syllables(text: String) -> int:
 	var count := 0
+	text = text.to_lower()
 	for i in text.length():
 		# "i" przed samogloska tylko zmiekcza, jak w slowie "dzien".
 		if VOWELS.contains(text[i]) and not (text[i] == "i" and i + 1 < text.length() and VOWELS.contains(text[i + 1])):

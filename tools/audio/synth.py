@@ -177,6 +177,37 @@ def xylophone(note, seconds):
     return 0.45 * (np.sin(ph) + 0.35 * np.sin(3.93 * ph) * np.exp(-t / 0.02)) * env
 
 
+FORMANTS = {"a": (750, 1250, 2600), "o": (480, 880, 2500), "e": (560, 1750, 2500), "i": (300, 2150, 2900)}
+
+
+def choir(note, seconds, vowel="a"):
+    """Kilka gardel spiewa samogloske. Kazde troche inaczej falszuje i spoznia sie z wibrato."""
+    env = envelope(seconds, 0.05, 0.6, 0.85, 0.1)
+    t = np.arange(len(env)) / SR
+    f = hz(note)
+    weights = [sum(np.exp(-((k * f - top) / (130 + top * 0.07)) ** 2) * gain for top, gain in zip(FORMANTS[vowel], (1.0, 0.6, 0.25))) + 0.12 / k for k in range(1, 30)]
+    out = sum(harmonics(phase(f * 2.0 ** (cents / 1200.0), t, 0.28, 5.0 + cents * 0.02, 0.2, slide=1.2), f, weights) for cents in (-16, 2, 14))
+    return 0.2 * out * env * (1 + 0.02 * rng.standard_normal(len(t)))
+
+
+def singer(vowel):
+    return lambda note, seconds: choir(note, seconds, vowel)
+
+
+def power(note, seconds):
+    """Gitara z przesterem: pryma, kwinta i oktawa razem w jeden piecyk."""
+    env = envelope(seconds, 0.004, 1.2, 0.7, 0.06)
+    t = np.arange(len(env)) / SR
+    dry = sum(harmonics(phase(hz(note + step) * 1.0015, t), hz(note + step), SAW[:16]) * gain for step, gain in ((0, 1.0), (7, 0.8), (12, 0.6)))
+    return 0.2 * low(high(np.tanh(2.6 * dry * env), 110), 3600, 3) * env ** 0.3
+
+
+def solo_guitar(note, seconds):
+    env = envelope(seconds, 0.01, 0.8, 0.8, 0.08)
+    t = np.arange(len(env)) / SR
+    return 0.24 * low(np.tanh(3.0 * harmonics(phase(hz(note), t, 0.35, 5.6, 0.2, slide=1.5), hz(note), SAW[:20]) * env), 3800) * env ** 0.4
+
+
 # --- Perkusja ------------------------------------------------------------------------------
 
 def noise(seconds):

@@ -3975,3 +3975,211 @@ msgstr "Nobody has achieved anything yet. Play at least one day and the chronicl
 
 msgid "STRAŻ"
 msgstr "FIRE"
+
+# --- Radio Błotnica (radio.gd) -----------------------------------------------------------------
+msgid "Radio Błotnica"
+msgstr "Radio Błotnica"
+
+msgid "A teraz %s i „%s”."
+msgstr "And now %s with “%s”."
+
+msgid "Zespół Kanister"
+msgstr "The Jerrycan Band"
+
+msgid "Oddaj mi butelkę"
+msgstr "Give Me Back My Bottle"
+
+msgid "Kapela Znad Rowu"
+msgstr "The Ditchside Folk Band"
+
+msgid "Polka za dziesięć groszy"
+msgstr "Ten Grosz Polka"
+
+msgid "Krystian i Syntezator"
+msgstr "Krystian and the Synthesizer"
+
+msgid "Ostatni PKS do ciebie"
+msgstr "Last Bus to You"
+
+msgid "DJ Remiza"
+msgstr "DJ Fire Station"
+
+msgid "Wesele w OSP"
+msgstr "Fire Hall Wedding"
+
+msgid "Jedyny Blok"
+msgstr "The Only Block"
+
+msgid "Trzepak"
+msgstr "Carpet Rack"
+
+msgid "Zapalniczka"
+msgstr "Cigarette Lighter"
+
+msgid "Zasięg tylko na górce"
+msgstr "Signal Only on the Hill"
+
+msgid "Ciocia Krysia z wujkami"
+msgstr "Auntie Krysia and the Uncles"
+
+msgid "Jeszcze po maluchu"
+msgstr "One More Little One"
+
+msgid "Skup złomu u Zenka. Nie pytamy, skąd masz."
+msgstr "Zenek's Scrap Yard. We don't ask where you got it."
+
+msgid "Pytamy, ile waży."
+msgstr "We ask how much it weighs."
+
+msgid "Komis Igła zaprasza! Każdym autem jeździł emeryt z Niemiec."
+msgstr "Mint Condition Used Cars! Every one was driven by a German pensioner."
+
+msgid "Ten sam. Bardzo dużo jeździł."
+msgstr "The same one. He drove a lot."
+
+msgid "Solarium Mahoń w Błotnicy Dużej."
+msgstr "Mahogany Tanning Salon in Greater Błotnica."
+
+msgid "Wejdź jako Janusz, wyjdź jako meblościanka."
+msgstr "Walk in as Janusz, walk out as a wall unit."
+
+msgid "Angielski w trzy dni! Uczysz się w autokarze."
+msgstr "Learn English in three days! Lessons take place on a coach."
+
+msgid "Autokar jedzie do Londynu."
+msgstr "The coach is going to London."
+
+msgid "Telefon z klapką już za złotówkę!"
+msgstr "A flip phone for just one złoty!"
+
+msgid "Klapka sprzedawana osobno."
+msgstr "Flip sold separately."
+
+msgid "Meble Kwadrat. Wersalka na raty."
+msgstr "Square Furniture. Sofa beds in instalments."
+
+msgid "W styczniu siedzisko, w lutym oparcie."
+msgstr "The seat in January, the back in February."
+
+msgid "Wypożyczalnia kaset Relaks. Mamy oba filmy."
+msgstr "Relax Video Rental. We have both films."
+
+msgid "Prosimy przewijać."
+msgstr "Please rewind."
+
+msgid "Kafejka internetowa Modem. Godzina za dwa złote."
+msgstr "Modem Internet Café. Two złoty an hour."
+
+msgid "Strona otwiera się w czterdzieści minut."
+msgstr "A page loads in forty minutes."
+
+msgid "Wesela, chrzciny, stypy. Zespół Kanister."
+msgstr "Weddings, christenings, wakes. The Jerrycan Band."
+
+msgid "Gramy to samo, tylko wolniej."
+msgstr "Same songs, just slower."
+
+msgid "Pizzeria Wenecja. Ciasto, ser i sos czosnkowy."
+msgstr "Pizzeria Venice. Dough, cheese and garlic sauce."
+
+msgid "Pizza za dopłatą."
+msgstr "Pizza costs extra."
+
+msgid "Komunikat. Zaginął rower."
+msgstr "An announcement. A bicycle has gone missing."
+
+msgid "Rower proszony jest o powrót do domu."
+msgstr "The bicycle is asked to come home."
+
+msgid "Prognoza pogody. W dzień jasno, wieczorem ciemniej."
+msgstr "The weather. Bright by day, darker in the evening."
+
+msgid "Szczegóły za oknem."
+msgstr "Details outside your window."
+
+msgid "Uwaga, kierowcy! Na drodze przez Błotnicę leży kot."
+msgstr "Attention, drivers! There is a cat lying on the road through Błotnica."
+
+msgid "Kot ma pierwszeństwo."
+msgstr "The cat has right of way."
+
+msgid "Pozdrowienia dla Halinki od kogoś, kto wie."
+msgstr "Greetings to Halinka from someone who knows."
+
+msgid "Halinka też wie. Wszyscy wiedzą."
+msgstr "Halinka knows too. Everybody knows."
+
+msgid "Sport. Orzeł Błotnica znów zagrał najlepiej w tabeli."
+msgstr "Sport. Eagle Błotnica are top of the table again."
+
+msgid "Od dołu."
+msgstr "If you hold it upside down."
+
+msgid "Horoskop. Panny: dziś dobry dzień na zmiany."
+msgstr "Your horoscope. Virgo: a good day for changes."
+
+msgid "Zacznij od skarpet."
+msgstr "Start with your socks."
+
+msgid "Konkurs! Pytanie brzmi: która jest godzina?"
+msgstr "Competition time! The question is: what time is it?"
+
+msgid "Naprawdę pytamy, zegar w studiu stanął."
+msgstr "We're really asking, the studio clock has stopped."
+
+msgid "Sołtys przypomina, że zebranie jest obowiązkowe."
+msgstr "The village head reminds you that the meeting is mandatory."
+
+msgid "Ciasto też jest."
+msgstr "So is the cake."
+
+msgid "Uwaga na rury przy torach. To znaczy już ich nie ma."
+msgstr "Mind the pipes by the tracks. That is, they're gone now."
+
+msgid "Uwaga na brak rur."
+msgstr "Mind the missing pipes."
+
+msgid "Dzwoni słuchacz z Błotnicy. Prosi, żeby ciszej."
+msgstr "A listener from Błotnica calls in. He wants it quieter."
+
+msgid "Słuchacz mieszka nad studiem."
+msgstr "The listener lives above the studio."
+
+msgid "Promocja u pani Magdy! Kolejka sięga ławki."
+msgstr "A sale at Magda's! The queue reaches the bench."
+
+msgid "Ławka zaczyna się przy drzwiach."
+msgstr "The bench is right by the door."
+
+msgid "Śmieciarze strajkują. Kto widział śmietnik, ten wie."
+msgstr "The bin men are on strike. If you've seen a bin, you know."
+
+msgid "Zbieracze puszek proszą, żeby nie negocjować."
+msgstr "The can collectors ask everyone not to negotiate."
+
+msgid "Do wsi przyjechał inspektor z gminy."
+msgstr "An inspector from the council has come to the village."
+
+msgid "Prosimy wyglądać na trzeźwych. Chociaż do piętnastej."
+msgstr "Please look sober. At least until three."
+
+msgid "Mówimy do państwa z akumulatora."
+msgstr "We are broadcasting from a car battery."
+
+msgid "Dożynki! Przy stodole poczęstunek dla każdego."
+msgstr "Harvest festival! Free food for everyone by the barn."
+
+msgid "Po jednej porcji. Wujku Rysiu, po jednej."
+msgstr "One portion each. Uncle Rysiu, one."
+
+msgid "Leje. Rolnicy zadowoleni, reszta mokra."
+msgstr "It's pouring. The farmers are happy, everyone else is wet."
+
+msgid "Kto ma jeszcze kapcie na dworze, ten miał kapcie."
+msgstr "If your slippers are still outside, you used to have slippers."
+
+msgid "Dziś urodziny Mietka! Sto lat i sto puszek."
+msgstr "It's Mietek's birthday! A hundred years and a hundred cans."
+
+msgid "Puszki ma już swoje."
+msgstr "He's brought his own cans."

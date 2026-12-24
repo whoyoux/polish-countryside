@@ -290,6 +290,203 @@ def walk():
     return song.mix({"lead": lambda x: s.reverb(x, 2.4, 0.35, 3800), "guitar": lambda x: s.reverb(x, 1.8, 0.2, 4200)})
 
 
+# --- 6. Radio: weselny parkiet ----------------------------------------------------------------
+
+DANCE = """B4/.5 E5/.5 E5/.25 F#5/.25 G5/.5 F#5/.5 E5/.5 D5/1 | E5/.5 G5/.5 G5/.25 A5/.25 B5/.5 A5/.5 G5/.5 E5/1 |
+D5/.5 G5/.5 G5/.25 A5/.25 B5/.5 D6/.5 B5/.5 G5/1 | A5/.75 A5/.75 G5/.5 F#5/.5 E5/.5 D5/1 |
+B4/.5 E5/.5 E5/.25 F#5/.25 G5/.5 F#5/.5 E5/.5 B5/1 | C6/.5 B5/.5 A5/.5 G5/.5 A5/.5 G5/.5 E5/1 |
+D5/.5 G5/.5 B5/.5 A5/.5 G5/.5 F#5/.5 D5/1 | E5/1.5 D5/.5 E5/1 r/1"""
+DANCE_CHORDS = "Em C G D Em C G Em".split()
+DANCE_VERSE = """E4/1 G4/.5 A4/.5 B4/1 B4/1 | C5/1 B4/.5 A4/.5 G4/2 | B4/1 A4/.5 G4/.5 A4/1 D5/1 | B4/3 r/1 |
+E4/1 G4/.5 A4/.5 B4/1 E5/1 | D5/1 C5/.5 B4/.5 A4/2 | G4/1 A4/.5 B4/.5 A4/1 F#4/1 | E4/3 r/1"""
+DANCE_VERSE_CHORDS = "Em C D G Em Am D Em".split()
+
+
+def dance():
+    parts = [("intro", "Em C G D".split()), ("hook", DANCE_CHORDS), ("verse", DANCE_VERSE_CHORDS), ("rise", "C D Em D".split()), ("hook+", DANCE_CHORDS)]
+    song = Song(140, 4 * sum(len(chords) for _, chords in parts))
+    pump, bar = [], 0
+    for name, chords in parts:
+        full = name.startswith("hook")
+        for i, chord_name in enumerate(chords):
+            at = (bar + i) * 4.0
+            if name != "rise" or i < 2:
+                song.hit(s.kick(), [at + b for b in range(4)])
+                pump += [at + b for b in range(4)]
+            else:
+                song.hit(s.snare(), [at + b * 0.5 for b in range(8)] if i == 2 else [at + b * 0.25 for b in range(16)], 0.5)
+            song.hit(s.hat(True), [at + b + 0.5 for b in range(4)], 0.85, 0.2)
+            song.hit(s.hat(), [at + b * 0.25 for b in range(16) if b % 4 != 2], 0.4, -0.3)
+            if name != "intro":
+                song.hit(s.clap(), [at + 1, at + 3], 0.9)
+            low, notes = bass_of(chord_name), chord(chord_name, 57)
+            for b in range(4):
+                # Bas miedzy stopami, po dwa razy, jak kazaly tamte lata.
+                for shift in (0.5, 0.75):
+                    song.add("bass", s.synth_bass(low, 0.24 * song.beat), at + b + shift, 1.0)
+            for b in (0, 0.75, 1.5, 2.5, 3.25):
+                for n in notes:
+                    song.add("stabs", s.lead(n + 12, 0.2 * song.beat), at + b, 0.4 if full else 0.24, 0.4 if n == notes[0] else -0.4)
+            for n in notes:
+                song.add("pads", s.strings(n, 4 * song.beat), at, 0.6)
+        at = bar * 4.0
+        if full:
+            song.hit(s.crash(), [at, at + 16], 0.8)
+            song.play("lead", s.lead, DANCE, at, 1.0)
+            song.play("lead", s.brass, DANCE, at, 0.5, 0.3, -12)
+            if name == "hook+":
+                song.play("lead", s.singer("e"), DANCE, at, 0.55, -0.2, -12)
+        elif name == "verse":
+            song.play("lead", s.singer("a"), DANCE_VERSE, at, 1.2, 0.0)
+            song.play("lead", s.singer("o"), DANCE_VERSE, at, 0.6, 0.3, -12)
+        elif name == "rise":
+            song.play("lead", s.singer("e"), "G4/1 G4/.5 G4/.5 G4/2 | A4/1 A4/.5 A4/.5 A4/2 | B4/1 B4/.5 B4/.5 B4/1 B4/1 | D5/.5 D5/.5 D5/.5 D5/.5 F#5/2", at, 1.1)
+        bar += len(chords)
+    return song.mix({
+        "lead": lambda x: s.reverb(s.echo(x, song.beat * 0.75, 0.35, 0.22), 1.4, 0.18),
+        "stabs": lambda x: s.echo(s.high(x, 300), song.beat * 0.75, 0.35, 0.25),
+        "pads": lambda x: s.reverb(s.high(x, 250), 1.8, 0.3),
+        "drums": lambda x: s.reverb(s.crush(x, 1.4), 0.4, 0.05),
+    }, pump)
+
+
+# --- 7. Radio: rap spod trzepaka ----------------------------------------------------------------
+
+BLOCK_A = """D5/1 F5/.5 E5/.5 D5/1 A4/1 | Bb4/1 D5/.5 C5/.5 Bb4/2 | G4/1 Bb4/.5 D5/.5 C5/.5 Bb4/.5 G4/1 | A4/1.5 C#5/.5 E5/1 r/1"""
+BLOCK_B = """A5/.5 F5/.5 D5/1 r/.5 D5/.5 E5/.5 F5/.5 | F5/1 D5/.5 Bb4/1.5 r/1 | G5/.5 F5/.5 D5/1 r/.5 Bb4/.5 D5/.5 G5/.5 | E5/1 C#5/1 A4/1 r/1"""
+BLOCK_CHORDS = "Dm Bb Gm A7".split()
+
+
+def scratch(seconds=0.22):
+    """Igla po plycie: do przodu i do tylu."""
+    t = s.times(seconds)
+    sweep = 500 + 2300 * np.abs(np.sin(np.pi * t / seconds * 1.5))
+    return 0.5 * np.sin(2 * np.pi * np.cumsum(sweep) / s.SR) * s.band(s.noise(seconds), 400, 5000) * np.sin(np.pi * t / seconds)
+
+
+def block():
+    bars = 20
+    song = Song(88, 4 * bars, swing=0.12)
+    for i in range(bars):
+        at, chord_name = i * 4.0, BLOCK_CHORDS[i % 4]
+        notes, low = chord(chord_name, 57), bass_of(chord_name, 26)
+        drums = 2 <= i < 18
+        for b, step in enumerate((0, 1, 2, 1, 3, 2, 1, 2)):
+            song.add("keys", s.epiano(notes[step % len(notes)] + (12 if step == 3 else 0), 0.7 * song.beat), at + b * 0.5, 0.6, -0.2)
+        for n in notes:
+            song.add("old", s.strings(n + 12, (1.6 if i % 2 else 3.8) * song.beat), at, 0.7, 0.3)
+        if drums:
+            song.hit(s.kick(), [at, at + 1.75, at + 2.5] if i % 2 else [at, at + 0.75, at + 2.5], 1.0)
+            song.hit(s.snare(), [at + 1, at + 3], 1.0)
+            song.hit(s.hat(), [at + b * 0.5 for b in range(8)], 0.55, 0.25)
+            for b, beats in ((0, 0.9), (1.75, 0.5), (2.5, 1.2)):
+                song.add("bass", s.synth_bass(low, beats * song.beat), at + b, 1.15)
+        if i % 4 == 1 and i > 2:
+            song.add("drums", scratch(), at + 3.25, 0.8, 0.4)
+            song.add("drums", scratch(0.14), at + 3.62, 0.7, 0.4)
+    for start, tune, instrument, gain in ((2, BLOCK_A, s.accordion, 0.9), (6, BLOCK_A, s.accordion, 0.9), (10, BLOCK_B, s.singer("o"), 1.1), (14, BLOCK_B, s.singer("a"), 1.2)):
+        song.play("old" if instrument is s.accordion else "lead", instrument, tune, start * 4.0, gain, 0.0, 0 if instrument is s.accordion else -12)
+    out = song.mix({
+        # Harmonia i smyczki brzmia jak wyciete ze starej plyty.
+        "old": lambda x: s.reverb(s.band(x, 350, 2600), 1.2, 0.2),
+        "keys": lambda x: s.reverb(s.low(x, 2500), 1.0, 0.15),
+        "lead": lambda x: s.reverb(s.echo(x, song.beat * 0.5, 0.3, 0.25), 1.2, 0.2),
+        "drums": lambda x: s.crush(x, 1.8),
+    })
+    crackle = s.high((s.rng.uniform(0, 1, len(out)) > 0.99985) * s.rng.uniform(-1, 1, len(out)), 900) * 0.25
+    return out + s.stereo(crackle + 0.0025 * s.noise(len(out) / s.SR + 0.001)[: len(out)])
+
+
+# --- 8. Radio: rock z garazu --------------------------------------------------------------------
+
+ROCK_VERSE = """B4/.5 B4/.5 B4/.5 A4/.5 G4/1 D4/1 | A4/.5 A4/.5 A4/.5 G4/.5 F#4/2 | G4/.5 G4/.5 A4/.5 B4/.5 B4/1 G4/1 | E4/1 G4/1 C5/1 r/1 |
+B4/.5 B4/.5 B4/.5 C5/.5 D5/1 B4/1 | A4/.5 B4/.5 A4/.5 G4/.5 A4/2 | B4/.5 A4/.5 G4/.5 E4/.5 G4/1 B4/1 | C5/1 C5/.5 B4/.5 A4/1 D5/1"""
+ROCK_VERSE_CHORDS = "G D Em C G D Em C".split()
+ROCK_CHORUS = """D5/1.5 D5/.5 E5/.5 D5/.5 B4/1 | D5/1 F#5/.5 E5/.5 D5/2 | E5/1.5 E5/.5 G5/.5 F#5/.5 E5/1 | E5/1 D5/.5 C5/.5 E5/2 |
+G5/1.5 G5/.5 F#5/.5 E5/.5 D5/1 | F#5/1 E5/.5 D5/.5 A4/2 | C5/1 D5/.5 E5/.5 G5/1 E5/1 | D5/1.5 C5/.5 B4/1 A4/1"""
+ROCK_CHORUS_CHORDS = "G D Em C G D C D".split()
+
+
+def rock():
+    parts = [("riff", "G D Em C".split()), ("verse", ROCK_VERSE_CHORDS), ("chorus", ROCK_CHORUS_CHORDS), ("chorus+", ROCK_CHORUS_CHORDS)]
+    song = Song(120, 4 * sum(len(chords) for _, chords in parts))
+    bar = 0
+    for name, chords in parts:
+        loud = name != "verse"
+        for i, chord_name in enumerate(chords):
+            at = (bar + i) * 4.0
+            low = bass_of(chord_name, 28)
+            if loud:
+                for b, beats in ((0, 1.4), (1.5, 0.9), (2.5, 0.45), (3, 0.45), (3.5, 0.45)):
+                    for pan in (-0.7, 0.7):
+                        song.add("guitars", s.power(bass_of(chord_name, 40), beats * song.beat), at + b, 0.62, pan)
+            else:
+                notes = chord(chord_name, 55)
+                for b, step in enumerate((0, 1, 2, 1, 0, 1, 2, 1)):
+                    song.add("clean", s.guitar(notes[step % 3] + (12 if b in (2, 6) else 0), 0.8 * song.beat), at + b * 0.5, 0.6, -0.35)
+            for b in range(8):
+                song.add("bass", s.synth_bass(low, 0.45 * song.beat), at + b * 0.5, 0.9 if loud else 0.7)
+            song.hit(s.kick(), [at, at + 2, at + 2.5] if i % 2 else [at, at + 1.5, at + 2], 0.95)
+            song.hit(s.snare(), [at + 1, at + 3], 1.0)
+            song.hit(s.hat(loud), [at + b * (1 if loud else 0.5) for b in range(4 if loud else 8)], 0.55, 0.3)
+            if i == len(chords) - 1:
+                for k, note in enumerate((50, 50, 45, 41)):
+                    song.add("drums", s.tom(note), at + 3 + k * 0.25, 0.8, -0.4 + k * 0.25)
+        at = bar * 4.0
+        if loud:
+            song.hit(s.crash(), [at, at + 16] if len(chords) > 4 else [at], 0.7)
+        if name == "riff":
+            song.play("lead", s.solo_guitar, "D5/.5 B4/.5 G4/.5 B4/.5 D5/.5 E5/.5 D5/1 | F#5/.5 D5/.5 A4/.5 D5/.5 E5/1 D5/1 | E5/.5 B4/.5 G4/.5 B4/.5 E5/.5 F#5/.5 G5/1 | E5/1 D5/.5 C5/.5 D5/2", at, 0.9, 0.1)
+        elif name == "verse":
+            song.play("voice", s.singer("o"), ROCK_VERSE, at, 1.3, 0.0, -12)
+        else:
+            song.play("voice", s.singer("a"), ROCK_CHORUS, at, 1.2, 0.0, -12)
+            song.play("voice", s.singer("e"), ROCK_CHORUS, at, 0.5, -0.3)
+            if name == "chorus+":
+                song.play("lead", s.solo_guitar, ROCK_CHORUS, at, 0.55, 0.35)
+        bar += len(chords)
+    return song.mix({
+        "lead": lambda x: s.reverb(s.echo(x, song.beat * 0.75, 0.35, 0.25), 1.6, 0.2),
+        "voice": lambda x: s.reverb(x, 1.3, 0.2),
+        "clean": lambda x: s.reverb(s.echo(x, song.beat * 0.5, 0.3, 0.2), 1.5, 0.2),
+        "drums": lambda x: s.reverb(s.crush(x, 1.4), 0.9, 0.12),
+    })
+
+
+# --- 9. Radio: biesiada -------------------------------------------------------------------------
+
+FEAST_A = """C5/1 C5/1 D5/1 | E5/2 G5/1 | G5/1 F5/1 E5/1 | D5/3 | D5/1 D5/1 E5/1 | F5/2 A5/1 | A5/1 G5/1 F5/1 | E5/3 |
+E5/1 E5/1 F5/1 | G5/2 C6/1 | C6/1 B5/1 A5/1 | A5/3 | F5/1 A5/1 C6/1 | G5/1 E5/1 C5/1 | D5/1 E5/1 D5/1 | C5/2 r/1"""
+FEAST_A_CHORDS = "C C C G G Dm G7 C C C7 F F F C G7 C".split()
+FEAST_B = """G5/1 E5/1 C5/1 | B4/1 D5/1 G5/1 | F5/1 D5/1 B4/1 | C5/1 E5/1 G5/1 | A5/1 F5/1 C5/1 | G5/1 E5/1 C5/1 | D5/1 F#5/1 A5/1 | G5/3 |
+G5/1 E5/1 C5/1 | B4/1 D5/1 G5/1 | F5/1 D5/1 B4/1 | C5/1 E5/1 G5/1 | A5/1 F5/1 C5/1 | G5/1 E5/1 C5/1 | F5/1 D5/1 B4/1 | C5/2 r/1"""
+FEAST_B_CHORDS = "C G G7 C F C D7 G C G G7 C F C G7 C".split()
+
+
+def feast():
+    parts = [(FEAST_A, FEAST_A_CHORDS, "a"), (FEAST_A, FEAST_A_CHORDS, "sing"), (FEAST_B, FEAST_B_CHORDS, "b"), (FEAST_A, FEAST_A_CHORDS, "sing")]
+    song = Song(186, 48 * len(parts))
+    for p, (tune, chords, name) in enumerate(parts):
+        start = p * 48.0
+        for i, chord_name in enumerate(chords):
+            at, low = start + i * 3.0, bass_of(chord_name, 33)
+            song.add("bass", s.tuba(low + (7 if i % 2 and low < 38 else 0), 0.9 * song.beat), at, 1.1)
+            for b in (1, 2):
+                for n in chord(chord_name, 57)[:3]:
+                    song.add("chords", s.accordion(n, 0.35 * song.beat), at + b, 0.42, -0.4)
+            song.hit(s.kick(), [at], 0.5)
+            song.hit(s.snare(), [at + 1, at + 2], 0.25)
+            if name == "sing" and i % 4 == 3:
+                # Stukaja sie kieliszkami.
+                song.add("lead", s.xylophone(96 + s.rng.integers(0, 5), 0.1), at + 1, 0.35, 0.5)
+                song.add("lead", s.xylophone(98 + s.rng.integers(0, 5), 0.1), at + 1.12, 0.3, -0.5)
+        song.play("lead", s.clarinet if name == "b" else s.accordion, tune, start, 0.85, 0.1)
+        if name == "sing":
+            for vowel, up, pan, gain in (("a", -12, 0.0, 1.2), ("o", -12, -0.5, 0.7), ("e", 0, 0.5, 0.5)):
+                song.play("crowd", s.singer(vowel), tune, start + s.rng.uniform(0, 0.06), gain, pan, up)
+    return song.mix({"lead": lambda x: s.reverb(x, 1.0, 0.2), "crowd": lambda x: s.reverb(x, 1.5, 0.3), "chords": lambda x: s.reverb(x, 0.8, 0.15), "drums": lambda x: s.reverb(x, 0.7, 0.12)})
+
+
 # --- Dzingle ----------------------------------------------------------------------------------
 
 def jingle(bpm, beats, text, chords, instrument, step=1.0, up=0):
@@ -328,8 +525,43 @@ def reward():
     return song.mix({"lead": lambda x: s.reverb(x, 1.0, 0.2)})
 
 
+def radio_ident():
+    """Chorek spiewa nazwe stacji."""
+    song = Song(132, 7, False, 2.0)
+    for vowel, up, pan in (("a", -12, 0.0), ("o", -5, -0.4), ("a", 0, 0.4)):
+        song.play("lead", s.singer(vowel), "G4/.5 C5/.5 E5/.5 r/.25 A5/.5 G5/.5 E5/.25 G5/2", 0, 0.8, pan, up)
+    for at, name in ((0, "C"), (1.75, "F"), (3, "C")):
+        for n in chord(name, 57):
+            song.add("pads", s.brass(n + 12, 0.8 * song.beat), at, 0.6, 0.2)
+        song.add("bass", s.synth_bass(bass_of(name), 0.8 * song.beat), at, 1.0)
+    song.hit(s.kick(), [0, 1.75, 3], 0.8)
+    song.hit(s.crash(), [3], 0.6)
+    song.play("bells", s.xylophone, "C6/.25 E6/.25 G6/.25 C7/.25", 3.5, 0.5, 0.4)
+    return song.mix({"lead": lambda x: s.reverb(s.echo(x, 0.28, 0.4, 0.3), 1.6, 0.3), "bells": lambda x: s.echo(x, 0.2, 0.5, 0.4)})
+
+
+def radio_bed():
+    """Podklad pod reklamy i komunikaty: klawisz sam sobie gra."""
+    song = Song(116, 4 * 8, swing=0.08)
+    for i, name in enumerate("Cmaj7 Am7 Dm7 G7 Cmaj7 Am7 Dm7 G7".split()):
+        at, notes = i * 4.0, chord(name, 57)
+        for b in (0, 1.5, 2.5):
+            for n in notes:
+                song.add("keys", s.epiano(n, 0.6 * song.beat), at + b, 0.35, -0.2)
+        for b, up in ((0, 0), (1.5, 7), (2, 0), (3.5, 7)):
+            song.add("bass", s.synth_bass(bass_of(name, 31) + up, 0.45 * song.beat), at + b, 0.6)
+        song.hit(s.hat(), [at + b * 0.5 for b in range(8)], 0.35, 0.3)
+        song.hit(s.kick(), [at, at + 2], 0.4)
+        song.hit(s.clap(), [at + 1, at + 3], 0.25)
+    song.play("lead", s.xylophone, "E5/.5 G5/.5 B5/1 r/2 | C6/.5 A5/.5 G5/1 r/2 | F5/.5 A5/.5 C6/1 r/2 | B5/.5 A5/.5 G5/1 r/2", 0, 0.5, 0.3)
+    return song.mix({"lead": lambda x: s.reverb(x, 1.0, 0.25), "keys": lambda x: s.reverb(x, 1.0, 0.2)})
+
+
 #: plik -> (funkcja, glosnosc srednia w dB)
 SONGS = {
-    "menu": (disco_polo, -15.0), "radio_polka": (polka, -16.0), "radio_slow": (slow_dance, -16.0), "chase": (chase, -16.0), "walk": (walk, -21.0),
+    "menu": (disco_polo, -15.0), "radio_polka": (polka, -16.0), "radio_slow": (slow_dance, -16.0),
+    "radio_dance": (dance, -15.0), "radio_block": (block, -16.0), "radio_rock": (rock, -16.0), "radio_feast": (feast, -16.0),
+    "radio_ident": (radio_ident, -16.0), "radio_bed": (radio_bed, -24.0),
+    "chase": (chase, -16.0), "walk": (walk, -21.0),
     "morning": (morning, -16.0), "dry_morning": (dry_morning, -17.0), "game_over": (game_over, -17.0), "reward": (reward, -16.0),
 }
