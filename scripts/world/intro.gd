@@ -53,7 +53,7 @@ func _build_card() -> void:
 	var date := UiKit.badge(UiKit.label("Sobota, 12 czerwca 2004", 24, UiKit.BLACK, true), UiKit.YELLOW, [18, 7])
 	date.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_card.add_child(date)
-	var place := UiKit.head("Wólka Kaucyjna", 112, UiKit.WHITE, true, 1.0)
+	var place := UiKit.head("Błotnica Kaucyjna", 112, UiKit.WHITE, true, 1.0)
 	place.uppercase = true
 	var sign_board := UiKit.sheet(UiKit.paper(UiKit.RED, [26, 0]))
 	sign_board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

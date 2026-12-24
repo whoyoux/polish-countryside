@@ -1,6 +1,6 @@
 class_name DayCycle
 extends LifeModule
-## Dzien i wieczor: zegar, swiatlo, flaszka na noc (cala albo na pol) i wspolna kasa.
+## Dzien i wieczor: zegar (swiatlo liczy z niego Daylight), flaszka na noc (cala albo na pol) i wspolna kasa.
 
 const Crew := preload("res://scripts/gameplay/crew.gd")
 
@@ -12,8 +12,6 @@ const MORNING_HOUR := 8.0
 const EVENING_HOUR := 22.0
 const REMIND_SECONDS := 120.0
 const SYNC_SECONDS := 2.0
-## Od tej czesci dnia sciemnia sie.
-const DUSK := 0.65
 
 var time := 0.0
 ## Ile swiatla zabieraja chmury, od 0 do 1. Ustawia to ulewa (EventScene).
@@ -22,30 +20,17 @@ var crew := Crew.new()
 
 var _sync_in := 0.0
 var _reminded := false
-var _sun: DirectionalLight3D
-var _environment: Environment
-var _sun_energy := 1.0
-var _sun_color := Color.WHITE
-var _ambient := 1.0
+var _daylight: Daylight
 
 
 func _ready() -> void:
-	_sun = life.village.get_node("Sun")
-	_environment = (life.village.get_node("Sky") as WorldEnvironment).environment
-	_sun_energy = _sun.light_energy
-	_sun_color = _sun.light_color
-	_ambient = _environment.ambient_light_energy
+	_daylight = life.village.get_node("Daylight")
 
 
 func _physics_process(delta: float) -> void:
 	time = minf(time + delta, DayRules.DAY_SECONDS)
-	var dusk := smoothstep(DUSK, 1.0, time / DayRules.DAY_SECONDS)
-	var clear := 1.0 - gloom
-	_sun.light_energy = lerpf(_sun_energy, 0.12, dusk) * lerpf(0.18, 1.0, clear)
-	_sun.light_color = _sun_color.lerp(Color("ff8a4a"), dusk)
-	_environment.ambient_light_energy = lerpf(_ambient, 0.3, dusk)
-	_environment.background_energy_multiplier = lerpf(1.0, 0.25, dusk)
-	_environment.fog_light_energy = lerpf(1.0, 0.25, dusk)
+	_daylight.hour = hour()
+	_daylight.gloom = gloom
 	if not _reminded and time > DayRules.DAY_SECONDS - REMIND_SECONDS:
 		_reminded = true
 		var zul := life.local_zul()

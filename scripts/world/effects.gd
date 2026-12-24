@@ -106,6 +106,12 @@ static func smoke(parent: Node3D) -> void:
 	parent.add_child(dots)
 
 
+## Dym ma wlasny kolor bez cieni, wiec wieczorem trzeba go przyciemnic (Daylight).
+static func tint_smoke(color: Color) -> void:
+	if _smoke != null:
+		(_smoke.surface_get_material(0) as BaseMaterial3D).albedo_color = color
+
+
 ## Zebrana rzecz leci do reklamowki zbieracza i maleje. `carrier` moze sie w tym czasie ruszac.
 static func fly_to(model: Node3D, carrier: Node3D, offset: Vector3, seconds := 0.28) -> void:
 	var from := model.global_position

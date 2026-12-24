@@ -16,6 +16,7 @@ extends Node3D
 ##   station_exit  przed drzwiami komisariatu
 ##   price_text    ceny na polkach i w cenniku, w grze zmienia je zdarzenie dnia; meta "product" to towar
 ##   shop_light    lampy w sklepie
+##   street_lamp   latarnie na slupach, zapala je daylight.gd
 ##   fridge_sign   napis nad lodowka
 ##   npc           postacie, skrypt npc.gd
 ##   cover         krzaki, zboże i wnętrze sklepu, które zasłaniają przed dzielnicowym; meta "size" to rozmiar
@@ -142,12 +143,14 @@ const BUSHES: Array[Vector2] = [
 ]
 const BUSH_SIZE := Vector3(3.2, 1.1, 2.8)
 
+var daylight := Daylight.new()
+
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_rng.seed = SEED
-	_build_sky()
+	daylight.build(self)
 	_build_ground()
 	for i in HOUSES.size():
 		_build_house(i)
@@ -168,44 +171,12 @@ func _ready() -> void:
 	_build_borders()
 	_place_markers()
 	_place_people()
+	_add_evening_lights()
+	daylight.light_up(self)
 
 
 func is_on_road(point: Vector3) -> bool:
 	return absf(point.z) < ROAD_WIDTH / 2.0
-
-
-func _build_sky() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-42, -38, 0)
-	sun.light_color = Color("ffe9c4")
-	sun.light_energy = 1.1
-	sun.shadow_enabled = true
-	sun.name = "Sun"
-	sun.directional_shadow_max_distance = 90.0
-	add_child(sun)
-
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("6f9cc4")
-	sky_material.sky_horizon_color = Color("d9dccb")
-	sky_material.ground_horizon_color = Color("d9dccb")
-	# Z gory widac ja za lasem, wiec ma udawac dalekie pola.
-	sky_material.ground_bottom_color = Color("b3bd93")
-	var sky := Sky.new()
-	sky.sky_material = sky_material
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.55
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.fog_enabled = true
-	env.fog_light_color = Color("d9dccb")
-	env.fog_density = 0.0025
-	env.fog_sky_affect = 0.0
-	var world := WorldEnvironment.new()
-	world.name = "Sky"
-	world.environment = env
-	add_child(world)
 
 
 func _build_ground() -> void:
@@ -566,12 +537,31 @@ func _build_shrine(pos: Vector3) -> void:
 
 func _build_power_line() -> void:
 	var line := B.group(self, "PowerLine", Vector3.ZERO)
-	for i in 7:
-		var x := -65.0 + i * 20.0
+	# Dalej na wschod slup stanalby na torach.
+	for i in 11:
+		var x := -105.0 + i * 20.0
 		B.cylinder(line, 0.14, 7.5, Vector3(x, 0, -4), CONCRETE)
 		B.box(line, Vector3(0.12, 0.12, 1.8), Vector3(x, 7.0, -4), CONCRETE, false)
+		_marker(line, "Lamp", Vector3(x, 5.2, -4), "street_lamp")
 	for z: float in [-4.8, -3.2]:
-		B.box(line, Vector3(140, 0.03, 0.03), Vector3(0, 7.12, z), Color("2b2b2b"), false)
+		B.box(line, Vector3(280, 0.03, 0.03), Vector3(0, 7.12, z), Color("2b2b2b"), false)
+
+
+## Swiatla, ktore zapalaja sie razem z latarniami.
+func _add_evening_lights() -> void:
+	var shop := get_node("ShopMagda") as Node3D
+	var neon := B.model(shop, "props/neon_beer", Vector3(-5.1, 2.0, 4.05))
+	B.sign_text(neon, "PIWO", Vector3(0.09, 1.0, 0.62), 0.3, Color("ff5a7a")).rotation_degrees.y = 90.0
+	B.sign_text(neon, "PIWO", Vector3(-0.09, 1.0, 0.62), 0.3, Color("ff5a7a")).rotation_degrees.y = -90.0
+	daylight.add_evening_light(shop, Vector3(-5.1, 2.6, 5.1), Color("ff7a6a"), 1.2, 5.0, 2.2)
+	# Trzy reflektorki nad szyldem i lampa nad wejsciem.
+	daylight.add_evening_light(shop, Vector3(0, 4.9, 6.0), Color("ffe6b8"), 1.6, 6.5, 0.0)
+	daylight.add_evening_light(shop, Vector3(-2.55, 2.4, 4.35), Color("ffd99a"), 1.3, 6.0, 1.1)
+	daylight.add_evening_light(get_node("Shrine") as Node3D, Vector3(0, 1.5, 0.75), Color("ffae5a"), 0.9, 3.5, 0.9)
+	daylight.add_evening_light(get_node("Station") as Node3D, Vector3(2.5, 3.6, 4.0), Color("5f97ff"), 1.4, 7.0, 1.6)
+	daylight.add_evening_light(get_node("Firehouse") as Node3D, Vector3(4.0, 3.2, 5.4), Color("ffd99a"), 1.4, 7.5, 1.2)
+	daylight.add_evening_light(get_node("StationHouse") as Node3D, Vector3(0, 2.4, 3.6), Color("ffe2ae"), 1.4, 8.0, 1.2)
+	daylight.add_evening_light(get_node("Church") as Node3D, Vector3(0, 3.6, 11.5), Color("ffdca0"), 1.6, 10.0, 0.0)
 
 
 func _build_field() -> void:

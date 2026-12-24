@@ -13,7 +13,6 @@ const SHOP := Vector3(-14, 0, -12)
 ## Lada z poczestunkiem na dozynkach, przodem do drogi do stodoly.
 const STALL := Vector3(-2.6, 0, 14)
 const CAN_SCALE := 16.0
-const GREY_SKY := Color("7d8790")
 
 ## Ustawiane przed dodaniem do drzewa.
 var life: Life
@@ -174,12 +173,6 @@ func _build_harvest() -> void:
 func _build_rain() -> void:
 	add_child(Rain.new())
 	_change(life.day_cycle, "gloom", 0.85)
-	var environment := (life.village.get_node("Sky") as WorldEnvironment).environment
-	_change(environment, "fog_density", 0.011)
-	_change(environment, "fog_light_color", GREY_SKY)
-	var sky := environment.sky.sky_material as ProceduralSkyMaterial
-	for property: String in ["sky_top_color", "sky_horizon_color", "ground_horizon_color"]:
-		_change(sky, property, GREY_SKY.darkened(0.15) if property == "sky_top_color" else GREY_SKY)
 	for npc: Npc in life.in_village("npc"):
 		# Pies sie nie skarzy, a pani Magda siedzi pod dachem.
 		if npc.npc_id not in [&"dog", &"magda"]:

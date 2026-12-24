@@ -3181,8 +3181,8 @@ msgstr "A cart fits four bags and one friend. The friend is not allowed."
 msgid "Sobota, 12 czerwca 2004"
 msgstr "Saturday, 12 June 2004"
 
-msgid "Wólka Kaucyjna"
-msgstr "Wólka Kaucyjna"
+msgid "Błotnica Kaucyjna"
+msgstr "Błotnica Kaucyjna"
 
 msgid "Mieszkańców: 47. Sklepów: 1. Trzeźwych: brak danych."
 msgstr "Residents: 47. Shops: 1. Sober: no data."

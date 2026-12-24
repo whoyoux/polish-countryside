@@ -14,6 +14,7 @@ extends Node
 ##   --shot=plik.png      po --shot-delay sekundach (domyslnie 3) zapisuje zrzut ekranu i konczy,
 ##   --menu-screen=settings|credits|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --day-event=promo|strike|inspection|blackout|harvest|rain|birthday  gospodarz zaczyna od tego zdarzenia dnia,
+##   --hour=8..22         godzina w grze, do zrzutow,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
 ##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
@@ -209,6 +210,8 @@ func _on_game_started() -> void:
 	transition.reveal()
 	if args.has("day-event") and world.life != null and world.life.is_authority():
 		world.life.events.start(StringName(args["day-event"]))
+	if args.has("hour") and world.life != null:
+		world.life.day_cycle.time = inverse_lerp(DayCycle.MORNING_HOUR, DayCycle.EVENING_HOUR, float(args.hour)) * world.life.day_cycle.DayRules.DAY_SECONDS
 	if args.has("view"):
 		_place_for_view(String(args.view).split_floats(","))
 	if args.has("open-shop") and shop != null:

@@ -45,6 +45,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
 | `scripts/npc/officer.gd`, `officer_rules.gd` | Dzielnicowy: obchód, pościg i mandat (`LifeModule`) oraz same zasady tego, co widzi |
 | `scripts/gameplay/day_event.gd`, `day_events.gd` | Zdarzenie dnia: treść, losowanie i wpływ na zasady (`DayEvent`) oraz sieć i poczęstunki (`DayEvents`, `LifeModule`) |
+| `scripts/village/daylight.gd`, `assets/shaders/village_sky.gdshader` | Pora dnia: słońce, niebo, mgła, latarnie i telewizory w oknach. Liczy wszystko z godziny i `gloom` (chmury), a kolory są w tabeli `HOURS`. Do zrzutów służy `--hour=20.5` |
 | `scripts/village/event_scene.gd`, `rain.gd` | Jak zdarzenie dnia wygląda we wsi. Na koniec dnia `EventScene` sama wszystko cofa |
 | `scripts/npc/inspector.gd` | Inspektor z gminy, chodzi tylko w dniu kontroli i woła dzielnicowego |
 | `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |
@@ -71,6 +72,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.
 - **Tekst na ekranie:** w kodzie piszemy po polsku, a angielską wersję dopisujemy w `translations/en.po`. Tekst z liczbą albo nazwą tłumaczymy przed wstawieniem: `tr("Dzień %d") % dzien`. `tools/check.sh` wykrywa brakujące tłumaczenia.
 - **Własny model 3D:** skrypt w `tools/models/`, a w grze `B.model(rodzic, "props/bench", pozycja)`. Zasady i polecenia są w [modele.md](modele.md).
+- **Światło, które pali się wieczorem:** `daylight.add_evening_light()` wołane w `_add_evening_lights()` w `village.gd`. Żółte światło w oknie domu jest zajęte: znaczy, że właściciel patrzy.
 - **Drobinki:** rodzaj w `Effects.Kind` z kolorami i kształtem, a wywołanie w `life_effects.gd`, na podstawie wiadomości albo zmiany stanu gracza. Dzięki temu widzą je wszyscy.
 - **Cudzy model, dźwięk albo czcionka:** tylko z licencją, która pozwala na użycie w grze. Dopisz autora w `scripts/ui/credits_panel.gd` i w [licencje.md](licencje.md).
 - **Test:** plik `tests/<folder>/test_<nazwa>.gd` (skrypt `extends SceneTree`, który kończy się przez `quit(0)` albo `quit(1)`). `tools/check.sh` uruchomi go sam. Zachowanie w grze i przez sieć dopisz w `tests/game/`: testy sieciowe same uruchamiają kilka kopii gry i porównują, co widzi każda z nich.
