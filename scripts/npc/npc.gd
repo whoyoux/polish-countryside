@@ -53,7 +53,7 @@ func _ready() -> void:
 	_body = B.group(self, "Body", Vector3.ZERO)
 	var look: Dictionary = Data.PEOPLE[npc_id]["look"]
 	var is_dog := look.has("dog")
-	if CharacterModel.exists(npc_id):
+	if CharacterModel.exists(look.get("model", npc_id)):
 		_add_model()
 	else:
 		_build_person(look)
@@ -177,7 +177,7 @@ func say(topic := "greet") -> String:
 
 
 func _add_model() -> void:
-	var model := CharacterModel.make(npc_id)
+	var model := CharacterModel.make(Data.PEOPLE[npc_id]["look"].get("model", npc_id))
 	model.scale = Vector3.ONE * CharacterModel.SCALE
 	_body.add_child(model)
 	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
@@ -228,7 +228,7 @@ func _build_person(look: Dictionary) -> void:
 
 func _build_collider(is_dog: bool) -> void:
 	# Goniacy nie ma kolizji, zeby nie zablokowal gracza w kacie.
-	if npc_id == &"owner":
+	if Data.PEOPLE[npc_id].has("roaming"):
 		return
 	if is_dog:
 		var box := BoxShape3D.new()

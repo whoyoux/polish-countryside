@@ -25,6 +25,8 @@ extends Node3D
 const B := preload("res://scripts/village/builder.gd")
 const Catalog := preload("res://scripts/gameplay/catalog.gd")
 const Npc := preload("res://scripts/npc/npc.gd")
+## Miejsca dobudowane pozniej: melina i reszta.
+const Outskirts := preload("res://scripts/village/outskirts.gd")
 
 const SEED := 1410
 ## Połowa boku obszaru, po którym się chodzi. Dalej rośnie las.
@@ -160,6 +162,7 @@ func _ready() -> void:
 	_build_power_line()
 	_build_field()
 	_build_bins()
+	Outskirts.build(self)
 	_build_trees()
 	_build_bushes()
 	_build_borders()
@@ -376,6 +379,9 @@ func _build_price_list(shop: Node3D, pos: Vector3) -> void:
 	B.sign_text(board, "CENNIK", Vector3(0, 1.52, 0.04), 0.22, Color("f4c935"))
 	var y := 1.34
 	for product: StringName in Catalog.PRODUCTS:
+		# Skladniki na bimber sa spod lady.
+		if Catalog.is_ingredient(product) or not Catalog.is_sold(product):
+			continue
 		_price_line(board, product, Vector3(0, y, 0.04), 1.58, 0.155, WHITE, WHITE)
 		y -= 0.147
 
@@ -679,6 +685,8 @@ func _is_free_for_tree(spot: Vector2, taken: Array[Vector2]) -> bool:
 	for other in taken:
 		if spot.distance_to(other) < 2.4:
 			return false
+	if not Outskirts.is_clear(spot):
+		return false
 	if maxf(absf(spot.x), absf(spot.y)) > HALF_SIZE:
 		return true
 	if absf(spot.x - 2.0) < 11.0 or FIELD.grow(2.0).has_point(spot):
@@ -709,9 +717,9 @@ func _build_borders() -> void:
 	for side: float in [-1.0, 1.0]:
 		var along_z := BoxShape3D.new()
 		along_z.size = Vector3(1, 12, HALF_SIZE * 2.0 + 2.0)
-		B.collider(borders, along_z, Vector3(side * (HALF_SIZE + 0.5), 6, 0))
+		B.collider(borders, along_z, Vector3(side * (Outskirts.EDGE_X + 0.5), 6, 0))
 		var along_x := BoxShape3D.new()
-		along_x.size = Vector3(HALF_SIZE * 2.0 + 2.0, 12, 1)
+		along_x.size = Vector3(Outskirts.EDGE_X * 2.0 + 2.0, 12, 1)
 		B.collider(borders, along_x, Vector3(0, 6, side * (HALF_SIZE + 0.5)))
 
 

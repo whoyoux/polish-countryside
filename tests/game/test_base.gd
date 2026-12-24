@@ -73,5 +73,6 @@ func finish() -> void:
 	# Godot potrafi pasc przy zamykaniu w srodku trwajacej gry, wiec najpierw z niej wychodzimy.
 	if Net.is_online():
 		Net._end("")
-		await get_tree().create_timer(0.3).timeout
+	# Takze wtedy, gdy test sam przed chwila wyszedl z gry, jak join.
+	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if failures == 0 else 1)

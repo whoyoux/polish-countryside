@@ -33,6 +33,14 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/characters/character_model.gd` | Składa model postaci ze wspólnymi animacjami. `npc.gd` bierze go po id postaci, a bez modelu rysuje bryły |
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
 | `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd`, `station.gd`, `cart.gd`, `guard_dog.gd`, `vow.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek (też złodziej), komisariat z izbą wytrzeźwień, wózek, pies, umowa z księdzem. Nowa część to klasa dziedzicząca po `LifeModule` |
+| `scripts/gameplay/residents.gd` | Plan dnia mieszkańców, świadkowie kradzieży, donosy pani Haliny i opinia o graczu |
+| `scripts/gameplay/den.gd`, `haul.gd`, `heist.gd` | To, co robi się razem: melina ze sprzętem, kumpel w wózku, skok we dwóch |
+| `scripts/gameplay/cart_shop.gd`, `race.gd`, `moonshine.gd` | Ulepszenia wózka, wyścigi i bimbrownia w melinie |
+| `scripts/village/outskirts.gd`, `places_west.gd`, `places_east.gd` | Melina i nowe końce wsi: działki i wysypisko na zachodzie, remiza, boisko, PGR i stacja na wschodzie. Wzdłuż drogi mapa sięga do `EDGE_X` |
+| `scripts/gameplay/property_guard.gd`, `allotments.gd`, `watchman.gd` | Strażnik terenu i dwaj, którzy z niego korzystają: działkowiec z grabiami i stróż z latarką |
+| `scripts/gameplay/train.gd`, `wedding.gd`, `match_day.gd` | Pociąg, impreza w remizie i mecz o stałych porach. Miejsca z meta `event` zapełnia `Life.fill_event()` |
+| `scripts/gameplay/mushrooms.gd`, `debt.gd`, `finale.gd` | Grzyby z halucynkami, zeszyt u Magdy z Sebą, ławka i wybory na Króla Żuli (ekran: `scripts/ui/finale_page.gd`) |
+| `scripts/village/outskirts.gd` | Miejsca dobudowane do wsi poza `village.gd` |
 | `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
 | `scripts/npc/officer.gd`, `officer_rules.gd` | Dzielnicowy: obchód, pościg i mandat (`LifeModule`) oraz same zasady tego, co widzi |
 | `scripts/gameplay/day_event.gd`, `day_events.gd` | Zdarzenie dnia: treść, losowanie i wpływ na zasady (`DayEvent`) oraz sieć i poczęstunki (`DayEvents`, `LifeModule`) |
@@ -54,6 +62,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Fucha:** wpis w `QUESTS` w `quest_data.gd`, tematy `job_offer`, `job_wait`, `job_done` i `job_rest` u zleceniodawcy w `npc_data.gd`, opis w `Quests.describe()`. Jeden zleceniodawca ma jedną fuchę. Robota, która polega na nowej czynności, potrzebuje jeszcze wpisu w `candidates()`, `hint_for()`, `use_target()` i `handle()` w `quests.gd`.
 - **Czynność, przy której gracz stoi** (pojedynek, kradzież): moduł zwraca `true` z `is_busy(peer)`, a `Life` zatrzymuje gracza i chowa mu inne podpowiedzi. Zanim zaczniesz taką czynność, sprawdź u gospodarza `life.is_busy(peer)` dla obu stron. Pasek na wyczucie rysuje `TimingBar`.
 - **Kara od dzielnicowego:** u gospodarza `life.station.warn(peer, &"zigzag")` daje pouczenie, a trzecie jednego dnia samo zamyka gracza w izbie na 5 minut. `life.station.lock_up(peer)` zamyka od razu. Gracz w izbie ma `zul.is_jailed()`, więc `can_act()` zwraca `false`.
+- **Kradzież, którą ktoś może zobaczyć:** u gospodarza `life.residents.saw_crime(peer)`. Resztę (opinia, donos, dzielnicowy) robi `Residents`.
+- **Chodząca postać:** jej kolizje muszą być pominięte przy budowie dróg (`nav.build` w `Life._host_tick`), inaczej zablokuje miejsce, w którym stała na początku.
 - **Kryjówka przed dzielnicowym:** `_cover()` w `village.gd` z rozmiarem. Kto kucnie w środku albo za nią, tego nie widać z daleka, o ile kryjówka jest wyższa niż oczy kucającego (0,95 m). Krzaki dopisuje się w `BUSHES`.
 - **Ekran albo tabliczka w grze:** części z `scripts/ui/parts/` i `UiKit` (`sheet`, `badge`, `head`, `keycap`), bez własnych kolorów i czcionek. Nowy towar potrzebuje rysunku w `product_art.gd`.
 - **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.

@@ -60,6 +60,7 @@ var _victim := 0
 var _seen := 0.0
 var _cart_scrap := {}
 var _cart_stolen := {}
+var _cart_gear := {}
 
 
 func _ready() -> void:
@@ -273,6 +274,7 @@ func take_cart(cargo: Dictionary) -> void:
 	cart = true
 	_cart_scrap = cargo.scrap
 	_cart_stolen = cargo.stolen
+	_cart_gear = cargo.get("gear", {})
 	for amount: int in cargo.empties.values():
 		cans += amount
 
@@ -282,6 +284,7 @@ func _walk(delta: float) -> void:
 		_walker.go_to(SHOP_DOOR)
 		_walker.step(delta, WALK_SPEED)
 		if _walker.position.distance_to(SHOP_DOOR) < 1.5 or not _walker.is_moving():
+			life.finale.rival_sold(cans)
 			cans = 0
 			_cart_scrap = {}
 			_cart_stolen = {}
@@ -368,7 +371,7 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 func _end_duel(won: bool) -> void:
 	var zul := life.zul_of(_fighter)
 	if won and zul != null:
-		if cart and zul.give_cart({ "empties": {}, "scrap": _cart_scrap, "stolen": _cart_stolen }):
+		if cart and zul.give_cart({ "empties": {}, "scrap": _cart_scrap, "stolen": _cart_stolen, "gear": _cart_gear }):
 			cart = false
 			_cart_scrap = {}
 			_cart_stolen = {}

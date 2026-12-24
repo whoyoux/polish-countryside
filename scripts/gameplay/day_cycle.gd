@@ -97,13 +97,16 @@ func host_tick(delta: float) -> void:
 
 ## Kazdy wypija to, co ma na wieczor, i zaczyna sie nowy dzien.
 func host_night() -> void:
+	life.finale.before_night()
 	var halves := {}
 	for peer: int in life.zuls:
 		var zul := life.zul_of(peer)
 		if not zul.is_out():
 			halves[peer] = zul.flask_halves
 			zul.sleep_through_night()
-			life.send_zul(peer)
+	life.den.after_night()
+	for peer: int in halves:
+		life.send_zul(peer)
 	life.broadcast({ "a": "night", "d": life.day + 1, "h": halves })
 
 

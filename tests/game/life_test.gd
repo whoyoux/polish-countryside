@@ -24,7 +24,17 @@ func _life() -> Life:
 
 func _test_cans() -> void:
 	check(_life().litter_count() >= Life.START_LITTER, "po wsi leza puszki")
-	check((await ask("a", "spots")) == Array(_life().spots), "gosc widzi te same puszki")
+	await _same_spots("gosc widzi te same puszki")
+
+
+## Nowa puszka moze spasc, gdy odpowiedz goscia jest w drodze, wiec wtedy pytamy jeszcze raz.
+func _same_spots(what: String) -> void:
+	for i in 5:
+		if (await ask("a", "spots")) == Array(_life().spots):
+			check(true, what)
+			return
+		await wait(0.3)
+	check(false, what)
 	var index := _full_spot()
 	var spot: Vector3 = _life().spot_nodes[index].global_position
 	var a := peer_named("a")
@@ -115,7 +125,7 @@ func _test_return() -> void:
 	await ask("a", "ready")
 	await wait(0.7)
 	check(int((await ask("a", "zul")).money) == 1234, "i ma swoje pieniadze")
-	check((await ask("a", "spots")) == Array(_life().spots), "i widzi te same puszki")
+	await _same_spots("i widzi te same puszki")
 
 
 func _full_spot() -> int:

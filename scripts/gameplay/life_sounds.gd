@@ -47,6 +47,8 @@ func apply(message: Dictionary) -> void:
 				_at(GameSound.Kind.WHISTLE, life.inspector.npc_body().global_position + Vector3.UP * 1.6, 0.0, 1.25)
 		"night":
 			_at_player(GameSound.Kind.PAGE, Net.local_id())
+		"brew_bang":
+			_at(GameSound.Kind.CHOP, life.den.point_of(&"still") + Vector3.UP, 6.0, 0.4)
 		"bitten":
 			_at_player(GameSound.Kind.BARK, Net.local_id())
 		"dog":
@@ -152,7 +154,7 @@ func _roll_cart(player: Player) -> void:
 		_carts[player.peer_id] = loop
 	var speed: float = Vector2(player.global_position.x, player.global_position.z).distance_to(loop.get_meta("at", Vector2(player.global_position.x, player.global_position.z))) / maxf(get_process_delta_time(), 0.001)
 	loop.set_meta("at", Vector2(player.global_position.x, player.global_position.z))
-	loop.volume_db = move_toward(loop.volume_db, -12.0 if speed > 0.8 else -60.0, 2.5)
+	loop.volume_db = move_toward(loop.volume_db, (-26.0 if life.zul_of(player.peer_id) != null and life.zul_of(player.peer_id).cart_gear.has(&"grease") else -12.0) if speed > 0.8 else -60.0, 2.5)
 	loop.pitch_scale = clampf(lerpf(loop.pitch_scale, 0.7 + speed * 0.09, 0.1), 0.6, 1.5)
 
 
@@ -176,7 +178,7 @@ func _watch_dog(delta: float) -> void:
 	if _dog_in > 0.0:
 		return
 	_dog_in = randf_range(0.5, 1.1)
-	if life.player_within(life.dog.npc_body().global_position, 9.0) and life.dog.bark():
+	if life.player_within(life.dog.npc_body().global_position, 9.0) and life.dog.state != GuardDog.State.FOLLOW and life.dog.bark():
 		_at_dog(GameSound.Kind.BARK)
 	else:
 		_dog_in = 0.4

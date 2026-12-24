@@ -33,10 +33,10 @@ func _run() -> void:
 	var reached := _flood(village.get_world_3d().direct_space_state, spawns[0].global_position)
 	_check(reached.size() > 20000, "most of the village is walkable (%d cells)" % reached.size())
 	for cell: Vector2i in reached:
-		if maxi(absi(cell.x), absi(cell.y)) * CELL > 63.0:
+		if absi(cell.x) * CELL > Village.Outskirts.EDGE_X or absi(cell.y) * CELL > 63.0:
 			_check(false, "player can leave the village at %s" % cell)
 			break
-	for group: String in ["player_spawn", "can_spot", "trash_bin", "shop_counter", "scrap_spot", "scrap_buyer", "cart_shop", "station_desk", "station_exit"]:
+	for group: String in ["player_spawn", "can_spot", "trash_bin", "shop_counter", "scrap_spot", "scrap_buyer", "cart_shop", "station_desk", "station_exit", "den", "pickle_spot", "hall_door", "plate_spot", "pgr_gate"]:
 		for node: Node3D in get_nodes_in_group(group):
 			_check(_is_near(reached, node.global_position), "%s %s is reachable" % [group, node.name])
 	var cell: Node3D = get_nodes_in_group("station_cell")[0]
@@ -81,7 +81,7 @@ func _flood(space: PhysicsDirectSpaceState3D, start: Vector3) -> Dictionary:
 		var cell: Vector2i = queue.pop_back()
 		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := cell + step
-			if seen.has(next) or maxi(absi(next.x), absi(next.y)) > 160:
+			if seen.has(next) or absi(next.x) > 280 or absi(next.y) > 160:
 				continue
 			seen[next] = true
 			query.transform.origin = Vector3(next.x * CELL, 0.95, next.y * CELL)

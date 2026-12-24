@@ -35,6 +35,8 @@ func _init(id: StringName) -> void:
 	_title.position = Vector2(14, 10)
 	add_child(_title)
 	var gives := "+%.2f‰" % info["promile"] if info["promile"] > 0.0 else tr("głód −%d") % int(info["food"])
+	if Catalog.is_ingredient(id):
+		gives = tr("do zacieru")
 	_effect = UiKit.name_label(gives.replace(".", ","), 16, UiKit.BLACK, true)
 	_effect.position = Vector2(14, 44)
 	add_child(_effect)

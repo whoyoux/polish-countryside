@@ -4,6 +4,8 @@ extends RefCounted
 
 const Village := preload("res://scripts/village/village.gd")
 
+## Wzdluz drogi (X) wies jest dluzsza niz w poprzek (Z).
+const HALF_X := int(Village.Outskirts.EDGE_X) - 1
 const HALF := int(Village.HALF_SIZE) - 1
 
 var _grid := AStarGrid2D.new()
@@ -11,7 +13,7 @@ var _grid := AStarGrid2D.new()
 
 ## `exclude` to kolizje postaci, ktore same chodza.
 func build(space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> void:
-	_grid.region = Rect2i(-HALF, -HALF, HALF * 2 + 1, HALF * 2 + 1)
+	_grid.region = Rect2i(-HALF_X, -HALF, HALF_X * 2 + 1, HALF * 2 + 1)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
 	# Wolane drugi raz, gdy zdarzenie dnia cos postawi albo zabierze.
@@ -23,7 +25,7 @@ func build(space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> void:
 	query.shape = shape
 	query.collision_mask = Item.LAYER_WORLD
 	query.exclude = exclude
-	for x in range(-HALF, HALF + 1):
+	for x in range(-HALF_X, HALF_X + 1):
 		for z in range(-HALF, HALF + 1):
 			query.transform.origin = Vector3(x, 0.95, z)
 			if not space.intersect_shape(query, 1).is_empty():
@@ -42,7 +44,7 @@ func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 
 
 func _free_near(point: Vector3) -> Vector2i:
-	var center := Vector2i(clampi(roundi(point.x), -HALF, HALF), clampi(roundi(point.z), -HALF, HALF))
+	var center := Vector2i(clampi(roundi(point.x), -HALF_X, HALF_X), clampi(roundi(point.z), -HALF, HALF))
 	var best := center
 	var best_distance := INF
 	for x in range(-2, 3):

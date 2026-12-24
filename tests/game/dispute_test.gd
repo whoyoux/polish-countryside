@@ -191,7 +191,8 @@ func _test_cards() -> void:
 	check((await ask("a", "table")).x == [Cards.ACCUSE, Cards.ACCEPT], "przegrywajacy moze sprawdzic rekaw")
 	await ask("a", "tap", ["use"])
 	await expect("albo uznac przegrana", func(): return game.phase == TableGame.Phase.RESULT, 2.0)
-	check(_cans("a") == 7 and _cans("b") == 13, "i puszki zmieniaja wlasciciela")
+	# Wyplata idzie dopiero w kroku fizyki po koncu partii.
+	await expect("i puszki zmieniaja wlasciciela", func(): return _cans("a") == 7 and _cans("b") == 13, 1.0)
 	await _done(game)
 
 
@@ -206,7 +207,7 @@ func _test_accusing() -> void:
 	check(not (await ask("b", "table")).has("cheated") and (await ask("b", "table")).c == TableGame.NOBODY, "drugi o niej nie wie")
 	await ask("b", "tap", ["interact"])
 	await expect("ale moze sprawdzic", func(): return game.phase == TableGame.Phase.RESULT, 2.0)
-	check(game.caught == 0 and _cans("b") == 13, "i oszust przegrywa")
+	await expect("i oszust przegrywa", func(): return game.caught == 0 and _cans("b") == 13, 1.0)
 	await _done(game)
 	game = await _start(&"cards", 3)
 	game.hands = [[9, 8], [9, 5]]
@@ -217,7 +218,7 @@ func _test_accusing() -> void:
 	await wait(0.2)
 	await ask("b", "tap", ["interact"])
 	await expect("falszywe oskarzenie", func(): return game.phase == TableGame.Phase.RESULT, 2.0)
-	check(_cans("a") == 15 and _cans("b") == 5, "kosztuje dwie dodatkowe puszki")
+	await expect("kosztuje dwie dodatkowe puszki", func(): return _cans("a") == 15 and _cans("b") == 5, 1.0)
 	await _done(game)
 
 

@@ -22,6 +22,8 @@ var _crew: Label
 var _crew_toggle: Button
 var _crew_pay: Array[Button] = []
 var _seen_money := -1
+var _debt: Label
+var _debt_pay: Button
 
 
 func _ready() -> void:
@@ -67,7 +69,7 @@ func _build_goods() -> Control:
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 2)
 	grid.add_theme_constant_override("v_separation", 2)
-	for product: StringName in Catalog.PRODUCTS:
+	for product: StringName in Catalog.PRODUCTS.keys().filter(Catalog.is_sold):
 		var card := ProductCard.new(product)
 		card.pressed.connect(func(): life.request({ "a": "buy", "p": product }))
 		_goods.append(card)
@@ -96,8 +98,20 @@ func _build_side() -> Control:
 	_flask.pressed.connect(func(): life.request({ "a": "flask" }))
 	box.add_child(_flask)
 	box.add_child(UiKit.spacer())
+	_build_debt(box)
 	_build_crew(box)
 	return side
+
+
+## Zeszyt: pozyczka u pani Magdy. Zasady sa w Debt.
+func _build_debt(box: Control) -> void:
+	_debt = UiKit.name_label("", 18, UiKit.BLACK, true)
+	box.add_child(_debt)
+	var row := UiKit.hbox(6)
+	box.add_child(row)
+	row.add_child(UiKit.button("Weź dychę", func(): life.request({ "a": "debt_take" }), UiSound.Cue.PRESS, 22))
+	_debt_pay = UiKit.button("Oddaj dług", func(): life.request({ "a": "debt_pay" }), UiSound.Cue.PRESS, 22)
+	row.add_child(_debt_pay)
 
 
 ## Wspolna kasa: kto chce, wchodzi i wplaca. Doklada sie sama, gdy komus brakuje na flaszke.
@@ -143,6 +157,8 @@ func _process(_delta: float) -> void:
 		tr("Kaucja wraca do kieszeni.") if count > 0 else tr("Pozbieraj puszki i wróć."), zul.empties_value(), count > 0)
 	var price := DayRules.flask_price(life.day)
 	_flask.show_offer(tr("Flaszka"), _flask_text(zul, price), price, zul.flask_halves == 0)
+	_debt.text = life.debt.text_for(zul)
+	_debt_pay.visible = zul.debt > 0
 	var crew := life.day_cycle.crew
 	_crew.text = tr("Wspólna kasa: %s (osób: %d)") % [Catalog.format_money(crew.fund), crew.members.size()]
 	_crew_toggle.text = "Wyjdź z kasy" if _in_crew() else "Dołącz do kasy"

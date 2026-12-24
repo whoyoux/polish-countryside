@@ -30,6 +30,8 @@ const LECTURE_SECONDS := 6.0
 ## Po mandacie i po udanej ucieczce daje temu graczowi spokoj.
 const CALM_AFTER_TICKET := 60.0
 const CALM_AFTER_ESCAPE := 20.0
+const WANTED_SECONDS := 60.0
+const TIP_SPEED := 3.2
 
 ## Obchod w kolko: sklep, zachodnia droga, przystanek, kosciol, wschodnia droga, stodola.
 const ROUTE: Array[Vector3] = [
@@ -68,6 +70,9 @@ var _drinking := {}
 var _notice := {}
 ## Gracz -> sekundy spokoju.
 var _calm := {}
+## Gracz -> ile sekund szuka go z donosu, a do tego miejsce, w ktorym byl widziany.
+var _wanted := {}
+var _tip := Vector3.INF
 
 
 func _ready() -> void:
@@ -112,11 +117,35 @@ func handle(peer: int, _player: Player, zul: ZulState, message: Dictionary) -> b
 	return false
 
 
+## Donos na gracza (Residents): idzie tam, gdzie go widziano, i lapie, gdy go zobaczy.
+func tip_off(peer: int, point: Vector3) -> void:
+	_wanted[peer] = WANTED_SECONDS
+	_calm.erase(peer)
+	if state == State.PATROL:
+		_tip = point
+		_left = 0.0
+	life.tell(peer, { "a": "note", "t": "Dzielnicowy cię szuka! Przeczekaj minutę w krzakach." })
+
+
+## Idzie sprawdzic podejrzane miejsce, na przyklad bimbrownie. false, gdy jest zajety.
+func check_out(point: Vector3) -> bool:
+	if state != State.PATROL or _tip != Vector3.INF or _walker == null:
+		return false
+	_tip = point
+	_left = 0.0
+	return true
+
+
+func is_checking() -> bool:
+	return _tip != Vector3.INF
+
+
 func host_tick(delta: float) -> void:
 	if _walker == null:
 		_walker = Walker.new(life.nav, _npc.position, _npc.rotation.y)
 	_count_down(_drinking, delta)
 	_count_down(_calm, delta)
+	_count_down(_wanted, delta)
 	_left -= delta
 	if state != State.PATROL and state != State.LOOK and not _target_is_here():
 		_back_to_patrol()
@@ -168,10 +197,14 @@ func _patrol(delta: float) -> void:
 	if _left > 0.0:
 		_walker.yaw = _look_yaw + sin((PAUSE_SECONDS - _left) / PAUSE_SECONDS * TAU) * 1.0
 		return
-	_walker.go_to(ROUTE[_stop])
-	_walker.step(delta, WALK_SPEED)
+	var on_tip := _tip != Vector3.INF
+	_walker.go_to(_tip if on_tip else ROUTE[_stop])
+	_walker.step(delta, TIP_SPEED if on_tip else WALK_SPEED)
 	if not _walker.is_moving():
-		_stop = (_stop + 1) % ROUTE.size()
+		if on_tip:
+			_tip = Vector3.INF
+		else:
+			_stop = (_stop + 1) % ROUTE.size()
 		_left = PAUSE_SECONDS
 		_look_yaw = _walker.yaw
 
@@ -185,7 +218,7 @@ func _watch(delta: float) -> void:
 		if zul == null or zul.is_jailed():
 			continue
 		var notice: float = _notice.get(peer, 0.0)
-		if not _calm.has(peer) and OfficerRules.offends(zul, _drinking.has(peer)) and _sees(player, false):
+		if not _calm.has(peer) and (OfficerRules.offends(zul, _drinking.has(peer)) or (_wanted.has(peer) and zul.can_act())) and _sees(player, false):
 			notice += delta / OfficerRules.notice_seconds(_walker.position.distance_to(player.global_position))
 			if peer == target:
 				_last_seen = player.global_position
@@ -205,8 +238,9 @@ func _watch(delta: float) -> void:
 		_notice.clear()
 		_set_state(State.SHOUT, suspect, SHOUT_SECONDS)
 		_for_drinking = _drinking.has(suspect)
+		_tip = Vector3.INF
 		var stolen := not life.zul_of(suspect).stolen_scrap.is_empty()
-		_says("shout_drinking" if _for_drinking else ("shout_stolen" if stolen else "shout_drunk"))
+		_says("shout_drinking" if _for_drinking else ("shout_stolen" if stolen else ("shout_reported" if _wanted.has(suspect) else "shout_drunk")))
 	elif target != suspect:
 		_set_state(State.LOOK, suspect)
 		life.tell(suspect, { "a": "note", "t": "Dzielnicowy się na ciebie gapi. Znikaj, póki czas!" })
@@ -235,12 +269,13 @@ func _chase(delta: float) -> void:
 func _catch() -> void:
 	_calm[target] = CALM_AFTER_TICKET
 	var zul := life.zul_of(target)
+	var reported := _wanted.erase(target)
 	if not zul.stolen_scrap.is_empty():
 		_says("took_cart" if zul.confiscate() else "took_scrap")
 		life.send_zul(target)
 		_set_state(State.TICKET, target, TICKET_SECONDS)
 		return
-	var paid := life.charge_fine(target) if _for_drinking else 0
+	var paid := life.charge_fine(target) if _for_drinking or reported else 0
 	if paid > 0:
 		_says("fine")
 	elif life.station.warn(target, &"drinking" if _for_drinking else &"zigzag"):
@@ -336,6 +371,8 @@ func apply(message: Dictionary) -> void:
 		"night":
 			# Noca wszyscy spia, dzielnicowy tez.
 			_drinking.clear()
+			_wanted.clear()
+			_tip = Vector3.INF
 			_notice.clear()
 			if _walker != null and state != State.PATROL:
 				_back_to_patrol()

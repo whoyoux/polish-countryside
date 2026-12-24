@@ -60,7 +60,7 @@ func candidates() -> Array[Dictionary]:
 		if player.is_local or zul == null or zul.is_jailed() or life.is_busy(player.peer_id):
 			continue
 		var awake := zul.can_act()
-		if zul.cart and not life.local_zul().cart:
+		if zul.cart and not life.local_zul().cart and not (awake and zul.cart_gear.has(&"lock")):
 			found.append({ "type": "theft", "cart": true, "peer": player.peer_id, "point": life.cart.place_of(player.peer_id) + Vector3.UP * 0.6, "reach": Life.TALK_REACH, "size": 0.5 })
 		if zul.empties_count() == 0:
 			continue
@@ -142,7 +142,7 @@ func _try_to_rob(peer: int, player: Player, zul: ZulState, victim: int, cart: bo
 	var victim_player := life.world.player_of(victim)
 	if victim == peer or victim_zul == null or victim_player == null or victim_zul.is_jailed() or not zul.can_act():
 		return
-	if (cart and (zul.cart or not victim_zul.cart)) or (not cart and victim_zul.empties_count() == 0):
+	if (cart and (zul.cart or not victim_zul.cart or (victim_zul.can_act() and victim_zul.cart_gear.has(&"lock")))) or (not cart and victim_zul.empties_count() == 0):
 		return
 	if life.is_busy(peer) or life.is_busy(victim) or not life.near(player, victim_player):
 		return
@@ -162,7 +162,7 @@ func can_be_robbed(victim: int) -> bool:
 
 
 func _tempts_rival(zul: ZulState) -> bool:
-	return zul.cart and not life.rival.cart
+	return zul.cart and not life.rival.cart and not zul.cart_gear.has(&"lock")
 
 
 ## Nieprzytomnemu Mietek zabiera polowe puszek, czyli tyle, ile i tak by przepadlo. Wozek bierze chetniej
@@ -206,6 +206,8 @@ func _take(thief: int, victim: int, result: Grab.Result, guard: float, cart: boo
 			count = life.zul_of(thief).steal_from(life.zul_of(victim), LOOT)
 		if thief != MIETEK:
 			life.send_zul(thief)
+			if count > 0:
+				life.residents.saw_crime(thief)
 		life.send_zul(victim)
 	life.broadcast({ "a": "theft_end", "t": thief, "v": victim, "r": result, "n": count, "s": guard, "k": cart })
 

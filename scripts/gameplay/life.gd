@@ -34,8 +34,8 @@ const EMPTY_NAMES := {
 }
 ## Co lezy na ziemi i jak czesto (wagi).
 const LITTER := { &"can": 60, &"crushed_can": 10, &"plastic_bottle": 18, &"glass_bottle": 12 }
-const START_LITTER := 32
-const MAX_LITTER := 36
+const START_LITTER := 42
+const MAX_LITTER := 48
 const RESPAWN_SECONDS := 6.0
 ## Puszka nie pojawia sie na oczach gracza.
 const RESPAWN_DISTANCE := 10.0
@@ -64,6 +64,21 @@ var dog: GuardDog
 var vow: Vow
 var officer: Officer
 var dispute: Dispute
+var residents: Residents
+var den: Den
+var haul: Haul
+var heist: Heist
+var cart_shop: CartShop
+var race: Race
+var moonshine: Moonshine
+var mushrooms: Mushrooms
+var debt: Debt
+var finale: Finale
+var allotments: Allotments
+var watchman: Watchman
+var train: Train
+var wedding: Wedding
+var match_day: MatchDay
 var sounds: LifeSounds
 var effects: LifeEffects
 var music: LifeMusic
@@ -113,6 +128,21 @@ func _ready() -> void:
 	vow = _add_module(Vow.new(), "Vow")
 	officer = _add_module(Officer.new(), "Officer")
 	dispute = _add_module(Dispute.new(), "Dispute")
+	residents = _add_module(Residents.new(), "Residents")
+	den = _add_module(Den.new(), "Den")
+	haul = _add_module(Haul.new(), "Haul")
+	heist = _add_module(Heist.new(), "Heist")
+	cart_shop = _add_module(CartShop.new(), "CartShop")
+	race = _add_module(Race.new(), "Race")
+	moonshine = _add_module(Moonshine.new(), "Moonshine")
+	mushrooms = _add_module(Mushrooms.new(), "Mushrooms")
+	debt = _add_module(Debt.new(), "Debt")
+	finale = _add_module(Finale.new(), "Finale")
+	allotments = _add_module(Allotments.new(), "Allotments")
+	watchman = _add_module(Watchman.new(), "Watchman")
+	train = _add_module(Train.new(), "Train")
+	wedding = _add_module(Wedding.new(), "Wedding")
+	match_day = _add_module(MatchDay.new(), "MatchDay")
 	sounds = _add_module(LifeSounds.new(), "LifeSounds")
 	effects = _add_module(LifeEffects.new(), "LifeEffects")
 	music = _add_module(LifeMusic.new(), "LifeMusic")
@@ -158,7 +188,18 @@ func is_busy(peer: int) -> bool:
 
 
 func litter_count() -> int:
-	return spots.size() - spots.count(&"")
+	var total := 0
+	for i in spots.size():
+		# Miejsca wydarzen (pociag, mecz) maja wlasne puszki i nie licza sie do zwyklego limitu.
+		total += 1 if spots[i] != &"" and not spot_nodes[i].has_meta("event") else 0
+	return total
+
+
+## U gospodarza: zapelnia miejsca wydarzenia, na przyklad peron po odjezdzie pociagu.
+func fill_event(event: String) -> void:
+	for i in spots.size():
+		if spots[i] == &"" and spot_nodes[i].get_meta("event", "") == event:
+			broadcast({ "a": "spot", "i": i, "k": _random_litter() })
 
 
 # --- Prosby lokalnego gracza --------------------------------------------------
@@ -213,14 +254,14 @@ func _apply_to_players() -> void:
 		var zul := zul_of(player.peer_id)
 		if zul != null:
 			player.lying = zul.is_down()
-			player.speed_scale = zul.speed_multiplier()
+			player.speed_scale = zul.speed_multiplier() * (race.speed_boost() if player.is_local else 1.0)
 			player.sway = zul.sway()
 
 
 ## Pierwszy pasujacy towar z kieszeni: alkohol albo jedzenie.
 static func first_product(zul: ZulState, drink: bool) -> StringName:
 	for product: StringName in Catalog.PRODUCTS:
-		if zul.products.get(product, 0) > 0 and (Catalog.PRODUCTS[product]["promile"] > 0.0) == drink:
+		if zul.products.get(product, 0) > 0 and not Catalog.is_ingredient(product) and (Catalog.PRODUCTS[product]["promile"] > 0.0) == drink:
 			return product
 	return &""
 
@@ -283,7 +324,10 @@ func _hint_for(what: Dictionary) -> String:
 			return tr("Podnieś %s") % tr(EMPTY_NAMES[spots[what.index]])
 		"bin":
 			return tr("Przeszukaj śmietnik") if bins[what.index] <= 0.0 else tr("Śmietnik jest pusty")
-	return tr("Zakupy") if what.node.npc_id == &"magda" else tr("Zagadaj")
+	if what.node.npc_id == &"magda":
+		return tr("Zakupy")
+	var mood := residents.mood_text(local_zul(), what.node.npc_id)
+	return tr("Zagadaj") if mood.is_empty() else "%s (%s)" % [tr("Zagadaj"), mood]
 
 
 func _use_target() -> void:
@@ -303,7 +347,10 @@ func _use_target() -> void:
 				shop_opened.emit()
 				shop_said.emit(npc.say("too_drunk" if local_zul().promile >= TOO_DRUNK else events.greeting_of(npc)))
 			else:
-				subtitle.emit(npc.display_name, npc.say(events.greeting_of(npc)))
+				var topic := residents.topic_for(local_zul(), npc.npc_id)
+				# Mieszkaniec, ktory ma o graczu zdanie, mowi o nim, a pozostali o tym, co sie dzis dzieje.
+				subtitle.emit(npc.display_name, npc.say(events.greeting_of(npc) if topic == "greet" else topic))
+				request({ "a": "chat", "n": npc.npc_id })
 
 
 # --- Gospodarz ----------------------------------------------------------------
@@ -343,7 +390,7 @@ func _host_tick(delta: float) -> void:
 
 func _build_nav() -> void:
 	nav.build(get_world_3d().direct_space_state, rival.npc_body().body_rids() + dog.npc_body().body_rids()
-		+ officer.npc_body().body_rids() + inspector.body_rids())
+		+ officer.npc_body().body_rids() + inspector.body_rids() + residents.body_rids())
 
 
 ## Cos stanelo we wsi albo zniknelo. Fizyka dowiaduje sie o tym dopiero po kroku.
@@ -378,10 +425,12 @@ func _handle_request(peer: int, message: Dictionary) -> void:
 			Net.send_game({ "a": "bin", "i": index, "t": BIN_SECONDS })
 			_search_bin(peer, zul)
 		"sell":
+			var count := zul.empties_count()
 			if at_counter(player) and zul.sell_empties() > 0:
+				finale.crew_sold(count)
 				magda_says(peer, "empties")
 		"buy":
-			if not at_counter(player) or not zul.can_act() or not Catalog.PRODUCTS.has(product):
+			if not at_counter(player) or not zul.can_act() or not Catalog.is_sold(product):
 				return
 			magda_says(peer, "sold" if zul.buy(product, events.today.price_of(product)) else "no_money")
 		"consume":
@@ -462,7 +511,7 @@ static func _random_litter() -> StringName:
 func _drop_litter(away_from_players: bool) -> void:
 	var free: Array[int] = []
 	for i in spots.size():
-		if spots[i] == &"" and not (away_from_players and player_within(spot_nodes[i].global_position, RESPAWN_DISTANCE)):
+		if spots[i] == &"" and not spot_nodes[i].has_meta("event") and not (away_from_players and player_within(spot_nodes[i].global_position, RESPAWN_DISTANCE)):
 			free.append(i)
 	if free.is_empty():
 		return
@@ -486,6 +535,10 @@ func player_within(point: Vector3, distance: float) -> bool:
 
 ## Po urwanym filmie budzi sie w losowym miejscu wsi.
 func _on_woke_up(peer: int) -> void:
+	if haul.wakes_in_place(peer):
+		tell(peer, { "a": "note", "t": "Ktoś cię tu przywiózł. Masz kumpla, nie każdy ma." })
+		send_zul(peer)
+		return
 	var spot: Node3D = spot_nodes.pick_random()
 	tell(peer, { "a": "move", "p": spot.global_position + Vector3.UP * 0.05 })
 	tell(peer, { "a": "note", "t": "Gdzie ja jestem? I gdzie moje puszki?" })

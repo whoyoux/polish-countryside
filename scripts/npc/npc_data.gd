@@ -38,11 +38,23 @@ const PEOPLE := {
 				"Tylko dziś taniej. Nie pchaj się, i tak jesteś sam.",
 			],
 			"no_money": [
-				"Na zeszyt nie daję. Zeszyt się skończył w dziewięćdziesiątym ósmym.",
+				"Za ładne oczy nie daję. Zeszyt mam, ale syna też mam.",
 				"Brakuje ci. Idź pozbieraj puszki, rower też ma kosz.",
 				"Dobre chęci przyjmuję w poniedziałki. Dzisiaj tylko gotówka.",
 				"To jest guzik. Od koszuli. Twojej.",
 				"Kartą? Chyba rowerową.",
+			],
+			"debt_take": [
+				"Zapisuję. Do jutra do czternastej, i nie mów, że zegarka nie masz.",
+				"Dycha dla ciebie, dwanaście dla mnie. Matematyka wiejska.",
+			],
+			"debt_no": [
+				"Zeszyt pęka w szwach. Najpierw oddaj, potem gadaj.",
+				"Więcej nie zapiszę. Seba już się rozgrzewa.",
+			],
+			"debt_paid": [
+				"Skreślam. Aż mi się ręka trzęsie, tak rzadko to robię.",
+				"No proszę, honorowy człowiek. Seba będzie zawiedziony.",
 			],
 			"too_drunk": [
 				"Ty już masz dość. Usiądź na ławce, policz do dziesięciu, jak umiesz.",
@@ -111,6 +123,18 @@ const PEOPLE := {
 				"Halo! Skąd ten złom? Tylko nie mów, że z drzewa!",
 				"Stój! Rynna sama od domu nie odchodzi!",
 			],
+			"shout_reported": [
+				"Stać! Pani Halina podała mi rysopis, wagę i zapach!",
+				"Jest donos, jest pościg! Stój!",
+			],
+			"sniff_found": [
+				"Aromaterapia? Konfiskuję. Aromat też.",
+				"Bimbrownia! Zabieram dowody. Wszystkie trzy litry.",
+			],
+			"sniff_nothing": [
+				"Coś tu pachnie. Pewnie kapusta. Ładna plandeka.",
+				"Hm. Nos mi mówi jedno, a oczy, że to namiot.",
+			],
 			"took_cart": [
 				"Wózek jedzie na komisariat. Jako dowód. I bo ma dobre kółka.",
 				"Kradzione na kółkach? Konfiskuję razem z kółkami.",
@@ -136,6 +160,22 @@ const PEOPLE := {
 		"name": "Ksiądz Marian",
 		"look": {"top": Color("1d1d20"), "legs": Color("1d1d20"), "hair": Color("8d8a84"), "robe": true},
 		"lines": {
+			"angry": [
+				"Siódme: nie kradnij. To ta krótka rada, łatwa do zapamiętania.",
+				"Najpierw spowiedź. Weź kanapki, bo to potrwa.",
+			],
+			"friendly": [
+				"Zaczynam wierzyć w ciebie. A ja mam wprawę w wierzeniu.",
+				"Gdyby nie zapach, byłbyś wzorem dla młodzieży.",
+			],
+			"saw": [
+				"Synu! Góra widzi! I ja też widzę!",
+				"Odłóż to, bo zadzwonię! Dzwonem!",
+			],
+			"gift": [
+				"Masz z tacy. Pan Bóg zapłacił z góry.",
+				"Weź parę groszy. To pożyczka na wieczność.",
+			],
 			"greet": [
 				"Szczęść Boże. Dawno cię na mszy nie było. Tak ze dwadzieścia lat.",
 				"Puszki z tacy proszę zostawić.",
@@ -242,6 +282,128 @@ const PEOPLE := {
 				"Uciekaj, uciekaj! Ja i tak miałem to wyrzucić!",
 				"Uff... Kolana już nie te. Następnym razem!",
 			],
+			"talk": [
+				"Garnki? Nie kupuję. A z czego te garnki?",
+				"Panie, a ten węgiel po ile teraz? Bo ja pamiętam po czterysta.",
+				"Ankieta? O płotach? No, o płotach to ja mogę długo.",
+				"Teściowa przyjeżdża w sobotę. Mówię panu, żeby ktoś wiedział.",
+				"Kaloryfer nowy założyłem. Żeliwny, trzydzieści lat postoi!",
+				"Pan nie jest z gazowni? Szkoda, bo właśnie coś czuję.",
+			],
+			"talk_end": [
+				"No nic, zupa stygnie. Do widzenia!",
+				"Zaraz, coś mi tu ciągnie po nogach...",
+			],
+		},
+	},
+	# Syn pani Magdy, sciaga dlugi z zeszytu.
+	&"son": {
+		"name": "Seba od Magdy",
+		"roaming": true,
+		"look": {"top": Color("2f4f8a"), "legs": Color("2f4f8a"), "hair": Color("4a3a2a"), "model": &"zul_dres"},
+		"lines": {
+			"greet": [
+				"Ej! Mama mówi, że jesteś w zeszycie!",
+				"Termin minął! Stój, bo mi się dresik poci!",
+			],
+			"collected": [
+				"I po co było biegać? Mama pozdrawia.",
+				"Rozliczone. Paragonu nie będzie.",
+			],
+			"took_cart": [
+				"Kasy nie masz? To wózek. Mama się ucieszy, bo jej z parkingu zginął.",
+			],
+			"lost": [
+				"Dobra, idę, serial się zaczyna! Ale wrócę!",
+			],
+		},
+	},
+	&"gardener": {
+		"name": "Pan Henio z działek",
+		"roaming": true,
+		"look": {"top": Color("6d7f4a"), "legs": Color("4a4238"), "hair": Color("c9c4bb"), "hat": Color("d9c27a"), "model": &"zul_sweter"},
+		"lines": {
+			"greet": [
+				"Moje ogórki! Stój, bo zagrabię!",
+				"Złodziej na działkach! Statut tego zabrania!",
+				"Ja cię widzę! Te grabie mają dwanaście zębów!",
+			],
+			"caught": [
+				"Zagrabione. Następnym razem użyję szpadla.",
+				"Won za bramę! I zamknij, bo sarny wejdą.",
+			],
+			"lost": [
+				"Uciekł. Pomidory by tak rosły, jak on biega.",
+				"Dobra, wracam do kompostu. On mnie rozumie.",
+			],
+		},
+	},
+	&"watchman": {
+		"name": "Stróż Lucjan",
+		"roaming": true,
+		"look": {"top": Color("3f4a3a"), "legs": Color("2f332c"), "hair": Color("7a7468"), "hat": Color("2f332c"), "model": &"zul_waciak"},
+		"lines": {
+			"greet": [
+				"Kto tam? Poświecę! O, żywy!",
+				"Stać! Zakład nieczynny, ale kradzież też!",
+				"Od trzydziestu lat nikt tu nie przyszedł i ty też nie przyjdziesz!",
+			],
+			"caught": [
+				"Złom jest państwowy. Państwa nie ma, ale złom jest.",
+				"Do widzenia. Wpiszę cię do zeszytu wejść i wyrzuceń.",
+			],
+			"lost": [
+				"Pewnie kuna. Duża kuna w kurtce.",
+				"Baterie słabe, oczy słabsze. Idę dalej.",
+			],
+		},
+	},
+	&"guest": {
+		"name": "Wujek Rysiek",
+		"roaming": true,
+		"look": {"top": Color("2b2b33"), "legs": Color("2b2b33"), "hair": Color("5a4a3a"), "mustache": true, "model": &"zul_marynarka"},
+		"lines": {
+			"greet": [
+				"Gorzko! Gorzko! A nie, to ogórek.",
+			],
+			"suspicious": [
+				"A ty to z której strony? Bo ja znam obie.",
+				"Czekaj, czekaj. Ty jesteś od cioci Krysi? Cioci Krysi nie ma.",
+			],
+			"thrown_out": [
+				"Nikt cię tu nie zna! I kiełbasę masz w kieszeni!",
+				"Za drzwi! Prezentu nie było, kotleta nie będzie!",
+			],
+		},
+	},
+	&"fan": {
+		"name": "Kibic Orła",
+		"roaming": true,
+		"look": {"top": Color("b3282d"), "legs": Color("3a3f55"), "hair": Color("4a3a2a"), "hat": Color("ece7da")},
+		"lines": {
+			"greet": [
+				"Sędzia kalosz! A ja mam drugi do pary!",
+			],
+		},
+	},
+	&"footballer": {
+		"name": "Napastnik Orła",
+		"roaming": true,
+		"look": {"top": Color("d0342c"), "legs": Color("ece7da"), "hair": Color("4a3a2a")},
+		"lines": {
+			"greet": [
+				"Podaj! Albo nie, zapalę.",
+			],
+		},
+	},
+	&"footballer_guest": {
+		"name": "Obrońca gości",
+		"roaming": true,
+		"look": {"top": Color("2f5a8a"), "legs": Color("26262a"), "hair": Color("8a6a4a")},
+		"lines": {
+			"greet": [
+				"My tu tylko na trzy punkty i kiełbasę.",
+			],
 		},
 	},
 	&"dog": {
@@ -269,6 +431,31 @@ const PEOPLE := {
 		"name": "Pani Halina",
 		"look": {"top": Color("7d5a94"), "legs": Color("4b4b52"), "hair": Color("c9c4bb"), "bun": true},
 		"lines": {
+			"angry": [
+				"Ja z tobą nie rozmawiam. Znaczy, już skończyłam. Złodziej!",
+				"Fuchy nie ma. Kurę mam, zaufania nie mam.",
+				"Cała wieś już wie. Zadbałam o to.",
+			],
+			"friendly": [
+				"O, mój ulubieniec! Chodź, powiem ci, co u Kowalskiej.",
+				"O tobie mówię tylko dobrze. I tylko połowę.",
+			],
+			"saw": [
+				"Widziałam! Wszystko widziałam! Idę to komuś powiedzieć!",
+				"Oho! Złodziej w biały dzień! Pałka się ucieszy!",
+			],
+			"gift": [
+				"Bułkę weź, bo wyglądasz jak dowód rzeczowy.",
+				"Masz bułkę. I opowiadaj, co słychać.",
+			],
+			"snitched": [
+				"Panie władzo! To ten! Tam poszedł, zygzakiem!",
+				"Zapisuje pan? Bo ja mam wszystko z godzinami.",
+			],
+			"bribed": [
+				"Ja? Ja nic nie widziałam. Słońce mi świeciło.",
+				"Pięć złotych? Pamięć już nie ta. Co mówiłeś?",
+			],
 			"greet": [
 				"Ja nic nie mówię, ale Kowalska znowu nową firankę ma.",
 				"Widziałam cię wczoraj za przystankiem. Wszystko widziałam.",
@@ -310,6 +497,30 @@ const PEOPLE := {
 		"name": "Pan Zdzisiek",
 		"look": {"top": Color("4f6d8a"), "legs": Color("3b4a5c"), "hair": Color("7a5a3a"), "hat": Color("5b5b4a")},
 		"lines": {
+			"angry": [
+				"Od moich rzeczy z daleka. Siekierę przeliczyłem.",
+				"Tobie to nawet drewna nie dam ukraść.",
+			],
+			"moonshine": [
+				"O matko. Widzę ciągnik. Widzę dwa ciągniki! Biorę.",
+				"Dobre. Łzy same lecą. To znaczy, że dobre.",
+			],
+			"set_dog": [
+				"Burek! Bierz go! Tego od rynien!",
+				"Burek, kolacja idzie! O, tam!",
+			],
+			"friendly": [
+				"Siadaj, posiedzimy. Robota nie zając, zajęcy też nie ma.",
+				"Z tobą to nawet ciągnik lepiej stoi.",
+			],
+			"saw": [
+				"Ej! To chyba nie twoje! Tak patrzę i nie twoje!",
+				"Widzę cię! Wstać mi się nie chce, ale widzę!",
+			],
+			"gift": [
+				"Trzymaj piwko. Żona liczy, ale ja liczę szybciej.",
+				"Masz, wypij za zdrowie ciągnika.",
+			],
 			"greet": [
 				"Drewno samo się nie porąbie. Ja próbowałem czekać.",
 				"Ciągnik stoi od marca. Ale jak ruszy, to zobaczysz.",
@@ -354,6 +565,22 @@ const PEOPLE := {
 		"name": "Sołtys Bogdan",
 		"look": {"top": Color("8a8062"), "legs": Color("4a4238"), "hair": Color("4a3a2a"), "mustache": true},
 		"lines": {
+			"angry": [
+				"W sprawozdaniu jesteś w rubryce „straty”.",
+				"Dla ciebie urząd dziś nieczynny. Jutro też.",
+			],
+			"friendly": [
+				"Mój człowiek! Jak zbuduję chodnik, to nazwę go twoim imieniem.",
+				"Na takich jak ty stoi gmina. Chwieje się, ale stoi.",
+			],
+			"saw": [
+				"Kradzież mienia! I to w roku wyborczym!",
+				"Zanotowałem! Tylko nie mam przy sobie długopisu!",
+			],
+			"gift": [
+				"Masz parę groszy z funduszu na drobne nieporozumienia.",
+				"Zapomoga gminna. Podpisu nie trzeba, śladu też.",
+			],
 			"greet": [
 				"Będzie nowy chodnik. Mówię to od trzech kadencji.",
 				"Puszki zbierasz? Bardzo ekologicznie. Wpiszę do sprawozdania.",
@@ -399,6 +626,30 @@ const PEOPLE := {
 		"name": "Babcia Jadzia",
 		"look": {"top": Color("a85f6e"), "legs": Color("55434a"), "hair": Color("5b7f6a"), "scarf": true},
 		"lines": {
+			"angry": [
+				"Staszek też kradł. Ale mnie serce, a nie rynnę.",
+				"Wstyd, chłopcze. Dziś bez zakupów i bez rosołu.",
+			],
+			"friendly": [
+				"Moje słoneczko! Trochę śmierdzące, ale moje.",
+				"Powiedziałam księdzu, że jesteś dobry chłopak. Kaszlał długo.",
+			],
+			"saw": [
+				"A co to się robi? Odłóż, bo Staszkowi powiem! Świętej pamięci!",
+				"Oj, oj, oj. Dopiszę cię do wieczornej modlitwy, na czerwono.",
+			],
+			"gift": [
+				"Masz kiełbaski, bo wiatr cię porwie.",
+				"Jedz, jedz. Chudych nawet w niebie nie poznają.",
+			],
+			"mushrooms_good": [
+				"Śliczne! Do słoika pójdą. Proszę, zarobiłeś uczciwie, aż dziwne.",
+				"O, i nierobaczywe. Będzie zupa na trzy dni.",
+			],
+			"mushrooms_bad": [
+				"Otruć mnie chcesz?! Jeden z nich to halucynek! Wyrzuć!",
+				"Po takim Staszek trzy dni był czajnikiem. Zabieraj to!",
+			],
 			"greet": [
 				"Chudy taki. Zjadłbyś coś, a nie tylko pił.",
 				"Mój świętej pamięci Staszek też tak chodził. Zygzakiem.",

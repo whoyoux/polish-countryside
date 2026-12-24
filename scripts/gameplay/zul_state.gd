@@ -17,6 +17,9 @@ const BAG_CAPACITY := 20
 ## Z wozkiem ze zlomowiska miesci sie duzo wiecej.
 const CART_BAG_CAPACITY := 80
 const CART_SCRAP_CAPACITY := 120
+## Wiekszy kosz (CartShop) i smar: tyle razy wiecej miejsca i taka czesc spowolnienia od zlomu.
+const BASKET_BONUS := 1.5
+const GREASE_SLOWDOWN := 0.4
 const MAX_STAT := 100.0
 const START_PROMILE := 1.0
 
@@ -47,6 +50,7 @@ const WARNING_LIMIT := 3
 const JAIL_SECONDS := 300.0
 ## Tyle sekund z 0 promili trzeba wytrzymac dla ksiedza.
 const VOW_SECONDS := 180.0
+const MAX_OPINION := 3
 
 var promile := START_PROMILE
 var hangover := 0.0
@@ -68,6 +72,8 @@ var scrap := {}
 ## Ktora czesc zlomu jest skradziona z posesji: rodzaj -> liczba.
 var stolen_scrap := {}
 var cart := false
+## Ulepszenia wozka: rodzaj z CartShop.GEAR -> true.
+var cart_gear := {}
 ## Pouczenia z tego dnia.
 var warnings := 0
 ## Ile sekund zostalo w izbie wytrzezwien.
@@ -77,6 +83,13 @@ var vow_pay := 0
 var vow_left := 0.0
 ## Umowe z ksiedzem mozna zawrzec raz dziennie.
 var vow_used := false
+## Co mysla o nim mieszkancy: postac -> od -MAX_OPINION do MAX_OPINION. Zmienia to Residents.
+var opinion := {}
+## Dlug w zeszycie u pani Magdy, razem z odsetkami, i dzien splaty. Zasady sa w Debt.
+var debt := 0
+var debt_due := 0
+## Do wyborow (Finale): "cans" oddane puszki i "earned" utarg z puszek i zlomu.
+var stats := {}
 
 
 func reset() -> void:
@@ -93,11 +106,15 @@ func reset() -> void:
 	scrap = {}
 	stolen_scrap = {}
 	cart = false
+	cart_gear = {}
 	warnings = 0
 	jail_left = 0.0
 	vow_pay = 0
 	vow_left = 0.0
 	vow_used = false
+	opinion = {}
+	debt = 0
+	debt_due = 0
 	changed.emit()
 
 
@@ -124,11 +141,15 @@ func can_act() -> bool:
 
 
 func bag_capacity() -> int:
-	return CART_BAG_CAPACITY if cart else BAG_CAPACITY
+	return roundi(CART_BAG_CAPACITY * _basket()) if cart else BAG_CAPACITY
 
 
 func scrap_capacity() -> int:
-	return CART_SCRAP_CAPACITY if cart else SCRAP_CAPACITY
+	return roundi(CART_SCRAP_CAPACITY * _basket()) if cart else SCRAP_CAPACITY
+
+
+func _basket() -> float:
+	return BASKET_BONUS if cart_gear.has(&"basket") else 1.0
 
 
 ## Komunikat (klucz tlumaczenia), gdy nie miesci sie juz zadna puszka.
@@ -182,6 +203,11 @@ func finish_vow() -> int:
 	vow_pay = 0
 	add_money(pay)
 	return pay
+
+
+func change_opinion(id: StringName, by: int) -> void:
+	opinion[id] = clampi(int(opinion.get(id, 0)) + by, -MAX_OPINION, MAX_OPINION)
+	changed.emit()
 
 
 func empties_count() -> int:
@@ -293,9 +319,15 @@ func sell_empties() -> int:
 	var earned := empties_value()
 	if earned == 0:
 		return 0
+	_count("cans", empties_count())
+	_count("earned", earned)
 	empties.clear()
 	add_money(earned)
 	return earned
+
+
+func _count(what: String, by: int) -> void:
+	stats[what] = int(stats.get(what, 0)) + by
 
 
 ## Darmowy posiłek.
@@ -312,7 +344,7 @@ func add_money(amount: int) -> void:
 
 ## `today` to dzisiejsza cena (DayEvent). Bez niej obowiązuje zwykła.
 func buy(product: StringName, today := -1) -> bool:
-	if not can_act() or not Catalog.PRODUCTS.has(product):
+	if not can_act() or not Catalog.is_sold(product):
 		return false
 	var price := today if today >= 0 else Catalog.price_of(product)
 	if money < price:
@@ -348,7 +380,7 @@ func take_products(wanted: Dictionary) -> bool:
 ## Wypija albo zjada kupiony towar. Puste opakowanie trafia do reklamówki.
 ## Gdy się w niej nie mieści, przepada razem z kaucją.
 func consume(product: StringName) -> bool:
-	if not can_act() or products.get(product, 0) < 1:
+	if not can_act() or products.get(product, 0) < 1 or Catalog.is_ingredient(product):
 		return false
 	products[product] -= 1
 	if products[product] == 0:
@@ -380,6 +412,10 @@ func sleep_through_night() -> void:
 	if flask_halves > 0:
 		vow_pay = 0
 	vow_used = false
+	# Uraza po nocy slabnie, a wdziecznosc zostaje.
+	for id: StringName in opinion.keys():
+		if opinion[id] < 0:
+			change_opinion(id, 1)
 	warnings = 0
 	flask_halves = 0
 	changed.emit()
@@ -441,7 +477,9 @@ func take_cart() -> Dictionary:
 	if not cart:
 		return {}
 	cart = false
-	var cargo := { "empties": remove_empties(maxi(empties_count() - bag_capacity(), 0)), "scrap": {}, "stolen": {} }
+	var gear := cart_gear
+	cart_gear = {}
+	var cargo := { "gear": gear, "empties": remove_empties(maxi(empties_count() - bag_capacity(), 0)), "scrap": {}, "stolen": {} }
 	while scrap_weight() > scrap_capacity():
 		# Kradziony jedzie z wozkiem w pierwszej kolejnosci.
 		var kind: StringName = (scrap if stolen_scrap.is_empty() else stolen_scrap).keys()[0]
@@ -458,6 +496,7 @@ func give_cart(cargo: Dictionary) -> bool:
 	if cart or cargo.is_empty():
 		return false
 	cart = true
+	cart_gear = cargo.get("gear", {}).duplicate()
 	for pair: Array in [[empties, cargo.empties], [scrap, cargo.scrap], [stolen_scrap, cargo.stolen]]:
 		for kind: StringName in pair[1]:
 			pair[0][kind] = pair[0].get(kind, 0) + pair[1][kind]
@@ -477,6 +516,7 @@ func sell_scrap() -> int:
 	if not can_act():
 		return 0
 	var earned := scrap_value()
+	_count("earned", earned)
 	scrap.clear()
 	stolen_scrap.clear()
 	add_money(earned)
@@ -492,7 +532,11 @@ func sway() -> float:
 func speed_multiplier() -> float:
 	if is_down():
 		return 0.0
-	return 1.0 - 0.25 * hangover / MAX_STAT - 0.25 * hunger / MAX_STAT - SCRAP_SLOWDOWN * scrap_weight() / scrap_capacity()
+	return 1.0 - 0.25 * hangover / MAX_STAT - 0.25 * hunger / MAX_STAT - _load_slowdown() * scrap_weight() / scrap_capacity()
+
+
+func _load_slowdown() -> float:
+	return SCRAP_SLOWDOWN * (GREASE_SLOWDOWN if cart_gear.has(&"grease") else 1.0)
 
 
 func to_dict() -> Dictionary:
@@ -510,11 +554,16 @@ func to_dict() -> Dictionary:
 		"scrap": scrap.duplicate(),
 		"stolen_scrap": stolen_scrap.duplicate(),
 		"cart": cart,
+		"cart_gear": cart_gear.duplicate(),
 		"warnings": warnings,
 		"jail_left": jail_left,
 		"vow_pay": vow_pay,
 		"vow_left": vow_left,
 		"vow_used": vow_used,
+		"opinion": opinion.duplicate(),
+		"debt": debt,
+		"debt_due": debt_due,
+		"stats": stats.duplicate(),
 	}
 
 
@@ -532,11 +581,16 @@ func from_dict(data: Dictionary) -> void:
 	scrap = data["scrap"].duplicate()
 	stolen_scrap = data["stolen_scrap"].duplicate()
 	cart = data["cart"]
+	cart_gear = data["cart_gear"].duplicate()
 	warnings = data["warnings"]
 	jail_left = data["jail_left"]
 	vow_pay = data["vow_pay"]
 	vow_left = data["vow_left"]
 	vow_used = data["vow_used"]
+	opinion = data["opinion"].duplicate()
+	debt = data["debt"]
+	debt_due = data["debt_due"]
+	stats = data["stats"].duplicate()
 	changed.emit()
 
 

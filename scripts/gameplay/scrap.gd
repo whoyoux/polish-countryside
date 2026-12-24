@@ -18,7 +18,7 @@ const NAMES := {
 const LOOSE: Array[StringName] = [&"pot", &"pipe"]
 const YARD: Array[StringName] = [&"pipe", &"cable", &"gutter", &"battery", &"radiator"]
 const START_CHANCE := 0.6
-const RESPAWN_SECONDS := 20.0
+const RESPAWN_SECONDS := 14.0
 const NOTICE_CHANCE := 0.15
 const LIGHT_SECONDS := Vector2(25, 60)
 const OWNER_SPEED := 5.1
@@ -61,6 +61,14 @@ func _ready() -> void:
 ## Numer domu, do ktorego nalezy zlom, albo -1, gdy jest niczyj.
 func house_of(index: int) -> int:
 	return int(_nodes[index].get_meta("house"))
+
+
+func house_node(house: int) -> Node3D:
+	return _lamps[house]
+
+
+func is_chasing(house: int) -> bool:
+	return _chases.has(house)
 
 
 func candidates() -> Array[Dictionary]:
@@ -114,7 +122,7 @@ func _respawn() -> void:
 
 
 func _random_kind(index: int) -> StringName:
-	return LOOSE.pick_random() if house_of(index) < 0 else YARD.pick_random()
+	return YARD.pick_random() if house_of(index) >= 0 or _nodes[index].has_meta("rich") else LOOSE.pick_random()
 
 
 func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bool:
@@ -129,7 +137,11 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 				return true
 			life.broadcast({ "a": "scrap_spot", "i": index, "k": &"" })
 			var house := house_of(index)
-			if house >= 0 and not _chases.has(house) and (lights[house] or randf() < NOTICE_CHANCE):
+			if house >= 0:
+				life.residents.saw_crime(peer)
+			if house >= 0 and life.heist.covers(house, peer):
+				life.tell(peer, { "a": "note", "t": "Właściciel zagadany. Bierz i znikaj!" })
+			elif house >= 0 and not _chases.has(house) and (lights[house] or randf() < NOTICE_CHANCE):
 				start_chase(house, peer, kind)
 			elif house >= 0:
 				life.tell(peer, { "a": "note", "t": "Kradzione. Lepiej nie pokazuj tego dzielnicowemu." })

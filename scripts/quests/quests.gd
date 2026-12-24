@@ -115,7 +115,7 @@ func describe(id: StringName) -> String:
 		return ""
 	var quest: Dictionary = Data.QUESTS[id]
 	if stage == QuestLog.Stage.READY:
-		return tr("Zrobione! Po zapłatę: %s") % tr(_npcs[quest["giver"]].display_name)
+		return tr("Zrobione! Po zapłatę: %s (%s)") % [tr(_npcs[quest["giver"]].display_name), tr(life.residents.place_of(quest["giver"]))]
 	match id:
 		&"wood":
 			return tr("Pieniek przy stodole: %d/%d") % [book.progress_of(id), quest["goal"]]
@@ -233,8 +233,11 @@ func _near(player: Player, point: Vector3) -> bool:
 ## Jedna prosba na wszystko: o tym, czy to wziecie fuchy, pytanie czy wyplata, decyduje jej stan u gospodarza.
 func _talk(peer: int, zul: ZulState, id: StringName) -> void:
 	var topic := "job_wait"
+	var giver: StringName = Data.QUESTS[id]["giver"]
 	if book.stage_of(id) == QuestLog.Stage.RESTING:
 		topic = "job_rest"
+	elif book.stage_of(id) == QuestLog.Stage.FREE and life.residents.is_enemy(zul, giver):
+		topic = "angry"
 	elif book.stage_of(id) == QuestLog.Stage.FREE:
 		topic = "job_offer"
 		var place := randi() % Data.HEN_PLACES.size() if id == &"hen" else 0
@@ -248,6 +251,11 @@ func _talk(peer: int, zul: ZulState, id: StringName) -> void:
 			book.do_step(id, 0)
 		if book.pay(id, zul, life.events.today.job_bonus()):
 			topic = "job_done"
+			var bonus := life.residents.bonus_for(zul, giver, Data.QUESTS[id]["money"])
+			if bonus > 0:
+				zul.add_money(bonus)
+				life.tell(peer, { "a": "note", "t": "Za starą znajomość jest dopłata." })
+			zul.change_opinion(giver, 1)
 			if id == &"hen":
 				hen_holder = 0
 				_send_hen()

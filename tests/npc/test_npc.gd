@@ -40,7 +40,7 @@ func _run() -> void:
 ## Postać z plikiem modelu jest modelem, a reszta zostaje bryłami. Kolizja jest w obu razach taka sama.
 func _check_body(npc: Npc) -> void:
 	var id := npc.npc_id
-	var has_model := ResourceLoader.exists("res://assets/models/characters/%s.glb" % id)
+	var has_model := ResourceLoader.exists("res://assets/models/characters/%s.glb" % Data.PEOPLE[id]["look"].get("model", id))
 	_check((npc._animation != null) == has_model, "%s uses the model if there is one" % id)
 	var top := 0.0
 	for node: Node in npc.find_children("*", "MeshInstance3D", true, false):
@@ -49,7 +49,7 @@ func _check_body(npc: Npc) -> void:
 	var tag := npc.find_children("*", "Label3D", true, false)[0] as Label3D
 	_check(tag.text == npc.display_name and tag.global_position.y > top + 0.1, "%s has a name above the head (%.2f, head %.2f)" % [id, tag.global_position.y, top])
 	var bodies := npc.find_children("*", "StaticBody3D", true, false)
-	_check(bodies.size() == (0 if id == &"owner" else 1), "%s has the right number of colliders" % id)
+	_check(bodies.size() == (0 if Data.PEOPLE[id].has("roaming") else 1), "%s has the right number of colliders" % id)
 	if bodies.is_empty():
 		return
 	var shape := (bodies[0].get_child(0) as CollisionShape3D).shape

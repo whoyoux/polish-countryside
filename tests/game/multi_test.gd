@@ -125,6 +125,8 @@ func start_with_two() -> void:
 	if main.world.life != null:
 		# Mietek nie moze okradac graczy w trakcie testow czego innego.
 		main.world.life.rival.next_theft = INF
+		main.world.life.residents.frozen = true
+		main.world.life.dog.next_escape = INF
 
 
 func _my_name() -> String:

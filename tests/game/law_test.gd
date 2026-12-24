@@ -155,11 +155,17 @@ func _test_dog() -> void:
 	check(yard >= 9, "u psa jest duzo miejsc na puszki (%d)" % yard)
 	_zul(a).empties = { &"can": 10 }
 	_zul(a).products = {}
+	# Nie spi i nie wloczy sie, bo wtedy slyszy inaczej.
+	dog._set_state(GuardDog.State.HOME)
+	dog._left = 1000.0
+	dog._walker.stop()
+	dog._walker.position = dog._home
 	await ask("a", "stand", [Vector3(56, 0.05, -23), Vector3(56, 1, -30)])
 	await expect("Burek rzuca sie na intruza", func(): return dog.state == GuardDog.State.CHASE, 2.0)
 	await expect("i zlapany gubi puszki", func(): return _zul(a).empties_count() == 5, 4.0)
 	# Ucieczka za plot.
 	dog._calm = 0.0
+	dog._walker.position = Vector3(49, 0, -31)
 	await expect("intruz dalej tam stoi, wiec znowu", func(): return dog.state == GuardDog.State.CHASE, 6.0)
 	await ask("a", "stand", [Vector3(44, 0.05, -28), Vector3(40, 1, -28)])
 	await expect("za plotem Burek odpuszcza", func(): return dog.state != GuardDog.State.CHASE, 2.0)

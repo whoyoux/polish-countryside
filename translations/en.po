@@ -645,8 +645,8 @@ msgstr "Oh, a regular. Wipe your shoes."
 msgid "Harnol w promocji. Znaczy w normalnej cenie, ale z uśmiechem."
 msgstr "Harnol is on sale. I mean, regular price, but with a smile."
 
-msgid "Na zeszyt nie daję. Zeszyt się skończył w dziewięćdziesiątym ósmym."
-msgstr "No tabs. The tab book ran out in ninety-eight."
+msgid "Za ładne oczy nie daję. Zeszyt mam, ale syna też mam."
+msgstr "Pretty eyes won't pay. I do run a tab, but I also have a son."
 
 msgid "Brakuje ci. Idź pozbieraj puszki, rower też ma kosz."
 msgstr "You're short. Go pick up some cans."
@@ -2243,6 +2243,732 @@ msgstr "Drunk vision"
 
 msgid "Falowanie, podwójne widzenie i kac. Zero je wyłącza."
 msgstr "Swaying, double vision and hangover. Zero turns them off."
+
+msgid "Ja z tobą nie rozmawiam. Znaczy, już skończyłam. Złodziej!"
+msgstr "I'm not talking to you. I mean, I'm done talking. Thief!"
+
+msgid "Fuchy nie ma. Kurę mam, zaufania nie mam."
+msgstr "No job for you. I've got a hen, but no trust."
+
+msgid "Cała wieś już wie. Zadbałam o to."
+msgstr "The whole village knows. I made sure of it."
+
+msgid "O, mój ulubieniec! Chodź, powiem ci, co u Kowalskiej."
+msgstr "Oh, my favourite! Come, I'll tell you about the Kowalskis."
+
+msgid "O tobie mówię tylko dobrze. I tylko połowę."
+msgstr "I only say good things about you. And only half of them."
+
+msgid "Widziałam! Wszystko widziałam! Idę to komuś powiedzieć!"
+msgstr "I saw it! I saw everything! I'm off to tell someone!"
+
+msgid "Oho! Złodziej w biały dzień! Pałka się ucieszy!"
+msgstr "Oho! A thief in broad daylight! Pałka will be thrilled!"
+
+msgid "Bułkę weź, bo wyglądasz jak dowód rzeczowy."
+msgstr "Have a roll, you look like evidence."
+
+msgid "Masz bułkę. I opowiadaj, co słychać."
+msgstr "Here's a roll. Now tell me the news."
+
+msgid "Panie władzo! To ten! Tam poszedł, zygzakiem!"
+msgstr "Officer! It's that one! Went that way, zigzagging!"
+
+msgid "Zapisuje pan? Bo ja mam wszystko z godzinami."
+msgstr "Are you writing this down? I have it all with times."
+
+msgid "Ja? Ja nic nie widziałam. Słońce mi świeciło."
+msgstr "Me? I saw nothing. The sun was in my eyes."
+
+msgid "Pięć złotych? Pamięć już nie ta. Co mówiłeś?"
+msgstr "Five zlotys? My memory isn't what it was. What were you saying?"
+
+msgid "Od moich rzeczy z daleka. Siekierę przeliczyłem."
+msgstr "Keep away from my things. I counted the axe."
+
+msgid "Tobie to nawet drewna nie dam ukraść."
+msgstr "I wouldn't even let you steal firewood."
+
+msgid "Siadaj, posiedzimy. Robota nie zając, zajęcy też nie ma."
+msgstr "Sit down, let's rest. Work can wait, it always does."
+
+msgid "Z tobą to nawet ciągnik lepiej stoi."
+msgstr "With you around even the tractor stands better."
+
+msgid "Ej! To chyba nie twoje! Tak patrzę i nie twoje!"
+msgstr "Hey! That's not yours! I'm looking at it and it's not yours!"
+
+msgid "Widzę cię! Wstać mi się nie chce, ale widzę!"
+msgstr "I see you! Can't be bothered to get up, but I see you!"
+
+msgid "Trzymaj piwko. Żona liczy, ale ja liczę szybciej."
+msgstr "Have a beer. The wife counts them, but I count faster."
+
+msgid "Masz, wypij za zdrowie ciągnika."
+msgstr "Here, drink to the tractor's health."
+
+msgid "W sprawozdaniu jesteś w rubryce „straty”."
+msgstr "In the report you're listed under “losses”."
+
+msgid "Dla ciebie urząd dziś nieczynny. Jutro też."
+msgstr "The office is closed for you today. And tomorrow."
+
+msgid "Mój człowiek! Jak zbuduję chodnik, to nazwę go twoim imieniem."
+msgstr "My man! If I ever build that pavement, I'll name it after you."
+
+msgid "Na takich jak ty stoi gmina. Chwieje się, ale stoi."
+msgstr "The community stands on people like you. Wobbly, but it stands."
+
+msgid "Kradzież mienia! I to w roku wyborczym!"
+msgstr "Theft of property! And in an election year!"
+
+msgid "Zanotowałem! Tylko nie mam przy sobie długopisu!"
+msgstr "Noted! I just don't have a pen on me!"
+
+msgid "Masz parę groszy z funduszu na drobne nieporozumienia."
+msgstr "Here's some change from the minor misunderstandings fund."
+
+msgid "Zapomoga gminna. Podpisu nie trzeba, śladu też."
+msgstr "A council grant. No signature needed, no trace either."
+
+msgid "Staszek też kradł. Ale mnie serce, a nie rynnę."
+msgstr "Staszek stole things too. But my heart, not a gutter."
+
+msgid "Wstyd, chłopcze. Dziś bez zakupów i bez rosołu."
+msgstr "Shame on you, boy. No shopping and no broth today."
+
+msgid "Moje słoneczko! Trochę śmierdzące, ale moje."
+msgstr "My sunshine! A bit smelly, but mine."
+
+msgid "Powiedziałam księdzu, że jesteś dobry chłopak. Kaszlał długo."
+msgstr "I told the priest you're a good boy. He coughed for a while."
+
+msgid "A co to się robi? Odłóż, bo Staszkowi powiem! Świętej pamięci!"
+msgstr "What's going on here? Put it back or I'll tell Staszek! God rest him!"
+
+msgid "Oj, oj, oj. Dopiszę cię do wieczornej modlitwy, na czerwono."
+msgstr "Dear, dear. I'll add you to my evening prayer, in red."
+
+msgid "Masz kiełbaski, bo wiatr cię porwie."
+msgstr "Have some sausage or the wind will take you."
+
+msgid "Jedz, jedz. Chudych nawet w niebie nie poznają."
+msgstr "Eat, eat. Even heaven won't recognise a skinny one."
+
+msgid "Siódme: nie kradnij. To ta krótka rada, łatwa do zapamiętania."
+msgstr "The seventh: thou shalt not steal. The short one, easy to remember."
+
+msgid "Najpierw spowiedź. Weź kanapki, bo to potrwa."
+msgstr "Confession first. Bring sandwiches, it'll take a while."
+
+msgid "Zaczynam wierzyć w ciebie. A ja mam wprawę w wierzeniu."
+msgstr "I'm starting to believe in you. And I've had practice believing."
+
+msgid "Gdyby nie zapach, byłbyś wzorem dla młodzieży."
+msgstr "If not for the smell, you'd be an example to the young."
+
+msgid "Synu! Góra widzi! I ja też widzę!"
+msgstr "My son! Heaven sees it! And so do I!"
+
+msgid "Odłóż to, bo zadzwonię! Dzwonem!"
+msgstr "Put that back or I'll ring! With the bell!"
+
+msgid "Masz z tacy. Pan Bóg zapłacił z góry."
+msgstr "Here, from the collection. The Lord paid in advance."
+
+msgid "Weź parę groszy. To pożyczka na wieczność."
+msgstr "Take a few coins. It's an eternal loan."
+
+msgid "Stać! Pani Halina podała mi rysopis, wagę i zapach!"
+msgstr "Stop! Mrs Halina gave me a description, weight and smell!"
+
+msgid "Jest donos, jest pościg! Stój!"
+msgstr "A tip-off means a chase! Stop!"
+
+msgid "przy swoim domu"
+msgstr "by their house"
+
+msgid "pod sklepem"
+msgstr "outside the shop"
+
+msgid "przy kapliczce"
+msgstr "by the shrine"
+
+msgid "przy stodole"
+msgstr "by the barn"
+
+msgid "przy przystanku"
+msgstr "by the bus stop"
+
+msgid "pod komisariatem"
+msgstr "outside the police station"
+
+msgid "lubi cię"
+msgstr "likes you"
+
+msgid "ma cię na oku"
+msgstr "is watching you"
+
+msgid "Daj Halinie %s, niech zapomni"
+msgstr "Give Halina %s to forget it"
+
+msgid "Halina milczy od pięciu złotych w górę. Nie masz tyle."
+msgstr "Halina keeps quiet from five zlotys up. You don't have that much."
+
+msgid "Halina leci z donosem do dzielnicowego! Dogoń ją albo się schowaj."
+msgstr "Halina is off to report you to the constable! Catch her or hide."
+
+msgid "Za starą znajomość jest dopłata."
+msgstr "A little extra for an old friend."
+
+msgid "Zrobione! Po zapłatę: %s (%s)"
+msgstr "Done! Get paid by: %s (%s)"
+
+msgid "Dzielnicowy cię szuka! Przeczekaj minutę w krzakach."
+msgstr "The constable is looking for you! Wait a minute in the bushes."
+
+msgid "Burek! Bierz go! Tego od rynien!"
+msgstr "Burek! Get him! The gutter one!"
+
+msgid "Burek, kolacja idzie! O, tam!"
+msgstr "Burek, dinner's walking! Over there!"
+
+msgid "Zwab Burka kiełbasą"
+msgstr "Lure Burek with sausage"
+
+msgid "Burek idzie za tobą. Odprowadź go na podwórko, będzie znaleźne."
+msgstr "Burek is following you. Take him back to his yard for a reward."
+
+msgid "Burek zwiał z podwórka! Puszek nikt nie pilnuje, a za psa jest znaleźne."
+msgstr "Burek ran away! Nobody guards the cans, and there's a reward for the dog."
+
+msgid "Burek wrócił do budy. Znaleźne to dwanaście złotych i oślinione buty."
+msgstr "Burek is back in his kennel. Reward: 12 zł and drooly shoes."
+
+msgid "materac"
+msgstr "mattress"
+
+msgid "schowek"
+msgstr "stash"
+
+msgid "piecyk"
+msgstr "stove"
+
+msgid "Dorzuć się na %s (%s z %s)"
+msgstr "Chip in for the %s (%s of %s)"
+
+msgid "Schowaj puszki i złom"
+msgstr "Stash cans and scrap"
+
+msgid "Weź ze schowka (%d szt.)"
+msgstr "Take from the stash (%d)"
+
+msgid "Upiecz kiełbasę"
+msgstr "Cook a sausage"
+
+msgid "Kiełbasa z piecyka! Żołądek śpiewa, głowa cichnie."
+msgstr "Sausage off the stove! Your stomach sings, your head goes quiet."
+
+msgid "Nie masz grosza, a melina sama się nie urządzi."
+msgstr "You're broke, and the den won't furnish itself."
+
+msgid "Nie masz już gdzie tego wziąć."
+msgstr "You can't carry any more of it."
+
+msgid "W melinie stoi nowy sprzęt: %s!"
+msgstr "New gear in the den: %s!"
+
+msgid "Wyłóż kumpla z wózka"
+msgstr "Unload your mate"
+
+msgid "Wrzuć do wózka: %s"
+msgstr "Load into the cart: %s"
+
+msgid "Kumpel w wózku. Do meliny z nim, tam nic nie zginie."
+msgstr "Your mate's in the cart. Take him to the den, nothing gets lost there."
+
+msgid "Kumpel śpi bezpiecznie. Babcia Jadzia już o tym wie i jest dumna."
+msgstr "Your mate sleeps safely. Granny Jadzia already knows and is proud."
+
+msgid "Ktoś cię tu przywiózł. Masz kumpla, nie każdy ma."
+msgstr "Someone brought you here. You've got a mate, not everyone does."
+
+msgid "Zapukaj i zagadaj właściciela"
+msgstr "Knock and chat up the owner"
+
+msgid "Wynieś kaloryfer przez okno"
+msgstr "Take the radiator out the window"
+
+msgid "Nikt nie otwiera. Firanka się rusza, ale nikt nie otwiera."
+msgstr "Nobody answers. The curtain moves, but nobody answers."
+
+msgid "Masz kaloryfer! Teraz w długą, zanim się nagadają."
+msgstr "You've got the radiator! Now run before they stop chatting."
+
+msgid "Kaloryfer wyszedł oknem. Gadaj dalej, jakby nigdy nic!"
+msgstr "The radiator left through the window. Keep talking like nothing happened!"
+
+msgid "Właściciel zagadany. Bierz i znikaj!"
+msgstr "The owner's busy chatting. Grab it and vanish!"
+
+msgid "Garnki? Nie kupuję. A z czego te garnki?"
+msgstr "Pots? Not buying. What are they made of, though?"
+
+msgid "Panie, a ten węgiel po ile teraz? Bo ja pamiętam po czterysta."
+msgstr "Say, how much is coal now? I remember it at four hundred."
+
+msgid "Ankieta? O płotach? No, o płotach to ja mogę długo."
+msgstr "A survey? About fences? Well, I can go on about fences."
+
+msgid "Teściowa przyjeżdża w sobotę. Mówię panu, żeby ktoś wiedział."
+msgstr "Mother-in-law's coming Saturday. I'm telling you so someone knows."
+
+msgid "Kaloryfer nowy założyłem. Żeliwny, trzydzieści lat postoi!"
+msgstr "I put in a new radiator. Cast iron, it'll stand for thirty years!"
+
+msgid "Pan nie jest z gazowni? Szkoda, bo właśnie coś czuję."
+msgstr "You're not from the gasworks? Pity, because I smell something."
+
+msgid "No nic, zupa stygnie. Do widzenia!"
+msgstr "Well, the soup's getting cold. Goodbye!"
+
+msgid "Zaraz, coś mi tu ciągnie po nogach..."
+msgstr "Hang on, there's a draught round my feet..."
+
+msgid "smar do kółek"
+msgstr "wheel grease"
+
+msgid "kłódkę"
+msgstr "a padlock"
+
+msgid "większy kosz"
+msgstr "a bigger basket"
+
+msgid "Kup %s (%s)"
+msgstr "Buy %s (%s)"
+
+msgid "Za mało grosza. Tuning to drogie hobby."
+msgstr "Not enough cash. Tuning is an expensive hobby."
+
+msgid "Wózek po tuningu! Sąsiedzi pękną z zazdrości."
+msgstr "Your cart's been tuned! The neighbours will burst with envy."
+
+msgid "Stawka %s\nRekord wsi: %.1f s"
+msgstr "Stake %s\nVillage record: %.1f s"
+
+msgid "Zapisanych: %d\nStart za %d s"
+msgstr "Signed up: %d\nStart in %d s"
+
+msgid "Wyścig trwa!\n%.1f s"
+msgstr "Race is on!\n%.1f s"
+
+msgid "Zapisz się na wyścig (%s)"
+msgstr "Join the race (%s)"
+
+msgid "Na wyścig trzeba mieć wózek"
+msgstr "You need a cart to race"
+
+msgid "Nie masz na stawkę. Sława też kosztuje."
+msgstr "You can't cover the stake. Fame costs too."
+
+msgid "Wyścig wózków! Zapisy przy tablicy na zachodnim końcu drogi, start za chwilę."
+msgstr "Cart race! Sign up at the board at the west end of the road, starting soon."
+
+msgid "Falstart w drugą stronę: nie było cię na linii."
+msgstr "A reverse false start: you weren't on the line."
+
+msgid "START! Pchaj, ile sił!"
+msgstr "GO! Push for all you're worth!"
+
+msgid "Jeden..."
+msgstr "One..."
+
+msgid "Dwa..."
+msgstr "Two..."
+
+msgid "Trzy..."
+msgstr "Three..."
+
+msgid "Wyścig bez zwycięzcy. Stawka przepadła na cele statutowe."
+msgstr "No winner. The stake goes to statutory purposes."
+
+msgid "%s: %.1f s. Rekord wsi dalej stoi."
+msgstr "%s: %.1f s. The village record still stands."
+
+msgid "%s wygrywa w %.1f s i bije rekord! Nagroda: %s"
+msgstr "%s wins in %.1f s and breaks the record! Prize: %s"
+
+msgid "%s wygrywa w %.1f s! Nagroda: %s"
+msgstr "%s wins in %.1f s! Prize: %s"
+
+msgid "Cukier"
+msgstr "Sugar"
+
+msgid "Drożdże"
+msgstr "Yeast"
+
+msgid "Bimber"
+msgstr "Moonshine"
+
+msgid "do zacieru"
+msgstr "for the mash"
+
+msgid "aparaturę"
+msgstr "still"
+
+msgid "Gotowe!"
+msgstr "Ready!"
+
+msgid "Odkryj aparaturę"
+msgstr "Uncover the still"
+
+msgid "Nakryj aparaturę plandeką"
+msgstr "Cover the still with a tarp"
+
+msgid "Sprzedaj bimber panu Zdziśkowi (%s)"
+msgstr "Sell moonshine to Mr Zdzisiek (%s)"
+
+msgid "Pod plandeką nic nie widać"
+msgstr "Can't see anything under the tarp"
+
+msgid "Nastaw zacier (cukier ×2, drożdże)"
+msgstr "Start the mash (sugar ×2, yeast)"
+
+msgid "Skręć gaz"
+msgstr "Turn down the gas"
+
+msgid "Zabierz bimber (%d)"
+msgstr "Take the moonshine (%d)"
+
+msgid "Potrzeba dwóch cukrów i drożdży. Pani Magda ma, tylko dziwnie patrzy."
+msgstr "You need two sugars and yeast. Mrs Magda has them, but looks at you funny."
+
+msgid "Bulgocze! Skręcaj gaz, zanim się zagotuje, i nie wystudź."
+msgstr "It's bubbling! Turn down the gas before it boils, but don't let it go cold."
+
+msgid "Trzy butelki! Pan Zdzisiek weźmie po piętnaście złotych, patrz mu na ręce."
+msgstr "Three bottles! Mr Zdzisiek pays fifteen zlotys each, look at his hands."
+
+msgid "Dzielnicowy węszy i idzie prosto do meliny! Nakryj aparaturę!"
+msgstr "The constable smelled the still and is heading for the den! Cover it!"
+
+msgid "BUM! Zacier na suficie, brwi w przeszłości."
+msgstr "BOOM! Mash on the ceiling, eyebrows in the past."
+
+msgid "Aromaterapia? Konfiskuję. Aromat też."
+msgstr "Aromatherapy? Confiscated. The aroma too."
+
+msgid "Bimbrownia! Zabieram dowody. Wszystkie trzy litry."
+msgstr "A still! I'm taking the evidence. All three litres."
+
+msgid "Coś tu pachnie. Pewnie kapusta. Ładna plandeka."
+msgstr "Something smells here. Probably cabbage. Nice tarp."
+
+msgid "Hm. Nos mi mówi jedno, a oczy, że to namiot."
+msgstr "Hm. My nose says one thing, my eyes say it's a tent."
+
+msgid "O matko. Widzę ciągnik. Widzę dwa ciągniki! Biorę."
+msgstr "Oh my. I see a tractor. I see two tractors! I'll take it."
+
+msgid "Dobre. Łzy same lecą. To znaczy, że dobre."
+msgstr "Good stuff. My eyes are watering. That means it's good."
+
+msgid "TU BĘDZIE"
+msgstr "COMING SOON"
+
+msgid "NIE RUSZAĆ. BHP"
+msgstr "DO NOT TOUCH. SAFETY"
+
+msgid "WSTĘP TYLKO DLA PREZESÓW"
+msgstr "CEOS ONLY"
+
+msgid "TUNING WÓZKÓW"
+msgstr "CART TUNING"
+
+msgid "WIELKI WYŚCIG WÓZKÓW"
+msgstr "GREAT CART RACE"
+
+msgid "META, CZYLI KONIEC"
+msgstr "FINISH, MEANING THE END"
+
+msgid "MELINA"
+msgstr "THE DEN"
+
+msgid "Brunatniak"
+msgstr "Brownling"
+
+msgid "Rudzielec"
+msgstr "Gingercap"
+
+msgid "Szaraczek"
+msgstr "Greyling"
+
+msgid "Sprzedaj grzyby Babci Jadzi (%d)"
+msgstr "Sell mushrooms to Granny Jadzia (%d)"
+
+msgid "Zerwij: %s"
+msgstr "Pick: %s"
+
+msgid "PUSZKA!"
+msgstr "CAN!"
+
+msgid "Oho. Drzewa mają twarze, a puszki świecą przez ściany."
+msgstr "Oho. The trees have faces and cans glow through walls."
+
+msgid "Dziś nie ruszaj tych: %s. Staszek raz zjadł i rozmawiał z płotem."
+msgstr "Don't touch these today: %s. Staszek ate one once and talked to a fence."
+
+msgid "Zeszyt: czysty"
+msgstr "Tab: clear"
+
+msgid "Zeszyt: %s, po terminie!"
+msgstr "Tab: %s, overdue!"
+
+msgid "Zeszyt: %s do dnia %d, 14:00"
+msgstr "Tab: %s due day %d, 14:00"
+
+msgid "Weź dychę"
+msgstr "Borrow 10 zł"
+
+msgid "Oddaj dług"
+msgstr "Pay back"
+
+msgid "Zapisuję. Do jutra do czternastej, i nie mów, że zegarka nie masz."
+msgstr "Noted. Due tomorrow by two, and don't tell me you've no watch."
+
+msgid "Dycha dla ciebie, dwanaście dla mnie. Matematyka wiejska."
+msgstr "Ten for you, twelve for me. Village maths."
+
+msgid "Zeszyt pęka w szwach. Najpierw oddaj, potem gadaj."
+msgstr "The tab's bursting. Pay first, talk later."
+
+msgid "Więcej nie zapiszę. Seba już się rozgrzewa."
+msgstr "No more. Seba's already warming up."
+
+msgid "Skreślam. Aż mi się ręka trzęsie, tak rzadko to robię."
+msgstr "Crossing it out. My hand's shaking, I do it so rarely."
+
+msgid "No proszę, honorowy człowiek. Seba będzie zawiedziony."
+msgstr "Well, a man of honour. Seba will be disappointed."
+
+msgid "Seba od Magdy"
+msgstr "Magda's Seba"
+
+msgid "Ej! Mama mówi, że jesteś w zeszycie!"
+msgstr "Oi! Mum says you're on the tab!"
+
+msgid "Termin minął! Stój, bo mi się dresik poci!"
+msgstr "You're overdue! Stop, my tracksuit's getting sweaty!"
+
+msgid "I po co było biegać? Mama pozdrawia."
+msgstr "Why all the running? Mum says hi."
+
+msgid "Rozliczone. Paragonu nie będzie."
+msgstr "Settled. No receipt."
+
+msgid "Kasy nie masz? To wózek. Mama się ucieszy, bo jej z parkingu zginął."
+msgstr "No cash? The cart, then. Mum'll be glad, hers went missing."
+
+msgid "Dobra, idę, serial się zaczyna! Ale wrócę!"
+msgstr "Fine, I'm off, my show's starting! But I'll be back!"
+
+msgid "Śliczne! Do słoika pójdą. Proszę, zarobiłeś uczciwie, aż dziwne."
+msgstr "Lovely! Into the jar they go. Here, honestly earned, how odd."
+
+msgid "O, i nierobaczywe. Będzie zupa na trzy dni."
+msgstr "Oh, and no worms. Soup for three days."
+
+msgid "Otruć mnie chcesz?! Jeden z nich to halucynek! Wyrzuć!"
+msgstr "Trying to poison me?! One of these is a trippy one! Throw it out!"
+
+msgid "Po takim Staszek trzy dni był czajnikiem. Zabieraj to!"
+msgstr "After one of those Staszek was a kettle for three days. Take it away!"
+
+msgid "ŁAWKA NICZYJA"
+msgstr "NOBODY'S BENCH"
+
+msgid "ŁAWKA EKIPY"
+msgstr "THE CREW'S BENCH"
+
+msgid "ŁAWKA MIETKA"
+msgstr "MIETEK'S BENCH"
+
+msgid "Dziś: ekipa %d, Mietek %d"
+msgstr "Today: crew %d, Mietek %d"
+
+msgid "Ekipa oddała więcej puszek niż Mietek. Ławka pod sklepem jest wasza, kac na niej mija."
+msgstr "The crew returned more cans than Mietek. The shop bench is yours, hangovers fade there."
+
+msgid "Moja ławka! Policzyłem puszki, wyszło mi, że wygrałem. Dwa razy liczyłem!"
+msgstr "My bench! I counted the cans and I won. Counted twice!"
+
+msgid "Dożynki i wybory"
+msgstr "Harvest and election"
+
+msgid "Królem Żuli zostaje"
+msgstr "The King of Bums is"
+
+msgid "Dalej. Korona jest z kapsli, zwrotu nie przyjmujemy."
+msgstr "Continue. The crown is made of bottle caps, no refunds."
+
+msgid "głosy: %d"
+msgstr "votes: %d"
+
+msgid "puszki: %d"
+msgstr "cans: %d"
+
+msgid "utarg: %s"
+msgstr "earned: %s"
+
+msgid "R.O.D. „RELAKS”"
+msgstr "“RELAX” ALLOTMENTS"
+
+msgid "OBCYM GRABIAMI"
+msgstr "STRANGERS GET THE RAKE"
+
+msgid "ZAKAZ WYSYPYWANIA"
+msgstr "NO DUMPING"
+
+msgid "PODPISANO: WSZYSCY"
+msgstr "SIGNED: EVERYONE"
+
+msgid "OSP BŁOTNICA"
+msgstr "BŁOTNICA FIRE DEPT."
+
+msgid "SALA NA WESELA, STYPY I ZEBRANIA"
+msgstr "HALL FOR WEDDINGS, WAKES AND MEETINGS"
+
+msgid "LZS „ORZEŁ” BŁOTNICA"
+msgstr "“EAGLE” BŁOTNICA F.C."
+
+msgid "PGR „POSTĘP”"
+msgstr "“PROGRESS” STATE FARM"
+
+msgid "NIECZYNNE OD 1991. STRÓŻ CZYNNY"
+msgstr "CLOSED SINCE 1991. WATCHMAN OPEN"
+
+msgid "BŁOTNICA PKP"
+msgstr "BŁOTNICA STATION"
+
+msgid "KASA NIECZYNNA. KASJER TEŻ"
+msgstr "TICKET OFFICE OUT OF ORDER. SO IS THE CLERK"
+
+msgid "Ogórki kiszone"
+msgstr "Pickled cucumbers"
+
+msgid "Zwiń słoik ogórków"
+msgstr "Swipe a jar of pickles"
+
+msgid "Zwiń ze stołu: %s"
+msgstr "Swipe from the table: %s"
+
+msgid "Złom został w PGR-ze. Razem z twoją godnością."
+msgstr "The scrap stays at the farm. So does your dignity."
+
+msgid "Osobowy do Błotnicy wjeżdża na tor pierwszy. I jedyny."
+msgstr "The local train to Błotnica is arriving at track one. The only one."
+
+msgid "Potrącił cię osobowy. Maszynista pomachał, puszki pojechały dalej."
+msgstr "The local train hit you. The driver waved, your cans rode on."
+
+msgid "W remizie wesele! Rodzina młodego myśli, że jesteś od młodej."
+msgstr "Wedding at the fire station! The groom's side thinks you're with the bride."
+
+msgid "W remizie stypa. Nieboszczyka nie znałeś, ale kiełbasę owszem."
+msgstr "Wake at the fire station. You didn't know the deceased, but you do know sausage."
+
+msgid "NASTĘPNY MECZ: DZIEŃ %d, 14:00"
+msgstr "NEXT MATCH: DAY %d, 14:00"
+
+msgid "ORZEŁ %d : %d GOŚCIE"
+msgstr "EAGLE %d : %d VISITORS"
+
+msgid "Na boisku LZS gra Orzeł. Po meczu trybuna będzie pełna puszek."
+msgstr "Eagle is playing at the pitch. After the match the stand will be full of cans."
+
+msgid "Pan Henio z działek"
+msgstr "Henio from the allotments"
+
+msgid "Moje ogórki! Stój, bo zagrabię!"
+msgstr "My cucumbers! Stop or I'll rake you!"
+
+msgid "Złodziej na działkach! Statut tego zabrania!"
+msgstr "A thief on the allotments! It's against the bylaws!"
+
+msgid "Ja cię widzę! Te grabie mają dwanaście zębów!"
+msgstr "I see you! This rake has twelve teeth!"
+
+msgid "Zagrabione. Następnym razem użyję szpadla."
+msgstr "Raked. Next time I'll use the spade."
+
+msgid "Won za bramę! I zamknij, bo sarny wejdą."
+msgstr "Out the gate! And shut it, or the deer get in."
+
+msgid "Uciekł. Pomidory by tak rosły, jak on biega."
+msgstr "Got away. If only tomatoes grew as fast as that one runs."
+
+msgid "Dobra, wracam do kompostu. On mnie rozumie."
+msgstr "Fine, back to the compost. It understands me."
+
+msgid "Stróż Lucjan"
+msgstr "Lucjan the Watchman"
+
+msgid "Kto tam? Poświecę! O, żywy!"
+msgstr "Who's there? Let me shine a light! Oh, a live one!"
+
+msgid "Stać! Zakład nieczynny, ale kradzież też!"
+msgstr "Halt! The farm is closed, and so is stealing!"
+
+msgid "Od trzydziestu lat nikt tu nie przyszedł i ty też nie przyjdziesz!"
+msgstr "Nobody's come here in thirty years, and neither will you!"
+
+msgid "Złom jest państwowy. Państwa nie ma, ale złom jest."
+msgstr "This scrap belongs to the state. That state is gone, but the scrap isn't."
+
+msgid "Do widzenia. Wpiszę cię do zeszytu wejść i wyrzuceń."
+msgstr "Goodbye. I'll put you in the book of entries and ejections."
+
+msgid "Pewnie kuna. Duża kuna w kurtce."
+msgstr "Probably a marten. A big marten in a jacket."
+
+msgid "Baterie słabe, oczy słabsze. Idę dalej."
+msgstr "Weak batteries, weaker eyes. Moving on."
+
+msgid "Wujek Rysiek"
+msgstr "Uncle Rysiek"
+
+msgid "Gorzko! Gorzko! A nie, to ogórek."
+msgstr "Kiss! Kiss! Oh no, that's a cucumber."
+
+msgid "A ty to z której strony? Bo ja znam obie."
+msgstr "So which side are you from? Because I know both."
+
+msgid "Czekaj, czekaj. Ty jesteś od cioci Krysi? Cioci Krysi nie ma."
+msgstr "Wait, wait. You're with Aunt Krysia? There is no Aunt Krysia."
+
+msgid "Nikt cię tu nie zna! I kiełbasę masz w kieszeni!"
+msgstr "Nobody here knows you! And there's sausage in your pocket!"
+
+msgid "Za drzwi! Prezentu nie było, kotleta nie będzie!"
+msgstr "Out! No gift, no cutlet!"
+
+msgid "Kibic Orła"
+msgstr "Eagle Fan"
+
+msgid "Sędzia kalosz! A ja mam drugi do pary!"
+msgstr "The ref's an old boot! And I've got the other one!"
+
+msgid "Napastnik Orła"
+msgstr "Eagle Striker"
+
+msgid "Podaj! Albo nie, zapalę."
+msgstr "Pass! Or don't, I'll have a smoke."
+
+msgid "Obrońca gości"
+msgstr "Visiting Defender"
+
+msgid "My tu tylko na trzy punkty i kiełbasę."
+msgstr "We're only here for three points and a sausage."
 
 # --- Zdarzenia dnia
 msgid "%s −40%%"
