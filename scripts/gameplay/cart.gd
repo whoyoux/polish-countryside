@@ -124,10 +124,10 @@ func place_of(peer: int) -> Vector3:
 	return life.world.player_of(peer).global_position
 
 
-## Do celi wozka nie wpuszczaja, a kto niesie duzy zlom, ma zajete rece.
+## Do celi wozka nie wpuszczaja, a kto niesie duzy zlom albo jedzie Ursusem, ma zajete rece.
 func _pushes(peer: int) -> bool:
 	var zul := life.zul_of(peer)
-	return zul != null and zul.cart and not zul.is_jailed() and not life.night_shift.is_carrying(peer)
+	return zul != null and zul.cart and not zul.is_jailed() and not life.night_shift.is_carrying(peer) and not life.tractor.is_riding(peer)
 
 
 ## Raczka jest z tylu (+Z), od strony gracza.

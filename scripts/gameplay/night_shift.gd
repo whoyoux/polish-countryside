@@ -237,7 +237,9 @@ func _start() -> void:
 	things.clear()
 	var places := SPOTS.duplicate()
 	places.shuffle()
-	var kinds: Array[StringName] = [&"part", &"engine", &"bath", &"radiator", &"milk"]
+	var kinds: Array[StringName] = [&"engine", &"bath", &"radiator", &"milk"]
+	if not life.tractor.is_built():
+		kinds.push_front(&"part")
 	for i in kinds.size():
 		things.append({ "k": kinds[i], "p": places[i], "y": randf() * TAU, "c": [] })
 	_send()
@@ -424,6 +426,9 @@ func _deliver(index: int) -> void:
 	pot += int(KINDS[kind]["price"])
 	_dragged_from.clear()
 	_send()
+	if kind == &"part":
+		life.tractor.add_part()
+		return
 	for peer in crew:
 		life.tell(peer, { "a": "note", "t": "Jest! Towar za płotem, wracajcie po następny." })
 

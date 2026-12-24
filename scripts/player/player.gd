@@ -123,6 +123,8 @@ var lying := false
 var carrying := false
 ## Pcha wozek przed soba. Ustawia Cart.
 var pushing := false
+## Siedzi na traktorze: nie bierze rzeczy z ziemi, a oczy ma nizej. Ustawia Tractor.
+var seated := false
 ## Do kiedy trwa wywrotka (GameClock). Zaczyna ja Slapstick.
 var fallen_until := 0.0
 ## Trwajacy gest (Gestures) albo &"". Kazdy sam zauwaza, ze sie skonczyl.
@@ -447,7 +449,7 @@ func _aim() -> Vector3:
 func _update_interaction() -> void:
 	focus = null
 	hints = []
-	if items == null or not _has_control() or is_fallen():
+	if items == null or not _has_control() or is_fallen() or seated:
 		_show_place(null)
 		return
 	var held := items.held_by(peer_id)
@@ -975,7 +977,7 @@ func _update_camera(delta: float) -> void:
 
 ## Siedzacy ma oczy nizej, a tanczacy podskakuje w rytm. Podskoki wylacza suwak wstrzasow.
 func _follow_gesture(delta: float) -> void:
-	_seated = move_toward(_seated, 1.0 if gesture == &"sit" else 0.0, delta * 2.4)
+	_seated = move_toward(_seated, 1.0 if gesture == &"sit" or seated else 0.0, delta * 2.4)
 	camera.global_position.y -= SEAT_DROP * smoothstep(0.0, 1.0, _seated)
 	if gesture != &"dance":
 		return
@@ -1012,10 +1014,10 @@ func _update_animation() -> void:
 	var wanted := "Idle"
 	if lying:
 		wanted = "Lie_Idle"
+	elif gesture == &"sit" or seated:
+		wanted = "Sit_Floor_Idle"
 	elif not on_floor:
 		wanted = "Jump_Idle"
-	elif gesture == &"sit":
-		wanted = "Sit_Floor_Idle"
 	elif speed > SPEED * 1.1:
 		wanted = "Running_A"
 	elif speed > 0.5:

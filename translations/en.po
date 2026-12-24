@@ -3644,3 +3644,39 @@ msgstr "To share: %s"
 
 msgid "Zostało sztuk: %d"
 msgstr "Pieces left: %d"
+
+msgid "Ursus złożony! Stoi na polnej drodze pod bramą PGR-u."
+msgstr "The Ursus is whole! It's parked on the dirt track by the state farm gate."
+
+msgid "Część trafiła do Ursusa. Zaczyna przypominać traktor."
+msgstr "The part went into the Ursus. It's starting to look like a tractor."
+
+msgid "Ursus bez części (%d z %d). Szukaj ich na nocce"
+msgstr "Ursus missing parts (%d of %d). Look for them on the night shift"
+
+msgid "Siadaj za kierownicą"
+msgstr "Take the wheel"
+
+msgid "Wskakuj na Ursusa"
+msgstr "Hop on the Ursus"
+
+msgid "Zsiądź"
+msgstr "Get off"
+
+msgid "Zakręć silnikiem"
+msgstr "Crank the engine"
+
+msgid "Zatrąb"
+msgstr "Honk"
+
+msgid "Zgasł. Ursus też ma swoje humory."
+msgstr "It died. Even an Ursus has its moods."
+
+msgid "Kichnął, prychnął i stanął."
+msgstr "It sneezed, snorted and stopped."
+
+msgid "Silnik robi sobie przerwę na papierosa."
+msgstr "The engine is taking a smoke break."
+
+msgid "Przejechał cię Ursus. Wolno, ale z przekonaniem."
+msgstr "You got run over by an Ursus. Slowly, but with conviction."

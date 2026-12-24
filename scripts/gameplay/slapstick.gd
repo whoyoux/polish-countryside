@@ -148,12 +148,12 @@ func _knock_down(peer: int, push: Vector3, kicked: bool, loses := true) -> void:
 
 
 ## Potracenie: leci daleko, ale nic nie gubi. Falsz, gdy tego gracza nic nie rusza.
-func run_over(peer: int, push: Vector3) -> bool:
+func run_over(peer: int, push: Vector3, note := "Potrącił cię PKS. Kierowca mówi, że ma rozkład.") -> bool:
 	if not _can_fall(peer):
 		return false
 	_knock_down(peer, push * 0.5, true, false)
 	life.broadcast({ "a": "hurl", "o": peer, "d": push })
-	life.tell(peer, { "a": "note", "t": "Potrącił cię PKS. Kierowca mówi, że ma rozkład." })
+	life.tell(peer, { "a": "note", "t": note })
 	return true
 
 
