@@ -1678,7 +1678,7 @@ msgid "Pod ręką"
 msgstr "At hand"
 
 msgid "Trzeźwiejesz! Napij się."
-msgstr "You are sobering up! Have a drink."
+msgstr "Sobering up! Drink!"
 
 msgid "Noc\nna sucho!"
 msgstr "A dry\nnight!"
@@ -1786,7 +1786,7 @@ msgid "Brakuje %s."
 msgstr "%s short."
 
 msgid "Oddaj puszki, starczy."
-msgstr "Return your cans, that will do."
+msgstr "Return your cans."
 
 msgid "Zbieraj dalej."
 msgstr "Keep collecting."

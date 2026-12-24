@@ -308,6 +308,11 @@ static func _push(c: Control, to: float) -> void:
 
 ## Wejscie elementu: wskakuje na miejsce. `delay` pozwala ustawic kilka w kolejce.
 ## Krotko (0,15 s), zeby nie kazac graczowi czekac na menu.
+static func recenter(control: Control) -> void:
+	control.offset_left = 0.0
+	control.offset_right = 0.0
+
+
 static func pop_in(c: Control, delay := 0.0, from := Vector2(0.94, 0.94)) -> void:
 	c.modulate.a = 0.0
 	c.scale = from

@@ -218,6 +218,7 @@ func show_subtitle(who: String, text: String) -> void:
 	_speech.text = line
 	_subtitle.visible = true
 	_subtitle.reset_size()
+	UiKit.recenter(_subtitle)
 	UiKit.pop_in(_subtitle, 0.0, Vector2(0.9, 0.9))
 	_subtitle_left = SUBTITLE_SECONDS + line.length() * 0.02
 
@@ -265,7 +266,7 @@ func _process(delta: float) -> void:
 		_warning_time.text = "%d:%02d" % [int(left / 60.0), left % 60]
 		_warning_text.text = tr("Trzeźwiejesz! Napij się.")
 	if _warning.visible:
-		_warning.reset_size()
+		UiKit.recenter(_warning)
 
 
 ## Cenowka mignie, gdy jej liczba sie zmieni.
