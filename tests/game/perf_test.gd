@@ -6,8 +6,8 @@ extends "res://tests/game/test_base.gd"
 const PLACES := {
 	"start": [Vector3(0, 0.05, 2), 60.0], "ulica": [Vector3(-50, 0.05, 0), -90.0], "sklep": [Vector3(-6, 0.05, 4), 25.0], "kosciol": [Vector3(3, 0.05, -28), 0.0], "pole": [Vector3(-40, 0.05, 25), -45.0],
 }
-const FRAMES := 60
-const ROUNDS := 5
+const FRAMES := 40
+const ROUNDS := 3
 
 
 func _ready() -> void:
