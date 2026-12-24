@@ -370,3 +370,9 @@ def path(m, color="concrete", start=4.75, end=7.9, width=1.3):
         for left, right in ((-width / 2, split), (split, width / 2)):
             m.tile((right - left - 0.06, deep - 0.08), ((left + right) / 2, 0.02, start + (row + 0.5) * deep), color,
                    tone=0.6 + m.random.uniform(-0.2, 0.25), turn=(0, m.random.uniform(-3, 3), 0))
+
+
+def ground(m, outline, y, color, tone=0.6):
+    """Płaska plama na ziemi albo łata na asfalcie, widoczna z góry. `outline` to punkty (x, z) po kolei."""
+    with m.shade(y - tone, y + 1 - tone), m.at((0, y, 0), (-90, 0, 0)):
+        m.flat([(x, -z) for x, z in outline], (0, 0, 0), color)

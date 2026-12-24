@@ -3255,3 +3255,46 @@ msgstr "You kick the air. The air kicks back."
 
 msgid "Kierowca nie utrzymał pionu. Wysiadasz."
 msgstr "Your driver couldn't stay upright. This is your stop."
+
+# Przystanek, znaki i slup ogloszeniowy (roadside.gd).
+msgid "BŁOTNICA KAUCYJNA"
+msgstr "BŁOTNICA KAUCYJNA"
+
+msgid "JOLA + TADEK"
+msgstr "JOLA + TADEK"
+
+msgid "BEZ JOLI"
+msgstr "MINUS JOLA"
+
+msgid "ODJAZDY"
+msgstr "DEPARTURES"
+
+msgid "MIASTO 5:40\nMIASTO 5:45\nPOTEM JUTRO"
+msgstr "TOWN 5:40\nTOWN 5:45\nTHEN: MAYBE"
+
+msgid "Z PUSZKAMI NIE ZABIERAMY"
+msgstr "NO PASSENGERS WITH CANS"
+
+msgid "DYSKOTEKA\nW REMIZIE\nSOBOTA 20:00\nBÓJKA 23:00"
+msgstr "DISCO AT THE\nFIRE STATION\nSAT 8 PM\nBRAWL 11 PM"
+
+msgid "KUPIĘ PUSZKI.\nPŁACĘ PÓŹNIEJ"
+msgstr "BUYING CANS.\nPAYING LATER"
+
+msgid "KABARET\n„POD CHMURKĄ”\nODWOŁANY\nZ POWODU\nDESZCZU"
+msgstr "“OPEN AIR”\nCOMEDY NIGHT\nCANCELLED\nDUE TO\nRAIN"
+
+msgid "ZGINĄŁ KOGUT.\nZNALAZCĘ\nPROSZĘ\nO CISZĘ"
+msgstr "LOST ROOSTER.\nIF FOUND,\nPLEASE\nKEEP QUIET"
+
+msgid "WYBORY\nSOŁTYSA\nKANDYDATÓW:\n1"
+msgstr "VILLAGE HEAD\nELECTION\nCANDIDATES:\n1"
+
+msgid "SPRZEDAM ROWER.\nNIE PYTAĆ,\nCZYJ"
+msgstr "BIKE FOR SALE.\nDON'T ASK\nWHOSE"
+
+msgid "WYCIECZKA DO\nLICHENIA I NA\nBAZAR"
+msgstr "PILGRIMAGE\nAND FLEA\nMARKET TRIP"
+
+msgid "KURS TAŃCA.\nWŁASNE\nGUMOFILCE"
+msgstr "DANCE CLASS.\nBRING YOUR\nOWN WELLIES"

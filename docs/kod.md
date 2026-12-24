@@ -46,6 +46,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/npc/walker.gd`, `village_nav.gd` | Chodzenie postaci po wsi, liczone u gospodarza |
 | `scripts/npc/officer.gd`, `officer_rules.gd` | Dzielnicowy: obchód, pościg i mandat (`LifeModule`) oraz same zasady tego, co widzi |
 | `scripts/gameplay/day_event.gd`, `day_events.gd` | Zdarzenie dnia: treść, losowanie i wpływ na zasady (`DayEvent`) oraz sieć i poczęstunki (`DayEvents`, `LifeModule`) |
+| `scripts/village/roadside.gd` | Pobocze, rów z przepustami, łaty na asfalcie, znaki, tablice z nazwą wsi, hydrant i słup ogłoszeniowy. Przystanek i słupy z drutami są w `village.gd` |
 | `scripts/village/daylight.gd`, `assets/shaders/village_sky.gdshader` | Pora dnia: słońce, niebo, mgła, latarnie i telewizory w oknach. Liczy wszystko z godziny i `gloom` (chmury), a kolory są w tabeli `HOURS`. Do zrzutów służy `--hour=20.5` |
 | `scripts/village/event_scene.gd`, `rain.gd` | Jak zdarzenie dnia wygląda we wsi. Na koniec dnia `EventScene` sama wszystko cofa |
 | `scripts/npc/inspector.gd` | Inspektor z gminy, chodzi tylko w dniu kontroli i woła dzielnicowego |

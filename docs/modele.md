@@ -56,6 +56,7 @@ W skrypcie obowiązuje ten sam układ co w `builder.gd`: X w prawo, Y w górę, 
 | `with m.at(pos, turn):` | Klocki w środku stoją w nowym układzie: okno na bocznej ścianie, krzywy szyld |
 | `with m.shade(low, high):` | Jeden gradient na kilka klocków, żeby ściana z kawałków nie miała widocznych łączeń |
 | `m.part = "Door"` | Kolejne klocki trafią do osobnego węzła o tej nazwie, którym gra może ruszać |
+| `m.pivots["Wheel"] = (x, y, z)` | Środek obrotu osobnej części, np. oś koła. Podaj go przed jej pierwszym klockiem |
 | `m.part = "Glass"` | Przezroczysta szyba. Działa każda nazwa zaczynająca się na `Glass` |
 | `m.part = "Light"` | Świeci własnym światłem: świetlówka, okno nocą. Działa każda nazwa zaczynająca się na `Light`. Światło na otoczenie dodaje gra |
 

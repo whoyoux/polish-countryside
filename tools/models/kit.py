@@ -44,6 +44,8 @@ class Model:
         self.rig = None
         self.random = random.Random(seed)
         self._parts = {}
+        # Części, które gra obraca wokół własnego środka: nazwa -> punkt.
+        self.pivots = {}
         self._bones = None
         self._axis = 1
         self._split = SPLIT
@@ -260,13 +262,16 @@ class Model:
                 for layer, value in zip(layers, [joint for joint, _ in shares] + [share for _, share in shares]):
                     vert[layer] = value
 
-        mesh.transform(TO_BLENDER)
+        pivot = Vector(self.pivots.get(self.part, (0, 0, 0)))
+        mesh.transform(TO_BLENDER @ Matrix.Translation(-pivot))
         normals = _weighted_normals(mesh)
         data = bpy.data.meshes.new(self.part)
         mesh.to_mesh(data)
         mesh.free()
         data.normals_split_custom_set(normals)
-        self._parts.setdefault(self.part, []).append(bpy.data.objects.new(self.part, data))
+        piece = bpy.data.objects.new(self.part, data)
+        piece.location = TO_BLENDER @ pivot
+        self._parts.setdefault(self.part, []).append(piece)
 
     def save(self, path, palette_path):
         """Zapisuje model. Paleta zostaje osobnym plikiem, do którego model tylko się odwołuje."""

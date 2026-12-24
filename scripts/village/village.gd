@@ -18,6 +18,7 @@ extends Node3D
 ##   price_text    ceny na polkach i w cenniku, w grze zmienia je zdarzenie dnia; meta "product" to towar
 ##   shop_light    lampy w sklepie
 ##   street_lamp   latarnie na slupach, zapala je daylight.gd
+##   stork_nest    srodek gniazda na slupie, tu staje bocian
 ##   fridge_sign   napis nad lodowka
 ##   npc           postacie, skrypt npc.gd
 ##   cover         krzaki, zboże i wnętrze sklepu, które zasłaniają przed dzielnicowym; meta "size" to rozmiar
@@ -29,6 +30,7 @@ const Catalog := preload("res://scripts/gameplay/catalog.gd")
 const Npc := preload("res://scripts/npc/npc.gd")
 ## Miejsca dobudowane pozniej: melina i reszta.
 const Outskirts := preload("res://scripts/village/outskirts.gd")
+const Roadside := preload("res://scripts/village/roadside.gd")
 
 const SEED := 1410
 ## Połowa boku obszaru, po którym się chodzi. Dalej rośnie las.
@@ -41,7 +43,6 @@ const ASPHALT := Color("55565a")
 const DIRT := Color("8a7250")
 const WOOD := Color("7a5a3a")
 const METAL := Color("6d757a")
-const CONCRETE := Color("a3a29b")
 const WHITE := Color("ece7da")
 const MAGDA_RED := Color("b3282d")
 
@@ -135,6 +136,10 @@ const STATION := Vector3(18.5, 0, 13)
 ## Pilka do kopania, przy drodze naprzeciwko sklepu.
 const BALL := Vector3(1.5, 0.2, 6.5)
 
+const POLE_HEIGHT := 7.5
+## Slup z gniazdem, dobrze widoczny ze startu.
+const NEST_X := -5.0
+
 const POND := Vector3(-38, 0, 42)
 const POND_RADIUS := 12.0
 const FIELD := Rect2(20, 27, 40, 32)
@@ -167,6 +172,7 @@ func _ready() -> void:
 	_build_dog_yard()
 	_build_shrine(Vector3(-7, 0, 7))
 	_build_power_line()
+	Roadside.build(self, HOUSES)
 	_build_field()
 	_build_bins()
 	Outskirts.build(self)
@@ -414,14 +420,22 @@ func _build_bench(parent: Node3D, pos: Vector3) -> void:
 
 func _build_bus_stop(pos: Vector3) -> void:
 	var stop := B.group(self, "BusStop", pos, 180.0)
-	B.box(stop, Vector3(4, 2.4, 0.12), Vector3(0, 0, -0.9), Color("5e8a77"))
+	_evening_light(B.model(stop, "props/bus_stop", Vector3.ZERO))
+	B.solid(stop, Vector3(4, 2.4, 0.12), Vector3(0, 0, -0.9))
 	for x: float in [-1.94, 1.94]:
-		B.box(stop, Vector3(0.12, 2.4, 1.6), Vector3(x, 0, -0.1), Color("5e8a77"))
-	B.box(stop, Vector3(4.4, 0.12, 2.2), Vector3(0, 2.4, -0.1), METAL)
+		B.solid(stop, Vector3(0.12, 2.4, 1.6), Vector3(x, 0, -0.1))
+	B.solid(stop, Vector3(4.5, 0.2, 2.3), Vector3(0, 2.4, -0.05))
 	_build_bench(stop, Vector3(0, 0, -0.5))
-	B.cylinder(stop, 0.05, 2.6, Vector3(2.8, 0, 1.2), METAL)
-	B.box(stop, Vector3(0.7, 0.5, 0.05), Vector3(2.8, 2.3, 1.27), Color("2f5fa8"), false)
-	B.sign_text(stop, "PKS", Vector3(2.8, 2.55, 1.31), 0.28, Color.WHITE)
+	B.sign_text(stop, "BŁOTNICA KAUCYJNA", Vector3(0, 2.52, 1.17), 0.36, Color.WHITE)
+	B.sign_text(stop, "JOLA + TADEK", Vector3(0.95, 1.85, -0.83), 0.2, Color("2f5fa8")).rotation_degrees.z = 5.0
+	B.sign_text(stop, "BEZ JOLI", Vector3(1.05, 1.62, -0.83), 0.15, MAGDA_RED).rotation_degrees.z = -3.0
+	var post := B.model(stop, "props/bus_sign", Vector3(2.8, 0, 1.2))
+	B.solid(post, Vector3(0.1, 2.9, 0.1), Vector3(0, 0, -0.03))
+	B.sign_text(post, "PKS", Vector3(0, 2.35, 0.04), 0.12, Color.WHITE)
+	B.sign_text(post, "ODJAZDY", Vector3(0, 1.76, 0.052), 0.14, Color("2b2b2b"))
+	var times := B.sign_text(post, "MIASTO 5:40\nMIASTO 5:45\nPOTEM JUTRO", Vector3(0, 1.46, 0.05), 0.13, Color("2b2b2b"))
+	times.line_spacing = -10.0
+	B.sign_text(post, "Z PUSZKAMI NIE ZABIERAMY", Vector3(-0.04, 1.15, 0.05), 0.053, MAGDA_RED)
 
 
 func _build_church(pos: Vector3) -> void:
@@ -554,14 +568,26 @@ func _build_shrine(pos: Vector3) -> void:
 
 func _build_power_line() -> void:
 	var line := B.group(self, "PowerLine", Vector3.ZERO)
+	var poles: Array[Transform3D] = []
+	var wires: Array[Transform3D] = []
+	var post := CylinderShape3D.new()
+	post.radius = 0.16
+	post.height = POLE_HEIGHT
 	# Dalej na wschod slup stanalby na torach.
 	for i in 11:
 		var x := -105.0 + i * 20.0
-		B.cylinder(line, 0.14, 7.5, Vector3(x, 0, -4), CONCRETE)
-		B.box(line, Vector3(0.12, 0.12, 1.8), Vector3(x, 7.0, -4), CONCRETE, false)
+		poles.append(Transform3D(Basis.IDENTITY, Vector3(x, 0, -4)))
+		B.collider(line, post, Vector3(x, POLE_HEIGHT / 2.0, -4))
 		_marker(line, "Lamp", Vector3(x, 5.2, -4), "street_lamp")
-	for z: float in [-4.8, -3.2]:
-		B.box(line, Vector3(280, 0.03, 0.03), Vector3(0, 7.12, z), Color("2b2b2b"), false)
+		if i > 0:
+			wires.append(Transform3D(Basis.IDENTITY, Vector3(x - 9.9, 6.42, -4)))
+	# Na koncach druty ida jednym dlugim lukiem w las.
+	for x: float in [-124.9, 115.1]:
+		wires.append(Transform3D(Basis.from_scale(Vector3(2, 1.8, 1)), Vector3(x, 5.82, -4)))
+	B.many_models(line, "props/power_pole", poles)
+	B.many_models(line, "props/power_wire", wires, false)
+	B.model(line, "props/stork_nest", Vector3(NEST_X, POLE_HEIGHT, -4))
+	_marker(line, "StorkNest", Vector3(NEST_X, POLE_HEIGHT + 0.6, -4), "stork_nest")
 
 
 ## Swiatla, ktore zapalaja sie razem z latarniami.
@@ -574,6 +600,7 @@ func _add_evening_lights() -> void:
 	# Trzy reflektorki nad szyldem i lampa nad wejsciem.
 	daylight.add_evening_light(shop, Vector3(0, 4.9, 6.0), Color("ffe6b8"), 1.6, 6.5, 0.0)
 	daylight.add_evening_light(shop, Vector3(-2.55, 2.4, 4.35), Color("ffd99a"), 1.3, 6.0, 1.1)
+	daylight.add_evening_light(get_node("BusStop") as Node3D, Vector3(0, 2.15, 0.1), Color("dce9ff"), 1.0, 4.5, 0.0)
 	daylight.add_evening_light(get_node("Shrine") as Node3D, Vector3(0, 1.5, 0.75), Color("ffae5a"), 0.9, 3.5, 0.9)
 	daylight.add_evening_light(get_node("Station") as Node3D, Vector3(2.5, 3.6, 4.0), Color("5f97ff"), 1.4, 7.0, 1.6)
 	daylight.add_evening_light(get_node("Barn") as Node3D, Vector3(1.6, 3.3, 6.5), Color("ffd08a"), 1.4, 8.0, 1.0)
