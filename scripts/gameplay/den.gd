@@ -16,6 +16,9 @@ const GEAR := {
 	&"stove": { "price": 4000, "name": "piecyk", "at": Vector3(2.35, 0, -1.5) },
 	&"still": { "price": 5000, "name": "aparaturę", "at": Vector3(2.4, 0, 0.7) },
 }
+const MODELS := {
+	&"mattress": "props/den_mattress", &"stash": "props/den_locker", &"stove": "props/den_stove", &"still": "props/den_still",
+}
 const PAYMENT := 500
 const RADIUS := 3.6
 const STASH_CANS := 100
@@ -221,45 +224,13 @@ func _refresh() -> void:
 		if has(gear):
 			_build(model, gear)
 		else:
-			B.box(model, Vector3(0.05, 0.75, 0.05), Vector3.ZERO, Color("7a5a3a"), false)
-			B.box(model, Vector3(0.75, 0.4, 0.04), Vector3(0, 0.6, 0), Color("ece7da"), false)
+			B.model(model, "props/stake_sign", Vector3.ZERO)
 			B.sign_text(model, "TU BĘDZIE", Vector3(0, 0.88, 0.03), 0.12, Color("2b2b2b"))
 			B.sign_text(model, tr(GEAR[gear]["name"]).to_upper(), Vector3(0, 0.72, 0.03), 0.16, Color("b3282d"))
 		_models[gear] = model
 
 
 static func _build(model: Node3D, gear: StringName) -> void:
-	match gear:
-		&"mattress":
-			B.box(model, Vector3(1.1, 0.12, 2.1), Vector3.ZERO, Color("7a5a3a"), false)
-			B.box(model, Vector3(1.05, 0.2, 2.0), Vector3(0, 0.12, 0), Color("c9c2ae"), false)
-			for i in 6:
-				B.box(model, Vector3(1.06, 0.205, 0.08), Vector3(0, 0.12, -0.8 + i * 0.32), Color("6f86a8"), false)
-			B.box(model, Vector3(0.7, 0.12, 0.4), Vector3(0, 0.32, -0.75), Color("ece7da"), false)
-			B.cylinder(model, 0.16, 0.01, Vector3(0.2, 0.325, 0.4), Color("a08a5a"), false)
-		&"stash":
-			for x: float in [-0.45, 0.45]:
-				B.box(model, Vector3(0.88, 1.5, 0.5), Vector3(x, 0, 0), Color("5f7a6a"), false)
-				B.box(model, Vector3(0.8, 1.4, 0.02), Vector3(x, 0.05, 0.255), Color("6f8c7a"), false)
-				B.box(model, Vector3(0.04, 0.14, 0.04), Vector3(x + 0.3, 0.75, 0.28), Color("2b2b2b"), false)
-				for i in 3:
-					B.box(model, Vector3(0.4, 0.02, 0.01), Vector3(x, 1.2 + i * 0.06, 0.27), Color("2b2b2b"), false)
-			B.sign_text(model, "NIE RUSZAĆ. BHP", Vector3(-0.45, 1.05, 0.275), 0.09, Color("ece7da"))
-		&"still":
-			B.cylinder(model, 0.34, 0.12, Vector3(0, 0, 0.0), Color("2b2b2b"), false)
-			B.glow(model, Vector3(0.3, 0.05, 0.3), Vector3(0, 0.1, 0), Color("5a9dff"))
-			B.cylinder(model, 0.3, 0.6, Vector3(0, 0.18, 0), Color("aeb6bb"), false)
-			B.cylinder(model, 0.12, 0.25, Vector3(0, 0.78, 0), Color("c4662f"), false)
-			B.box(model, Vector3(0.05, 0.05, 0.75), Vector3(0, 0.98, 0.35), Color("c4662f"), false)
-			B.box(model, Vector3(0.05, 0.6, 0.05), Vector3(0, 0.42, 0.7), Color("c4662f"), false)
-			B.cylinder(model, 0.14, 0.42, Vector3(0, 0, 0.7), Color("cfe3dc"), false)
-		&"stove":
-			for x: float in [-0.3, 0.3]:
-				for z: float in [-0.2, 0.2]:
-					B.box(model, Vector3(0.06, 0.2, 0.06), Vector3(x, 0, z), Color("2b2b2b"), false)
-			B.box(model, Vector3(0.8, 0.6, 0.6), Vector3(0, 0.2, 0), Color("3a3a3c"), false)
-			B.box(model, Vector3(0.86, 0.05, 0.66), Vector3(0, 0.8, 0), Color("55565a"), false)
-			B.box(model, Vector3(0.36, 0.26, 0.03), Vector3(0, 0.35, 0.31), Color("55565a"), false)
-			B.glow(model, Vector3(0.26, 0.05, 0.02), Vector3(0, 0.4, 0.33), Color("ff7a2a"))
-			B.cylinder(model, 0.07, 1.8, Vector3(-0.25, 0.85, -0.15), Color("55565a"), false)
-			B.cylinder(model, 0.18, 0.05, Vector3(0.15, 0.85, 0.05), Color("2b2b2b"), false)
+	B.model(model, MODELS[gear], Vector3.ZERO)
+	if gear == &"stash":
+		B.sign_text(model, "NIE RUSZAĆ. BHP", Vector3(-0.45, 1.05, 0.275), 0.09, Color("ece7da"))

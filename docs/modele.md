@@ -10,8 +10,9 @@ Każdy model powstaje ze skryptu, a w repo leży też gotowy plik. Do grania, te
 | Klocki do budowania | `tools/models/kit.py` |
 | Części budynków i drobiazgi do wielu modeli | `tools/models/parts.py` |
 | Puszki, butelki i etykiety | `tools/models/goods.py` |
-| Złom | `tools/models/junk.py` |
 | Gałęzie, korony, źdźbła i kłosy | `tools/models/plants.py` |
+| Złom, opona i worek ze śmieciami | `tools/models/junk.py` |
+| Rama grządki | `tools/models/garden.py` |
 | Części postaci | `tools/models/people.py` |
 | Szkielet i animacje zwierząt | `tools/models/rig.py` i skrypt zwierzęcia |
 | Szkielet i animacje ludzi | `assets/animations/people.glb` |

@@ -50,9 +50,7 @@ func _ready() -> void:
 	_label.outline_size = 16
 	_label.visibility_range_end = 12.0
 	add_child(_label)
-	_tarp = B.group(self, "Tarp", Vector3.ZERO)
-	B.box(_tarp, Vector3(1.1, 1.25, 0.9), Vector3.ZERO, Color("3f6b8a"), false)
-	B.box(_tarp, Vector3(1.3, 0.05, 1.1), Vector3.ZERO, Color("35596f"), false)
+	_tarp = B.model(self, "props/still_tarp", Vector3.ZERO)
 
 
 func _place() -> Vector3:

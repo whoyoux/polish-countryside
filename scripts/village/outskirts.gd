@@ -25,12 +25,6 @@ const DEN := Vector3(-20, 0, 55)
 ## Tu nie rosna drzewa: srodek (x, z) i promien.
 const KEEP_CLEAR: Array[Vector3] = [Vector3(-20, 55, 6.5)]
 
-const WOOD := Color("7a5a3a")
-const OLD_WOOD := Color("8c7354")
-const RUST := Color("8a4b2c")
-const TARP := Color("3f6b8a")
-const DARK := Color("2b2b2b")
-
 
 static func build(village: Node3D) -> void:
 	_build_den(village)
@@ -107,28 +101,24 @@ static func build_meadow(village: Node3D, loot: Dictionary) -> void:
 static func _build_den(village: Node3D) -> void:
 	var den := B.group(village, "Den", DEN, 180.0)
 	marker(den, "Center", Vector3.ZERO, "den")
-	B.box(den, Vector3(6.2, 0.04, 4.7), Vector3.ZERO, Color("6b5a44"), false)
-	# Tyl i boki z desek o roznej wysokosci.
-	for i in 12:
-		B.box(den, Vector3(0.48, 2.2 + sin(i * 2.3) * 0.12, 0.07), Vector3(-2.75 + i * 0.5, 0, -2.25), WOOD if i % 3 else OLD_WOOD, false)
+	village._evening_light(B.model(den, "buildings/den", Vector3.ZERO))
 	B.solid(den, Vector3(6.2, 2.2, 0.15), Vector3(0, 0, -2.25))
 	for side: float in [-1.0, 1.0]:
-		for i in 9:
-			B.box(den, Vector3(0.07, 2.25 + cos(i * 1.7) * 0.1, 0.48), Vector3(side * 3.05, 0, -2.0 + i * 0.5), OLD_WOOD if (i + int(side)) % 3 else RUST, false)
 		B.solid(den, Vector3(0.15, 2.2, 4.6), Vector3(side * 3.05, 0, 0))
-		B.box(den, Vector3(0.14, 2.6, 0.14), Vector3(side * 2.95, 0, 2.25), WOOD)
-	# Dach: blacha falista i plandeka przywalona opona.
-	var roof := B.group(den, "Roof", Vector3(0, 2.42, 0))
-	roof.rotation_degrees.x = 5.0
-	B.box(roof, Vector3(6.7, 0.06, 5.2), Vector3.ZERO, RUST, false)
-	for i in 11:
-		B.box(roof, Vector3(0.12, 0.05, 5.2), Vector3(-3.0 + i * 0.6, 0.05, 0), Color("9a5a38"), false)
-	B.box(roof, Vector3(2.8, 0.05, 3.4), Vector3(1.4, 0.1, 0.5), TARP, false)
-	B.cylinder(roof, 0.38, 0.2, Vector3(1.6, 0.14, 0.4), DARK, false)
-	B.box(den, Vector3(2.3, 0.5, 0.06), Vector3(0, 2.3, 2.5), OLD_WOOD, false)
+		B.solid(den, Vector3(0.14, 2.6, 0.14), Vector3(side * 2.95, 0, 2.25))
 	B.sign_text(den, "MELINA", Vector3(0, 2.6, 2.54), 0.34, Color("ece7da"))
 	B.sign_text(den, "WSTĘP TYLKO DLA PREZESÓW", Vector3(0, 2.38, 2.54), 0.11, Color("ece7da"))
-	# Kregi na ognisko z pienkow przed wejsciem.
+	# Pienki wokol ogniska przed wejsciem.
+	var stools: Array[Transform3D] = []
 	for i in 3:
 		var angle := -0.9 + i * 0.9
-		B.cylinder(den, 0.24, 0.42, Vector3(sin(angle) * 1.9 - 1.2, 0, 4.4 + cos(angle) * 0.6), WOOD)
+		var at := Vector3(sin(angle) * 1.9 - 1.2, 0, 4.4 + cos(angle) * 0.6)
+		stools.append(Transform3D(Basis(Vector3.UP, i * 2.0), at))
+		var shape := CylinderShape3D.new()
+		shape.radius = 0.24
+		shape.height = 0.42
+		B.collider(den, shape, at + Vector3.UP * 0.21)
+	B.many_models(den, "props/log_stool", stools)
+	village._evening_light(B.model(den, "props/campfire", Vector3(-1.2, 0, 3.6)))
+	village.daylight.add_evening_light(den, Vector3(-1.2, 0.8, 3.6), Color("ff8f3f"), 1.6, 7.0, 1.2)
+	village.daylight.add_evening_light(den, Vector3(0, 2.0, 1.6), Color("ffc27a"), 1.0, 5.0, 0.0)

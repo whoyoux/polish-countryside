@@ -28,15 +28,9 @@ func _setup() -> void:
 
 func _ready() -> void:
 	super()
-	var rake := B.group(_npc, "Rake", Vector3(0.42, 0, 0.12))
-	B.box(rake, Vector3(0.04, 1.75, 0.04), Vector3.ZERO, Color("a88a5e"), false)
-	B.box(rake, Vector3(0.46, 0.05, 0.05), Vector3(0, 1.75, 0), Color("8a4b2c"), false)
-	for i in 6:
-		B.box(rake, Vector3(0.025, 0.14, 0.025), Vector3(-0.2 + i * 0.08, 1.78, 0), Color("8d959a"), false)
+	B.model(_npc, "props/garden_rake", Vector3(0.42, 0, 0.12))
 	for node: Node3D in life.in_village("pickle_spot"):
-		var jar := B.group(self, "Jar", Vector3.ZERO)
-		B.cylinder(jar, 0.12, 0.26, Vector3.ZERO, Color("8fa65a"), false)
-		B.cylinder(jar, 0.125, 0.05, Vector3.UP * 0.26, Color("b3282d"), false)
+		var jar := B.model(self, "props/pickle_jar", Vector3.ZERO)
 		jar.global_position = node.global_position
 		_nodes.append(node)
 		_models.append(jar)

@@ -76,3 +76,14 @@ def radiator(m, ribs=7, bevel=0.025):
     for y in (0.13, 0.49):
         m.rod((-long / 2, y, 0), (long / 2, y, 0), 0.032, "beige", sides=6)
     m.cylinder(0.05, 0.07, (long / 2 + 0.06, 0.49, 0), "black", sides=7, bevel=0, turn=(0, 0, 90))
+
+
+def tire(m, color="black", sides=10):
+    """Opona leżąca płasko, promień 0,42, wysokość 0,22."""
+    m.lathe([(0.21, 0.04), (0.35, 0), (0.42, 0.05), (0.42, 0.17), (0.35, 0.22), (0.21, 0.18), (0.21, 0.04)], (0, 0, 0), color, sides=sides, caps=False)
+
+
+def bag(m, size, pos, color="black", turn=0, sides=8, rings=5):
+    """Zawiązany worek ze śmieciami."""
+    m.ball(size, pos, color, sides=sides, rings=rings, turn=(0, turn, 0), wobble=0.05, square=0.25)
+    m.cylinder(0.035, 0.1, (pos[0] + 0.02, pos[1] + size[1] * 0.93, pos[2]), color, top=0.08, sides=5, bevel=0, turn=(6, turn, 8))
