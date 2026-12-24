@@ -28,17 +28,9 @@ func _ready() -> void:
 	_stop_z = East.PLATFORM.get_center().y
 	_model = B.group(self, "Train", Vector3(East.RAIL_X, 0, -AWAY))
 	for i in 3:
-		var car := B.group(_model, "Car", Vector3(0, 0, -8.8 + i * 8.8))
-		var paint := Color("2f5a8a") if i == 2 else Color("d9b23a")
-		B.box(car, Vector3(2.6, 0.5, 8.0), Vector3(0, 0.45, 0), Color("2b2b2f"), false)
-		B.box(car, Vector3(2.7, 1.1, 8.3), Vector3(0, 0.95, 0), paint, false)
-		B.box(car, Vector3(2.62, 0.8, 8.1), Vector3(0, 2.05, 0), Color("4a6470"), false)
-		B.box(car, Vector3(2.7, 0.55, 8.3), Vector3(0, 2.85, 0), Color("ece7da"), false)
-		B.box(car, Vector3(2.4, 0.2, 7.9), Vector3(0, 3.4, 0), Color("5b5e60"), false)
-		for z: float in [-2.2, 2.2]:
-			B.box(car, Vector3(2.74, 1.9, 1.1), Vector3(0, 0.95, z), Color("b3282d"), false)
-	for x: float in [-0.8, 0.8]:
-		B.glow(_model, Vector3(0.35, 0.3, 0.06), Vector3(x, 1.1, LENGTH / 2.0), Color("fff2b0"))
+		# Z tylu i z przodu kabina, a w srodku zwykly czlon.
+		B.model(_model, "vehicles/train_car" if i == 1 else "vehicles/train_cab", Vector3(0, 0, -8.8 + i * 8.8), 180.0 if i == 0 else 0.0)
+	B.sign_text(_model, "BŁOTNICA", Vector3(0, 3.12, 13.13), 0.2, Color("ffc83a"))
 	var body := AnimatableBody3D.new()
 	body.sync_to_physics = false
 	_solid = CollisionShape3D.new()

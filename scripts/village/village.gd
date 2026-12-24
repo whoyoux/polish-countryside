@@ -626,6 +626,7 @@ func _add_evening_lights() -> void:
 	daylight.add_evening_light(get_node("Station") as Node3D, Vector3(2.5, 3.6, 4.0), Color("5f97ff"), 1.4, 7.0, 1.6)
 	daylight.add_evening_light(get_node("Barn") as Node3D, Vector3(1.6, 3.3, 6.5), Color("ffd08a"), 1.4, 8.0, 1.0)
 	daylight.add_evening_light(get_node("Firehouse") as Node3D, Vector3(4.0, 3.2, 5.4), Color("ffd99a"), 1.4, 7.5, 1.2)
+	daylight.add_evening_light(get_node("Firehouse") as Node3D, Vector3(-0.5, 2.7, -0.4), Color("ffcf8f"), 2.2, 10.0, 0.0)
 	daylight.add_evening_light(get_node("StationHouse") as Node3D, Vector3(0, 2.4, 3.6), Color("ffe2ae"), 1.4, 8.0, 1.2)
 	daylight.add_evening_light(get_node("Church") as Node3D, Vector3(0, 3.6, 11.5), Color("ffdca0"), 1.6, 10.0, 0.0)
 

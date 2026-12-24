@@ -6,7 +6,7 @@ extends SceneTree
 const ROOT := "res://assets/models"
 const PALETTE := ROOT + "/palette.png"
 ## Najwięcej trójkątów na model w danym folderze.
-const LIMITS := {"characters": 4500, "buildings": 3000, "props": 800, "nature": 300}
+const LIMITS := {"characters": 4500, "buildings": 3000, "props": 800, "vehicles": 1300, "nature": 300}
 ## Zwierzęta mają własny szkielet, więc te animacje muszą być w ich plikach.
 const ANIMALS := {
 	"dog": ["Idle", "Walking_A", "Running_A", "Bark", "Bite", "Eat", "Scratch", "Dig", "Lie_Idle"],

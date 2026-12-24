@@ -146,4 +146,5 @@ Wzorem są postacie z paczki KayKit: model ma wyglądać jak zabawka z tego same
 | `characters` | 4500 |
 | `buildings` | 3000 |
 | `props` | 800, a puszki i butelki około 150 |
+| `vehicles` | 1300 |
 | `nature` | 300 |
