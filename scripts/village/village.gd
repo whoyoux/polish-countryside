@@ -10,6 +10,7 @@ extends Node3D
 ##   scrap_spot    miejsca na zlom; meta "house" to numer domu albo -1, gdy zlom jest niczyj
 ##   scrap_buyer   waga w skupie zlomu przy stodole
 ##   house_light   swiatlo w oknach domu, w kolejnosci HOUSES
+##   evening_light swiatla kosciola, stodoly i lamp, zgaszone az do pory dnia (E06-05)
 ##   cart_shop     wozek na sprzedaz w skupie zlomu
 ##   station_cell  srodek celi w izbie wytrzezwien
 ##   station_desk  miejsce przed biurkiem na komisariacie
@@ -417,17 +418,41 @@ func _build_bus_stop(pos: Vector3) -> void:
 
 func _build_church(pos: Vector3) -> void:
 	var church := B.group(self, "Church", pos)
-	B.box(church, Vector3(8, 6, 13), Vector3(0, 0, -0.5), WHITE)
-	var nave := B.group(church, "NaveRoof", Vector3(0, 6, -0.5), 90.0)
-	B.roof(nave, Vector3(13.6, 3.4, 9), Vector3.ZERO, Color("7a3b2c"))
-	B.box(church, Vector3(4, 10, 4), Vector3(0, 0, 7), WHITE)
-	B.spire(church, 3.1, 6, Vector3(0, 10, 7), Color("4f6f63"))
-	B.box(church, Vector3(0.14, 1.6, 0.14), Vector3(0, 15.8, 7), Color("d8b24a"), false)
-	B.box(church, Vector3(0.9, 0.14, 0.14), Vector3(0, 16.7, 7), Color("d8b24a"), false)
-	B.box(church, Vector3(1.7, 2.8, 0.1), Vector3(0, 0, 9.03), WOOD, false)
-	for z: float in [-5.0, -1.5, 2.0]:
-		for x: float in [-4.02, 4.02]:
-			B.box(church, Vector3(0.1, 2.6, 1.1), Vector3(x, 2, z), GLASS, false)
+	var model := B.model(church, "buildings/church", Vector3.ZERO)
+	B.tint(model, "Roof", Color("8c4a36"))
+	_evening_light(model)
+	B.solid(church, Vector3(8, 6, 13), Vector3(0, 0, -0.5))
+	B.solid(church, Vector3(4, 10, 4), Vector3(0, 0, 7))
+	B.model(church, "props/mission_cross", Vector3(-5.6, 0, 8.2), 12.0)
+	B.solid(church, Vector3(0.5, 3.0, 0.5), Vector3(-5.6, 0, 8.2))
+	_build_notice_board(church, Vector3(5.0, 0, 8.4))
+	# Murek od strony wsi. Przejscie jest szerokie, bo w nim stoi ksiadz i slupek zaslanialby go graczom.
+	for side: float in [-1.0, 1.0]:
+		_fence_line(church, "church", Vector3(side * 4.8, 0, 13), Vector3(side * 9.9, 0, 13))
+		_fence_line(church, "church", Vector3(side * 9.9, 0, 13), Vector3(side * 9.9, 0, 9))
+		B.solid(church, Vector3(5.1, 0.74, 0.5), Vector3(side * 7.35, 0, 13))
+		B.solid(church, Vector3(0.5, 0.74, 4.0), Vector3(side * 9.9, 0, 11))
+		for corner: Vector3 in [Vector3(side * 4.6, 0, 13), Vector3(side * 9.9, 0, 13)]:
+			B.model(church, "props/church_post", corner)
+			B.solid(church, Vector3(0.6, 1.8, 0.6), corner)
+
+
+func _build_notice_board(parent: Node3D, pos: Vector3) -> void:
+	var board := B.model(parent, "props/notice_board", pos, -14.0)
+	B.solid(board, Vector3(2.0, 2.1, 0.16), Vector3.ZERO)
+	B.sign_text(board, "OGŁOSZENIA PARAFIALNE", Vector3(0, 1.99, 0.075), 0.17, WHITE)
+	var y := 1.67
+	for line: String in ["Dach: zebrano", "37,50 zł.", "Kto wziął tacę,", "niech odda."]:
+		B.sign_text(board, line, Vector3(-0.4, y, 0.07), 0.145, Color("2b2b2b"))
+		y -= 0.17
+
+
+## Swiatla modelu (czesci Light*), ktore maja sie palic dopiero wieczorem. Domy maja osobna grupe,
+## bo tam swiatlo znaczy, ze wlasciciel pilnuje.
+func _evening_light(model: Node3D) -> void:
+	for node: Node in model.find_children("Light*", "MeshInstance3D", true, false):
+		node.add_to_group("evening_light")
+		(node as Node3D).visible = false
 
 
 func _build_barn(pos: Vector3) -> void:
@@ -529,10 +554,8 @@ func _fence(parent: Node3D, from: Vector2, to: Vector2) -> void:
 
 func _build_shrine(pos: Vector3) -> void:
 	var shrine := B.group(self, "Shrine", pos, 180.0)
-	B.box(shrine, Vector3(1.1, 1.0, 1.1), Vector3.ZERO, CONCRETE)
-	B.box(shrine, Vector3(0.8, 1.3, 0.8), Vector3(0, 1, 0), WHITE)
-	B.box(shrine, Vector3(0.45, 0.8, 0.06), Vector3(0, 1.25, 0.4), Color("4f86b8"), false)
-	B.spire(shrine, 0.75, 0.7, Vector3(0, 2.3, 0), Color("7a3b2c"))
+	B.model(shrine, "props/shrine", Vector3.ZERO)
+	B.solid(shrine, Vector3(1.1, 2.3, 1.1), Vector3.ZERO)
 
 
 func _build_power_line() -> void:

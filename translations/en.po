@@ -3216,3 +3216,18 @@ msgstr "It costs %s. Have one before night falls, or you'll wake up sober."
 
 msgid "Sklep: %d m"
 msgstr "Shop: %d m"
+
+msgid "OGŁOSZENIA PARAFIALNE"
+msgstr "PARISH NOTICES"
+
+msgid "Dach: zebrano"
+msgstr "Roof fund:"
+
+msgid "37,50 zł."
+msgstr "37.50 zł so far."
+
+msgid "Kto wziął tacę,"
+msgstr "Whoever took the"
+
+msgid "niech odda."
+msgstr "plate: return it."

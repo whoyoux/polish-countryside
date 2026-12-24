@@ -77,6 +77,7 @@ Gotowe części są w `parts.py`, a wzorem są `buildings/shop.py` (z wnętrzem)
 - **Kolizje:** otwory w modelu muszą pasować do brył w `village.gd`, bo model ich nie zmienia.
 - **Kolor z gry:** części `Walls` i `Roof` zbuduj z koloru `tint`, a gra pomaluje je przez `B.tint(model, "Walls", kolor)`. Dzięki temu jeden model daje domy w różnych kolorach.
 - **Domy** wybiera tabela `HOUSES` w `village.gd`: miejsce, kolor ścian i dachu, model i płot. Nowy dom musi mieć 9 na 8 metrów, drzwi na środku frontu i część `LightWindows`.
+- **Światła na wieczór:** części `Light*` przekaż do `_evening_light(model)` w `village.gd`. Trafią do grupy `evening_light` i zgasną, aż zapali je pora dnia. Wyjątkiem są okna domów (`house_light`), bo tam światło znaczy, że właściciel pilnuje.
 - **Wnętrze** to osobny model (`shop_inside`), a meble i sprzęty to osobne pliki w `props`. Każdy ma wtedy własny limit trójkątów.
 - **Prętom, których końce chowają się w czymś innym, daj `caps=False`.** Cienki pręt ma wtedy o jedną trzecią trójkątów mniej.
 

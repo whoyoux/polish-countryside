@@ -173,12 +173,12 @@ def crate(m, pos, color, bottles=0, turn=0.0, missing=()):
 # --- dachy ---
 
 
-def roof_side(m, width, length, kind, color="tint"):
+def roof_side(m, width, length, kind, color="tint", coarse=1.0):
     """Jedna połać. Zaczyna się w kalenicy i idzie w +Z. `kind`: "sheet" to blacha, "eternit" falisty azbest,
-    "tile" dachówka, "shingle" gonty."""
+    "tile" dachówka, "shingle" gonty. `coarse` powyżej 1 daje większe fale i mniej trójkątów, na duże dachy."""
     if kind in ("eternit", "tile"):
         rows = 3 if kind == "tile" else 1
-        waves = round(width / (0.7 if kind == "tile" else 0.44))
+        waves = round(width / ((0.7 if kind == "tile" else 0.44) * coarse))
         step = width / waves / 2
         deep = 0.1 if kind == "tile" else 0.07
         top = [(-width / 2 + i * step, deep if i % 2 else 0.0) for i in range(waves * 2 + 1)]
@@ -199,7 +199,7 @@ def roof_side(m, width, length, kind, color="tint"):
             m.box((0.05, 0.05, length), (-width / 2 + 0.03 + i * (width - 0.06) / ribs, 0.02, length / 2), color, bevel=0)
 
 
-def gable_roof(m, width, depth, height, pos, kind="tile", over=(0.4, 0.5), trim="white", part="Roof"):
+def gable_roof(m, width, depth, height, pos, kind="tile", over=(0.4, 0.5), trim="white", part="Roof", coarse=1.0):
     """Dach dwuspadowy z kalenicą wzdłuż X. `pos` to środek podstawy, `width` i `depth` to wymiary ścian,
     a `over` okap z boku i z przodu. Połacie trafiają do części `part`, którą gra maluje na swój kolor."""
     x, y, z = pos
@@ -210,7 +210,7 @@ def gable_roof(m, width, depth, height, pos, kind="tile", over=(0.4, 0.5), trim=
     for turn in (0, 180):
         with m.at((x, y + height + 0.06, z), (0, turn, 0)), m.at((0, 0, 0), (math.degrees(slope), 0, 0)):
             m.part = part
-            roof_side(m, wide, length, kind)
+            roof_side(m, wide, length, kind, coarse=coarse)
             m.part = before
             # Deski na krawędziach dachu.
             for side in (-1, 1):
