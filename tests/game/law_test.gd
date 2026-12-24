@@ -154,11 +154,11 @@ func _test_window() -> void:
 	await expect("kto odejdzie, ten puszcza", func(): return station.pulled == 0 and _zul(a).is_jailed(), 2.0)
 	check(Station.pull_chance(1) <= 0.1 and Station.pull_chance(3) < 0.2, "szansa jest bardzo mala")
 	await ask("b", "stand", [under, window])
-	await ask("b", "ask_life", [{ "a": "window", "o": a }])
+	await ask("b", "ask_life", [{ "a": "cell_window", "o": a }])
 	await wait(0.2)
 	check(station.pulled == 0, "druga proba dopiero po chwili")
 	station._pull_rest = 0.0
-	await ask("b", "ask_life", [{ "a": "window", "o": a }])
+	await ask("b", "ask_life", [{ "a": "cell_window", "o": a }])
 	await expect("a potem znowu mozna", func(): return station.pulled == a, 2.0)
 	station._pulled_out()
 	await expect("wyciagniety laduje pod oknem", func(): return not _zul(a).is_jailed() and main.world.player_of(a).global_position.distance_to(under) < 1.5, 2.0)
@@ -169,7 +169,7 @@ func _test_window() -> void:
 	station._pull_rest = 0.0
 	await expect("wraca do celi", func(): return _in_cell(a), 2.0)
 	await ask("b", "stand", [under, window])
-	await ask("b", "ask_life", [{ "a": "window", "o": a }])
+	await ask("b", "ask_life", [{ "a": "cell_window", "o": a }])
 	await expect("ciagna znowu", func(): return station.pulled == a, 2.0)
 	officer._walker.position = Vector3(under.x + 3.0, 0, under.z)
 	officer._walker.yaw = -PI / 2.0

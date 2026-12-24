@@ -5,8 +5,8 @@ extends LifeModule
 ## Dzielnicowy korzysta u gospodarza z dwoch funkcji: warn(gracz, powod) i lock_up(gracz).
 ## Jest tez okienko celi: kumple moga przez nie wyciagnac zamknietego, ale rzadko sie to udaje, a zgrzyt kraty
 ## czesto sciaga dzielnicowego. Gdy on to zobaczy, do izby ida wszyscy, ktorzy ciagneli.
-## Wiadomosci: prosby "bail" (wykup gracza "o") i "window" (ciagnij gracza "o"), stan "window" (kogo "o", kto "h",
-## ile jeszcze "t") i "window_creak". Reszta idzie w stanie gracza (ZulState).
+## Wiadomosci: prosby "bail" (wykup gracza "o") i "cell_window" (ciagnij gracza "o"), stan "cell_window" (kogo "o", kto "h",
+## ile jeszcze "t") i "cell_window_creak". Reszta idzie w stanie gracza (ZulState).
 
 const Data := preload("res://scripts/npc/npc_data.gd")
 
@@ -143,13 +143,13 @@ func candidates() -> Array[Dictionary]:
 		var zul := life.zul_of(player.peer_id)
 		if not player.is_local and zul != null and zul.is_jailed():
 			var found: Array[Dictionary] = [{ "type": "bail", "peer": player.peer_id, "point": _desk.global_transform * Vector3(0, 0.9, -0.8), "reach": Life.TALK_REACH, "size": 0.7 }]
-			found.append({ "type": "window", "peer": pulled if pulled != 0 else player.peer_id, "point": _cell.global_transform * WINDOW, "reach": Life.TALK_REACH, "size": 0.6 })
+			found.append({ "type": "cell_window", "peer": pulled if pulled != 0 else player.peer_id, "point": _cell.global_transform * WINDOW, "reach": Life.TALK_REACH, "size": 0.6 })
 			return found
 	return []
 
 
 func hint_for(target: Dictionary) -> String:
-	if target.type == "window":
+	if target.type == "cell_window":
 		if pullers.has(Net.local_id()):
 			return tr("Ciągniesz! Nie odchodź (%d s)") % ceili(_pull_left)
 		if pulled != 0:
@@ -163,7 +163,7 @@ func use_target(target: Dictionary) -> void:
 
 
 func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bool:
-	if String(message.a) == "window":
+	if String(message.a) == "cell_window":
 		_pull(peer, player, zul, int(message.get("o", 0)))
 		return true
 	if String(message.a) != "bail":
@@ -234,7 +234,7 @@ func _tick_window(delta: float) -> void:
 	_creak_in -= delta
 	if _creak_in <= 0.0:
 		_creak_in = CREAK_SECONDS
-		life.broadcast({ "a": "window_creak" })
+		life.broadcast({ "a": "cell_window_creak" })
 	_pull_left -= delta
 	if _pull_left > 0.0:
 		return
@@ -280,7 +280,7 @@ func _send_window() -> void:
 
 
 func _window_message() -> Dictionary:
-	return { "a": "window", "o": pulled, "h": pullers.duplicate(), "t": _pull_left }
+	return { "a": "cell_window", "o": pulled, "h": pullers.duplicate(), "t": _pull_left }
 
 
 func sync_messages() -> Array[Dictionary]:
@@ -289,12 +289,12 @@ func sync_messages() -> Array[Dictionary]:
 
 func apply(message: Dictionary) -> void:
 	match String(message.a):
-		"window":
+		"cell_window":
 			var helpers: Array = message.h
 			pulled = int(message.o)
 			pullers.assign(helpers.duplicate())
 			_pull_left = float(message.t)
-		"window_creak":
+		"cell_window_creak":
 			var at := _cell.global_transform * WINDOW
 			GameSound.play(GameSound.Kind.CLATTER, self, at, 7.0, 0.5)
 			Effects.burst(Effects.Kind.DUST, self, at, 0.6)
