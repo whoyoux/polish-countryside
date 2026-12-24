@@ -12,14 +12,15 @@ extends Node
 ##   --settings-path=plik osobny plik ustawien (zeby testy nie ruszaly ustawien gracza),
 ##   --lang=pl|en         wymusza jezyk,
 ##   --shot=plik.png      po --shot-delay sekundach (domyslnie 3) zapisuje zrzut ekranu i konczy,
-##   --menu-screen=settings|credits|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
+##   --menu-screen=settings|credits|records|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --day-event=promo|strike|inspection|blackout|harvest|rain|birthday  gospodarz zaczyna od tego zdarzenia dnia,
 ##   --hour=8..22         godzina w grze, do zrzutow,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --show-chronicle=day (albo game), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
 ##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|shift|tractor|chores|crew|trade|season|outskirts|intro|slapstick|gestures|traffic   testy z tests/game, uruchamia je tools/check.sh.
 
+const ChronicleRules := preload("res://scripts/gameplay/chronicle_rules.gd")
 const TESTS := "res://tests/game/%s_test.gd"
 
 var menu: MainMenu
@@ -104,6 +105,8 @@ func _run_args() -> void:
 			menu.show_credits()
 		"wardrobe":
 			menu._show(MainMenu.Screen.WARDROBE)
+		"records":
+			menu.show_records()
 		"browser":
 			menu._show(MainMenu.Screen.BROWSER)
 			menu._on_lobby_list([{ "id": 1, "name": "Zenek", "members": 2, "max": 4 }, { "id": 2, "name": "Ekipa spod sklepu", "members": 4, "max": 4 }])
@@ -313,6 +316,8 @@ func _show_states() -> void:
 		life.effects.show_all()
 	if args.has("show-scratch"):
 		zul.scratch_card = preload("res://scripts/gameplay/scratch_card.gd").make(StringName(args["show-scratch"]), life.day)
+	if args.has("show-chronicle"):
+		front_page.show_chronicle(ChronicleRules.example(), 7, args["show-chronicle"] == "game")
 	if args.has("show-jail"):
 		life.station.lock_up(Net.local_id())
 	if args.has("show-over"):

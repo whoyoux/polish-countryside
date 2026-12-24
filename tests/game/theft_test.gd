@@ -144,6 +144,7 @@ func _test_asleep() -> void:
 	await wait(0.3)
 	await ask("a", "tap", ["interact"])
 	await expect("nieprzytomny traci puszki od razu", func(): return _cans("a") == 3 and _cans("b") == 7, 1.0)
+	check(_zul("a").deeds.get("from:b", 0) >= 3 and _zul("b").deeds.get("robbed", 0) >= 3, "a kronika wie, kto komu zabral")
 	check(await ask("b", "warnings") == warnings, "i bez ostrzezenia")
 	await _same_cans("po okradzeniu nieprzytomnego")
 	await expect("po pobudce nie ginie mu juz nic wiecej", func(): return not _zul("b").is_passed_out(), 6.0)

@@ -260,6 +260,7 @@ func _talk(peer: int, zul: ZulState, id: StringName) -> void:
 				hen_holder = 0
 				_send_hen()
 			send_quest(id)
+			zul.note_deed("jobs")
 			life.broadcast({ "a": "q_paid", "q": id, "o": peer })
 	var npc: Npc = _npcs[Data.QUESTS[id]["giver"]]
 	life.tell(peer, { "a": "line", "w": npc.display_name, "t": npc.say(topic) })

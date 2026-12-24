@@ -59,6 +59,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/odd_jobs.gd` | Fuchy przy tablicy sołtysa: płot, łąka i gnój, wspólna robota, jakość z paska i podział zapłaty |
 | `scripts/gameplay/scratch_card.gd`, `scratching.gd` | Zdrapki u Magdy: szanse, cena i wypłata bez sieci (`scratch_card.gd`) oraz zakup przez sieć i kartonik w rękach kumpla (`Scratching`, `LifeModule`) |
 | `scripts/ui/scratch_menu.gd`, `parts/scratch_foil.gd` | Ekran zdrapki, otwiera się sam, gdy gracz ma niezdrapaną (`ScratchMenu`), i srebrna farba schodząca pod kursorem (`ScratchFoil`) |
+| `scripts/gameplay/chronicle_rules.gd`, `chronicle.gd` | Kronika wsi: tytuły za uczynki (`chronicle_rules.gd`) i rozsyłanie ich przez gospodarza (`Chronicle`, `LifeModule`). Stronę w gazetce rysują `parts/chronicle_page.gd` i `parts/chronicle_table.gd` w `scripts/ui/` |
+| `scripts/gameplay/records.gd` | Rekordy na tym komputerze (`user://records.cfg`, a przy `--settings-path` plik obok tych ustawień). Ekran w menu to `scripts/ui/records_panel.gd` |
 | `scripts/village/event_scene.gd`, `rain.gd` | Jak zdarzenie dnia wygląda we wsi. Na koniec dnia `EventScene` sama wszystko cofa |
 | `scripts/npc/inspector.gd` | Inspektor z gminy, chodzi tylko w dniu kontroli i woła dzielnicowego |
 | `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |
@@ -83,6 +85,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Kradzież, którą ktoś może zobaczyć:** u gospodarza `life.residents.saw_crime(peer)`. Resztę (opinia, donos, dzielnicowy) robi `Residents`.
 - **Chodząca postać:** jej kolizje muszą być pominięte przy budowie dróg (`nav.build` w `Life._host_tick`), inaczej zablokuje miejsce, w którym stała na początku.
 - **Kryjówka przed dzielnicowym:** `_cover()` w `village.gd` z rozmiarem. Kto kucnie w środku albo za nią, tego nie widać z daleka, o ile kryjówka jest wyższa niż oczy kucającego (0,95 m). Krzaki dopisuje się w `BUSHES`.
+- **Uczynek do kroniki:** u gospodarza `zul.note_deed("nazwa")`, a tytuł za niego to wpis w `TITLES` w `chronicle_rules.gd`.
 - **Ekran albo tabliczka w grze:** części z `scripts/ui/parts/` i `UiKit` (`sheet`, `badge`, `head`, `keycap`), bez własnych kolorów i czcionek. Nowy towar potrzebuje rysunku w `product_art.gd`.
 - **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.
 - **Klawisz:** akcja w `project.godot`, w sekcji `[input]`, i wpis w `Keybinds.ACTIONS`.

@@ -69,6 +69,6 @@ Zrzut robi sama gra. Porównaj go z makietą:
   --no-steam --lang=pl --settings-path=/tmp/zrzut.cfg --menu-screen=settings --shot=/tmp/ustawienia.png
 ```
 
-Wszystkie części naraz pokazuje `--menu-screen=parts`. Ekrany gry: `--open-shop`, `--open-pause`, `--open-jobs`, `--take-quests`, `--show-theft`, `--show-duel`, `--show-night=0..2`, `--show-blackout`, `--show-over`, `--show-law`, `--show-jail`, `--show-scratch=flask`, a `--stuff` wkłada coś do kieszeni. Zdarzenie dnia wybiera `--day-event=promo|strike|inspection|blackout|harvest|rain|birthday`, na pierwszej stronie razem z `--show-night`. Działają razem z `--host --autostart=1` i są opisane na górze `scripts/core/main.gd`. Nowy ekran dostaje swój parametr.
+Wszystkie części naraz pokazuje `--menu-screen=parts`, a rekordy `--menu-screen=records`. Ekrany gry: `--open-shop`, `--open-pause`, `--open-jobs`, `--take-quests`, `--show-theft`, `--show-duel`, `--show-night=0..2`, `--show-blackout`, `--show-over`, `--show-law`, `--show-jail`, `--show-scratch=flask`, `--show-chronicle=day` (albo `game`), a `--stuff` wkłada coś do kieszeni. Zdarzenie dnia wybiera `--day-event=promo|strike|inspection|blackout|harvest|rain|birthday`, na pierwszej stronie razem z `--show-night`. Działają razem z `--host --autostart=1` i są opisane na górze `scripts/core/main.gd`. Nowy ekran dostaje swój parametr.
 
 Zrzuty zrób po polsku i po angielsku, w 1280×720 i w szerokim oknie (`--resolution 1720x720`), a przy ekranach gry także z ustawieniem „Rozmiar interfejsu” na najmniejszym.

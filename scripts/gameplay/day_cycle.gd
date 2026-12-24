@@ -93,6 +93,7 @@ func host_night() -> void:
 	for peer: int in halves:
 		life.send_zul(peer)
 	life.broadcast({ "a": "night", "d": life.day + 1, "h": halves })
+	life.chronicle.host_morning()
 
 
 func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bool:

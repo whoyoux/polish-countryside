@@ -3797,3 +3797,178 @@ msgstr "Village head's job"
 
 msgid "Zrobione: %d z %d"
 msgstr "Done: %d of %d"
+
+# --- Kronika i rekordy
+msgid "Kronika wsi"
+msgstr "Village chronicle"
+
+msgid "Kronika całej gry"
+msgstr "Chronicle of the whole game"
+
+msgid "wszystko prawda, Burek świadkiem"
+msgstr "all true, Burek is our witness"
+
+msgid "dzień %d"
+msgstr "day %d"
+
+msgid "po %d dniach"
+msgstr "after %d days"
+
+msgid "Dalej"
+msgstr "Next"
+
+msgid "Puszki"
+msgstr "Cans"
+
+msgid "Kolejki"
+msgstr "Drinks"
+
+msgid "Rowy"
+msgstr "Ditches"
+
+msgid "Cudze"
+msgstr "Stolen"
+
+msgid "Czyje puszki: %s"
+msgstr "Whose cans: %s"
+
+msgid "Król Kaucji"
+msgstr "Deposit King"
+
+msgid "zebrane puszki: %d"
+msgstr "cans collected: %d"
+
+msgid "Suche Gardło"
+msgstr "Dry Throat"
+
+msgid "wypite kolejki: %d"
+msgstr "drinks downed: %d"
+
+msgid "Postrach Rowów"
+msgstr "Terror of the Ditches"
+
+msgid "zaliczone rowy: %d"
+msgstr "ditches visited: %d"
+
+msgid "Lepkie Ręce"
+msgstr "Sticky Fingers"
+
+msgid "cudze puszki: %d"
+msgstr "stolen cans: %d"
+
+msgid "Gość Izby"
+msgstr "Guest of the Cell"
+
+msgid "noclegi na koszt gminy: %d"
+msgstr "stays paid for by the council: %d"
+
+msgid "Sponsor Komendy"
+msgstr "Police Sponsor"
+
+msgid "mandaty: %s"
+msgstr "fines: %s"
+
+msgid "Magnat Złomu"
+msgstr "Scrap Tycoon"
+
+msgid "utarg na złomie: %s"
+msgstr "made on scrap: %s"
+
+msgid "Złota Rączka"
+msgstr "Handy Hands"
+
+msgid "zrobione fuchy: %d"
+msgstr "odd jobs done: %d"
+
+msgid "Dobro Wspólne"
+msgstr "Public Property"
+
+msgid "puszki oddane bez walki: %d"
+msgstr "cans given up without a fight: %d"
+
+msgid "Złote Serce"
+msgstr "Heart of Gold"
+
+msgid "połówki dla kumpli: %d"
+msgstr "half bottles for friends: %d"
+
+msgid "Noga Sezonu"
+msgstr "Boot of the Season"
+
+msgid "celne kopniaki: %d"
+msgstr "kicks on target: %d"
+
+msgid "Dziecko Szczęścia"
+msgstr "Child of Fortune"
+
+msgid "zdrapane zdrapki: %d"
+msgstr "cards scratched: %d"
+
+msgid "Czarna Owca"
+msgstr "Black Sheep"
+
+msgid "wytrzeźwienia na dobre: %d"
+msgstr "times sobered up for good: %d"
+
+msgid "Cień Sklepu"
+msgstr "Shadow of the Shop"
+
+msgid "obecność niepotwierdzona"
+msgstr "presence unconfirmed"
+
+msgid "Świadek Zdarzeń"
+msgstr "Key Witness"
+
+msgid "wie wszystko, nie powie nic"
+msgstr "knows everything, says nothing"
+
+msgid "Cisza przed Burzą"
+msgstr "Calm before the Storm"
+
+msgid "jutro na pewno coś zrobi"
+msgstr "will surely do something tomorrow"
+
+msgid "Wolny Słuchacz"
+msgstr "Casual Listener"
+
+msgid "zawsze obok, zawsze kiwa głową"
+msgstr "always around, always nodding"
+
+msgid "Rekordy"
+msgstr "Records"
+
+msgid "Rekordy wsi"
+msgstr "Village records"
+
+msgid "Zapisane na tym komputerze."
+msgstr "Saved on this computer."
+
+msgid "Jednego dnia"
+msgstr "In a single day"
+
+msgid "Najwięcej puszek"
+msgstr "Most cans"
+
+msgid "Najwięcej kolejek"
+msgstr "Most drinks"
+
+msgid "Najwięcej rowów"
+msgstr "Most ditches"
+
+msgid "Najwięcej cudzych puszek"
+msgstr "Most stolen cans"
+
+msgid "Najwięcej fuch"
+msgstr "Most odd jobs"
+
+msgid "Najlepszy utarg na złomie"
+msgstr "Best scrap earnings"
+
+msgid "Najdłuższa gra"
+msgstr "Longest game"
+
+msgid "Ostatnia gra"
+msgstr "Last game"
+
+msgid "Jeszcze nikt niczego nie dokonał. Zagraj choć jeden dzień, a kronikarz weźmie się do roboty."
+msgstr "Nobody has achieved anything yet. Play at least one day and the chronicler will get to work."

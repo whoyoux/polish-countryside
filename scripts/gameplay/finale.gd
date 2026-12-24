@@ -133,7 +133,9 @@ func apply(message: Dictionary) -> void:
 
 ## Dopiero gdy zniknie gazetka z nowym dniem.
 func _announce(whose: Owner) -> void:
-	await get_tree().create_timer(6.0, false).timeout
+	await get_tree().create_timer(1.0, false).timeout
+	while FrontPage.is_morning:
+		await get_tree().create_timer(0.2, false).timeout
 	match whose:
 		Owner.CREW:
 			life.subtitle.emit("", "Ekipa oddała więcej puszek niż Mietek. Ławka pod sklepem jest wasza, kac na niej mija.")

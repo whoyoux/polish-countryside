@@ -1,5 +1,5 @@
 extends "res://tests/game/living_test.gd"
-## Grzyby, zeszyt u Magdy, walka o lawke i wybory po siedmiu dniach, na dwoch kopiach gry.
+## Grzyby, zeszyt u Magdy, walka o lawke, kronika i wybory po siedmiu dniach, na dwoch kopiach gry.
 ## Uruchamia go tools/check.sh.
 
 
@@ -98,10 +98,33 @@ func _test_election() -> void:
 	check(total == Finale.VOTERS.size() + 2, "glosuje cala wies i Burek")
 	check(by_name["a"].votes >= 2 and by_name[life.rival.npc_body().display_name].votes >= 3, "przyjaciele glosuja na swojego, reszta na najlepszego zbieracza")
 	life.day = 7
+	_zul().deeds = {}
+	_zul().note_deed("cans", 30)
+	life.chronicle.host_stolen(1, a, 5)
 	life.day_cycle.host_night()
 	check(_zul().stats.is_empty() and life.day == 8, "po wyborach liczy sie od nowa")
+	check(_zul().deeds.is_empty() and _zul().game_deeds.cans >= 30, "kronika nowego dnia jest pusta, a calej gry nie")
+	await _test_chronicle()
 	await expect("wyniki sa na ekranie", func(): return main.finale_page.is_shown(), 8.0)
 	check(await ask("a", "sees_results") == true, "u goscia tez")
+
+
+## Po siodmym dniu na drugiej stronie gazetki jest cala gra, u wszystkich taka sama.
+func _test_chronicle() -> void:
+	await expect("po gazetce jest kronika", func(): return do_chronicle_page() != "", 8.0)
+	var page := do_chronicle_page()
+	var rows := _life().chronicle.game_rows
+	check(rows.size() == 2 and rows[0].t != rows[1].t, "kazdy ma swoj tytul")
+	check(page.contains("Kronika całej gry") and page.contains("Król Kaucji") and page.contains("Lepkie Ręce") and page.contains("Czyje puszki: a (5)"), "z tytulami i lupem")
+	check(not main.finale_page.is_shown(), "wyniki wyborow czekaja, az sie ja przeczyta")
+	var theirs: String = await ask("a", "read_chronicle")
+	check(theirs == page, "gosc czyta to samo%s" % ("" if theirs == page else ": %s zamiast %s" % [theirs, page]))
+	var saved: Array = await ask("a", "saved_records")
+	check(saved[0].get("cans", {}).get("v", 0) == 30 and saved[1] == rows, "i ma to w rekordach na swoim komputerze")
+	await wait(0.7)
+	await do_tap("interact")
+	await ask("a", "tap", ["interact"])
+	await expect("klawisz zamyka strone", func(): return do_chronicle_page() == "", 1.0)
 
 
 # --- Zlecenia -------------------------------------------------------------------
@@ -120,3 +143,27 @@ func do_sees_son() -> bool:
 
 func do_sees_results() -> bool:
 	return await until(func(): return main.finale_page.is_shown(), 3.0)
+
+
+## Wszystkie napisy ze strony kroniki albo pusto, gdy jej nie widac.
+func do_chronicle_page() -> String:
+	var page: Control = main.front_page._chronicle
+	if not page.visible:
+		return ""
+	var texts := PackedStringArray()
+	for text: Label in page.find_children("*", "Label", true, false):
+		texts.append(text.text)
+	return "\n".join(texts)
+
+
+## U goscia strona odwraca sie chwile pozniej.
+func do_read_chronicle() -> String:
+	await until(func(): return do_chronicle_page() != "", 2.0)
+	return do_chronicle_page()
+
+
+## Z pliku: rekordy jednego dnia i wpisy z ostatniej gry.
+func do_saved_records() -> Array:
+	var records := Chronicle.Records.new()
+	records.read(Chronicle.Records.default_path())
+	return [records.best, records.last.get("r", [])]

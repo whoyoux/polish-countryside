@@ -204,7 +204,11 @@ func _take(thief: int, victim: int, result: Grab.Result, guard: float, cart: boo
 			count = life.rival.steal_from(life.zul_of(victim), LOOT)
 		else:
 			count = life.zul_of(thief).steal_from(life.zul_of(victim), LOOT)
+		if not cart:
+			life.zul_of(victim).note_deed("robbed", count)
 		if thief != MIETEK:
+			if count > 0 and not cart:
+				life.chronicle.host_stolen(thief, victim, count)
 			life.send_zul(thief)
 			if count > 0:
 				life.residents.saw_crime(thief)

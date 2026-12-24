@@ -94,6 +94,9 @@ var debt_due := 0
 var stats := {}
 ## Kupiona i jeszcze niezdrapana zdrapka (ScratchCard.draw()) albo pusto.
 var scratch_card := {}
+## Do kroniki (ChronicleRules): co zrobił dzisiaj i od początku gry. Zostają też po „Zacznij od nowa”.
+var deeds := {}
+var game_deeds := {}
 
 
 func reset() -> void:
@@ -175,6 +178,7 @@ func warn() -> bool:
 
 func lock_up() -> void:
 	jail_left = JAIL_SECONDS
+	note_deed("jail")
 	warnings = 0
 	blackout_left = 0.0
 	changed.emit()
@@ -258,12 +262,20 @@ func tick(delta: float, sobering := 1.0) -> void:
 	vow_left = maxf(vow_left - delta, 0.0)
 	if is_out():
 		vow_pay = 0
+		note_deed("sober")
 		went_sober.emit()
 		changed.emit()
 
 
 ## Zwraca false, gdy reklamówka jest pełna albo gracz nie może nic robić.
 func collect(kind: StringName) -> bool:
+	if not _bag(kind):
+		return false
+	note_deed("cans")
+	return true
+
+
+func _bag(kind: StringName) -> bool:
 	if not can_act() or not Catalog.EMPTIES.has(kind) or empties_count() >= bag_capacity():
 		return false
 	empties[kind] = empties.get(kind, 0) + 1
@@ -333,6 +345,13 @@ func sell_empties() -> int:
 
 func _count(what: String, by: int) -> void:
 	stats[what] = int(stats.get(what, 0)) + by
+
+
+## Uczynek do kroniki.
+func note_deed(what: String, by := 1) -> void:
+	if by > 0:
+		deeds[what] = int(deeds.get(what, 0)) + by
+		game_deeds[what] = int(game_deeds.get(what, 0)) + by
 
 
 ## Darmowy posiłek.
@@ -409,12 +428,14 @@ func consume(product: StringName) -> bool:
 		sober_seconds = 0.0
 	if info["promile"] > 0.0:
 		vow_pay = 0
+		note_deed("drinks")
 	hunger = maxf(hunger - info["food"], 0.0)
 	if info["empty"] != &"":
-		collect(info["empty"])
+		_bag(info["empty"])
 	if promile >= BLACKOUT_PROMILE:
 		blackout_left = BLACKOUT_SECONDS
 		robbed = false
+		note_deed("ditch")
 		passed_out.emit()
 	changed.emit()
 	return true
@@ -429,6 +450,7 @@ func sleep_through_night() -> void:
 	hangover = morning[1]
 	if flask_halves > 0:
 		vow_pay = 0
+		note_deed("drinks", flask_halves)
 	vow_used = false
 	# Uraza po nocy slabnie, a wdziecznosc zostaje.
 	for id: StringName in opinion.keys():
@@ -445,6 +467,7 @@ func give_flask_half(friend: RefCounted) -> bool:
 		return false
 	flask_halves -= 1
 	friend.flask_halves += 1
+	note_deed("shared")
 	changed.emit()
 	friend.changed.emit()
 	return true
@@ -535,6 +558,7 @@ func sell_scrap() -> int:
 		return 0
 	var earned := scrap_value()
 	_count("earned", earned)
+	note_deed("scrap", earned)
 	scrap.clear()
 	stolen_scrap.clear()
 	add_money(earned)
@@ -583,6 +607,8 @@ func to_dict() -> Dictionary:
 		"debt_due": debt_due,
 		"stats": stats.duplicate(),
 		"scratch_card": scratch_card.duplicate(true),
+		"deeds": deeds.duplicate(),
+		"game_deeds": game_deeds.duplicate(),
 	}
 
 
@@ -611,6 +637,8 @@ func from_dict(data: Dictionary) -> void:
 	debt_due = data["debt_due"]
 	stats = data["stats"].duplicate()
 	scratch_card = data["scratch_card"].duplicate(true)
+	deeds = data["deeds"].duplicate()
+	game_deeds = data["game_deeds"].duplicate()
 	changed.emit()
 
 

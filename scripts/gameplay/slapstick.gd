@@ -143,6 +143,7 @@ func _knock_down(peer: int, push: Vector3, kicked: bool, loses := true) -> void:
 		life.haul.tip_out(rider)
 	if life.quests.hen_holder == peer:
 		life.quests.lose_hen()
+	life.zul_of(peer).note_deed("ditch")
 	life.send_zul(peer)
 	life.broadcast(message)
 
@@ -166,7 +167,9 @@ func _land(kick: Dictionary) -> void:
 	var hit := false
 	for player: Player in life.world.players():
 		if player != kicker and _reaches(kicker, way, player.global_position):
-			hit = _kick_player(player, way) or hit
+			if _kick_player(player, way):
+				life.zul_of(kicker.peer_id).note_deed("kicks")
+				hit = true
 	for item in life.world.items.loose_near(from, REACH + 0.4):
 		if _reaches(kicker, way, item.global_position):
 			life.world.items.host_push(item, (way * 11.0 + Vector3.UP * (3.2 + 8.0 * maxf(sin(float(kick.x)), 0.0))) * clampf(0.6 / item.mass, 0.4, 1.15))

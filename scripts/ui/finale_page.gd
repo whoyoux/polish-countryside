@@ -1,11 +1,10 @@
 class_name FinalePage
 extends CanvasLayer
-## Wyniki wyborow na Krola Żuli po siedmiu dniach. Pokazuje sie po gazetce i znika po klawiszu albo po czasie.
+## Wyniki wyborow na Krola Żuli po siedmiu dniach. Pokazuje sie po gazetce i kronice, a znika po klawiszu albo po czasie.
 ## Nie zatrzymuje gry, bo reszta ekipy moze juz zbierac puszki.
 
 const Catalog := preload("res://scripts/gameplay/catalog.gd")
 const PAGE := Vector2(980, 600)
-const DELAY := 5.2
 const SHOW_SECONDS := 25.0
 
 var life: Life
@@ -47,8 +46,11 @@ func _ready() -> void:
 
 
 ## `rows` jak w Finale.election.
-func show_results(rows: Array, delay := DELAY) -> void:
-	await get_tree().create_timer(delay, false).timeout
+func show_results(rows: Array) -> void:
+	# Wyniki przychodza tuz przed noca, wiec gazetka dopiero sie otworzy.
+	await get_tree().create_timer(1.0, false).timeout
+	while FrontPage.is_morning:
+		await get_tree().create_timer(0.2, false).timeout
 	_king.text = String(rows[0].name)
 	for child in _rows.get_children():
 		_rows.remove_child(child)

@@ -131,8 +131,8 @@ func _build_cards() -> void:
 	var more := UiKit.vbox(6)
 	more.custom_minimum_size.x = 240
 	row.add_child(more)
-	for entry: Array in [["Szafa", func(): _menu._show(MainMenu.Screen.WARDROBE)], ["Ustawienia", _menu.show_settings], ["Twórcy", _menu.show_credits], ["Wyjdź", func(): get_tree().quit()]]:
-		var b := OfferCard.new(entry[0], "", 32, false)
+	for entry: Array in [["Szafa", func(): _menu._show(MainMenu.Screen.WARDROBE)], ["Rekordy", _menu.show_records], ["Ustawienia", _menu.show_settings], ["Twórcy", _menu.show_credits], ["Wyjdź", func(): get_tree().quit()]]:
+		var b := OfferCard.new(entry[0], "", 27, false)
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(entry[1])
 		more.add_child(b)

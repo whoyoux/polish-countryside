@@ -1,12 +1,18 @@
 class_name FrontPage
 extends CanvasLayer
 ## Wielkie chwile na caly ekran: nowy dzien jako kolejne wydanie gazetki, urwany film i koniec gry.
+## Druga strona gazetki to kronika: rano z minionego dnia, a po koncu gry z calej.
 
 const ZulState := preload("res://scripts/gameplay/zul_state.gd")
 const DayRules := preload("res://scripts/gameplay/day_rules.gd")
 const NIGHT_SECONDS := 5.0
 ## Ze zdarzeniem dnia jest wiecej do czytania.
 const EVENT_SECONDS := 7.5
+const CHRONICLE_SECONDS := 14.0
+## Wczesniej klawisz jeszcze nie zamyka kroniki, zeby nie zniknela od nacisniecia sprzed chwili.
+const SKIP_AFTER := 0.6
+## Po tylu sekundach od konca gry gazetka przewraca sie na kronike.
+const OVER_SECONDS := 5.0
 const PAGE := Vector2(944, 560)
 ## Naglowek i zdanie pod nim, zaleznie od liczby wypitych polowek flaszki.
 const NIGHTS: Array[Array] = [
@@ -17,6 +23,8 @@ const NIGHTS: Array[Array] = [
 
 ## Czy kartka albo napis zakrywa ekran. Cenowki wtedy znikaja.
 static var is_open := false
+## Poranna gazetka z kronika jeszcze lezy na ekranie. Wyniki wyborow i kwestie o lawce na nia czekaja.
+static var is_morning := false
 
 var life: Life
 
@@ -40,6 +48,11 @@ var _film: Control
 var _wake: Label
 var _night_left := 0.0
 var _over_shown := false
+var _over_left := 0.0
+var _chronicle: ChroniclePage
+## Strona, ktora czeka, az gracz przeczyta pierwsza: argumenty ChroniclePage.show_rows().
+var _next_page: Array = []
+var _chronicle_left := 0.0
 
 
 func _ready() -> void:
@@ -54,13 +67,22 @@ func _ready() -> void:
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(_shade)
 	_build_page()
+	_chronicle = ChroniclePage.new()
+	var center := CenterContainer.new()
+	UiKit.full_rect(center)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(center)
+	center.add_child(_chronicle)
+	_chronicle.visible = false
 	_build_film()
 	life.day_cycle.night_passed.connect(show_night)
 	life.events.changed.connect(_on_event_changed)
+	life.chronicle.published.connect(show_chronicle)
 
 
 func _exit_tree() -> void:
 	is_open = false
+	is_morning = false
 
 
 func _build_page() -> void:
@@ -161,7 +183,8 @@ func _show_event() -> void:
 func _on_event_changed() -> void:
 	if _night_left > 0.0:
 		_show_event()
-		_night_left = maxf(_night_left, EVENT_SECONDS)
+		if life.events.today.id != &"":
+			_night_left = maxf(_night_left, EVENT_SECONDS)
 
 
 func _build_film() -> void:
@@ -191,6 +214,11 @@ func show_night(new_day: int, halves: int) -> void:
 	_shade.color.a = 1.0
 
 
+## Kronika czeka na swoja kolej, az zniknie pierwsza strona.
+func show_chronicle(rows: Array, day: int, whole_game: bool) -> void:
+	_next_page = [rows, day, whole_game, "Dalej"]
+
+
 func _open_page(issue: int, headline: String, about: String) -> void:
 	_issue.text = tr("nr %d") % issue
 	_headline.text = headline
@@ -207,17 +235,46 @@ func _process(delta: float) -> void:
 	if zul == null:
 		return
 	_night_left -= delta
+	_chronicle_left -= delta
 	var night := _night_left > 0.0
 	var over: bool = zul.is_out() and not night
+	if over:
+		_turn_over_page(delta)
+	elif not night:
+		_turn_morning_page()
+	var reading := not over and not night and _chronicle_left > 0.0
 	if over and not _over_shown:
 		_open_page(life.day, "Wytrzeźwiał\nna dobre!", "Koniec z tym życiem. Wieś w szoku.")
 		_arrange(false)
 		_price_tag.visible = false
+		_over_left = OVER_SECONDS
 	_over_shown = over
-	_page.visible = night or over
-	_film.visible = not night and not over and zul.is_passed_out()
+	_chronicle.visible = reading or (over and _over_left <= 0.0)
+	_page.visible = night or (over and not _chronicle.visible)
+	_film.visible = not night and not over and not reading and zul.is_passed_out()
 	if _film.visible:
 		_wake.text = tr("Pobudka za %d s") % ceili(zul.blackout_left)
-	is_open = _page.visible or _film.visible
-	var dark := 0.95 if night else (0.85 if zul.is_down() else 0.0)
+	is_open = _page.visible or _chronicle.visible or _film.visible
+	is_morning = night or reading
+	var dark := 0.95 if night else (0.85 if zul.is_down() or reading else 0.0)
 	_shade.color.a = move_toward(_shade.color.a, dark, delta * 1.5)
+
+
+func _turn_morning_page() -> void:
+	if not _next_page.is_empty():
+		_chronicle_left = CHRONICLE_SECONDS
+		_chronicle.show_rows.callv(_next_page)
+		_next_page = []
+		UiSound.play(UiSound.Cue.OPEN)
+	elif _chronicle_left < CHRONICLE_SECONDS - SKIP_AFTER and not Player.menu_open and Input.is_action_just_pressed("interact"):
+		_chronicle_left = 0.0
+
+
+## Kto wytrzezwial na dobre, oglada kronike calej gry, dopoki nie zacznie od nowa.
+func _turn_over_page(delta: float) -> void:
+	_next_page = []
+	var before := _over_left
+	_over_left -= delta
+	if _over_shown and before > 0.0 and _over_left <= 0.0:
+		_chronicle.show_rows(life.chronicle.game_rows, life.day, true, "Zacznij od nowa")
+		UiSound.play(UiSound.Cue.OPEN)

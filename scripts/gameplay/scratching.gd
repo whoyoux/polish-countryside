@@ -37,6 +37,7 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 			if zul.scratch_card.is_empty() or not zul.can_act():
 				return true
 			var prize := ScratchCard.cash_in(zul)
+			zul.note_deed("cards")
 			# Najpierw pieniadze, potem wiesc o wygranej.
 			life.send_zul(peer)
 			life.broadcast({ "a": "scratched", "o": peer, "p": prize })

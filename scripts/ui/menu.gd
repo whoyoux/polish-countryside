@@ -3,7 +3,7 @@ extends Control
 ## Menu na tle wsi (MenuBackdrop): przelacza ekrany i odbiera zdarzenia z Net i Steama. Same ekrany sa
 ## w scripts/ui/menu/ i przy kazdej zmianie buduja sie od nowa. Stan graczy pochodzi z Net.players.
 
-enum Screen { MAIN, BROWSER, LOBBY, CONNECTING, SETTINGS, WARDROBE }
+enum Screen { MAIN, BROWSER, LOBBY, CONNECTING, SETTINGS, WARDROBE, RECORDS }
 
 ## Ekran zakrywa tlo kartka, wiec tlo ma sie rozmyc.
 signal covered(yes: bool)
@@ -76,6 +76,10 @@ func _show(screen: Screen) -> void:
 			var wardrobe := WardrobePage.new()
 			wardrobe.closed.connect(func(): _show(Screen.MAIN))
 			_root = wardrobe
+		Screen.RECORDS:
+			var records := RecordsPanel.new()
+			records.closed.connect(func(): _show(Screen.MAIN))
+			_root = records
 	UiKit.full_rect(_root)
 	add_child(_root)
 	covered.emit(screen != Screen.MAIN)
@@ -156,6 +160,10 @@ func _on_join_requested(lobby_id: int) -> void:
 
 func show_settings() -> void:
 	_show(Screen.SETTINGS)
+
+
+func show_records() -> void:
+	_show(Screen.RECORDS)
 
 
 ## Ekran "Twórcy i licencje" zamiast menu glownego. Zwraca panel.

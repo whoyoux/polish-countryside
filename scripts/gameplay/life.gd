@@ -94,6 +94,7 @@ var wardrobe: Wardrobe
 var night_shift: NightShift
 var tractor: Tractor
 var odd_jobs: OddJobs
+var chronicle: Chronicle
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -169,6 +170,7 @@ func _ready() -> void:
 	night_shift = _add_module(NightShift.new(), "NightShift")
 	tractor = _add_module(Tractor.new(), "Tractor")
 	odd_jobs = _add_module(OddJobs.new(), "OddJobs")
+	chronicle = _add_module(Chronicle.new(), "Chronicle")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -576,6 +578,7 @@ func charge_fine(peer: int) -> int:
 	var amount := mini(DayRules.fine(day), zul.money)
 	if amount > 0:
 		zul.add_money(-amount)
+		zul.note_deed("fines", amount)
 		send_zul(peer)
 		tell(peer, { "a": "fined", "n": amount })
 	return amount
