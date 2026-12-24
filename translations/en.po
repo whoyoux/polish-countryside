@@ -3563,3 +3563,84 @@ msgstr "Other character"
 
 msgid "Paczka z lumpeksu"
 msgstr "Thrift shop parcel"
+
+msgid "silnik"
+msgstr "engine"
+
+msgid "wannę"
+msgstr "bathtub"
+
+msgid "żeliwny kaloryfer"
+msgstr "cast-iron radiator"
+
+msgid "bańki po mleku"
+msgstr "milk churns"
+
+msgid "część do Ursusa"
+msgstr "Ursus part"
+
+msgid "KORKI. NIE WYKRĘCAĆ"
+msgstr "FUSES. DO NOT UNSCREW"
+
+msgid "SKUP NOCNY"
+msgstr "NIGHT BUYER"
+
+msgid "NIE PYTAMY, NIE ŚWIECIMY"
+msgstr "WE DON'T ASK, WE DON'T TELL"
+
+msgid "Wypisz się z nocki"
+msgstr "Leave the night shift"
+
+msgid "Zapisz się na nockę w PGR"
+msgstr "Sign up for the PGR night shift"
+
+msgid "Odłóż po cichu"
+msgstr "Put it down quietly"
+
+msgid "Wykręć korki"
+msgstr "Unscrew the fuses"
+
+msgid "Złap z drugiej strony"
+msgstr "Grab the other end"
+
+msgid "Stróż zapamiętał twoją gębę. Na dziś koniec roboty."
+msgstr "The watchman remembers your mug. No more work tonight."
+
+msgid "Jesteś na liście. Zaczynamy o 22:00, latarek nie bierzemy."
+msgstr "You're on the list. We start at 22:00, no torches."
+
+msgid "Dołączasz do nocki. Schyl się i nie kaszl."
+msgstr "You join the night shift. Keep low and don't cough."
+
+msgid "Nocka! Wynieście złom do dziury w płocie z tyłu, od strony drogi. We dwóch lżej i ciszej."
+msgstr "Night shift! Carry the scrap to the hole in the fence on the road side. Two carry it lighter and quieter."
+
+msgid "Poszło na ziemię! Słychać było do Miasta."
+msgstr "Down it went! They heard it in Town."
+
+msgid "Stróż dopiero co je dokręcił. Jeszcze ciepłe."
+msgstr "The watchman just screwed them back in. Still warm."
+
+msgid "Ciemność! Stróż idzie do korków, macie chwilę."
+msgstr "Darkness! The watchman is off to the fuses, you have a moment."
+
+msgid "Koniec nocki. Bez udziału w zysku, za to z mandatem i porannym kacem."
+msgstr "Shift over. No share for you, just a fine and a morning hangover."
+
+msgid "Jest! Towar za płotem, wracajcie po następny."
+msgstr "Got it! The goods are over the fence, go back for more."
+
+msgid "Koniec nocki. Twoja działka: %s."
+msgstr "Shift over. Your share: %s."
+
+msgid "Dziś nocka w PGR-ze. Zapisy pod bramą od 20:00, robota od 22:00."
+msgstr "Night shift at the PGR tonight. Sign up at the gate from 20:00, work starts at 22:00."
+
+msgid "Nocka w PGR"
+msgstr "PGR night shift"
+
+msgid "Do podziału: %s"
+msgstr "To share: %s"
+
+msgid "Zostało sztuk: %d"
+msgstr "Pieces left: %d"

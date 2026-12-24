@@ -18,6 +18,9 @@ var _stamps: HBoxContainer
 var _vow: Control
 var _vow_time: Label
 var _vow_text: Label
+var _shift: Control
+var _shift_time: Label
+var _shift_text: Label
 var _seen := 0
 ## Kartki z lewej strony, jedna pod druga. Dopisuje sie tu FirstSteps.
 var column: VBoxContainer
@@ -35,6 +38,7 @@ func _ready() -> void:
 	_content.add_child(column)
 	_build_warnings()
 	_build_vow()
+	_build_shift()
 	_build_jail()
 
 
@@ -70,6 +74,22 @@ func _build_vow() -> void:
 	row.add_child(_vow_text)
 
 
+## Nocka w PGR: ile zostalo czasu i ile juz jest za plotem.
+func _build_shift() -> void:
+	_shift = UiKit.sheet(UiKit.paper(UiKit.BLACK, [14, 8, 14, 10]))
+	_shift.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_shift)
+	var box := UiKit.vbox(5)
+	_shift.add_child(box)
+	box.add_child(UiKit.label("Nocka w PGR", 15, UiKit.WHITE, true))
+	var row := UiKit.hbox(10)
+	box.add_child(row)
+	_shift_time = UiKit.head_name("", 40, UiKit.YELLOW, false, 1.0)
+	row.add_child(_shift_time)
+	_shift_text = UiKit.name_label("", 16, UiKit.WHITE)
+	row.add_child(_shift_text)
+
+
 func _build_jail() -> void:
 	_jail = UiKit.sheet(UiKit.paper(UiKit.BLACK, [20, 7]))
 	_jail.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -94,6 +114,10 @@ func _process(_delta: float) -> void:
 	if zul.warnings != _seen:
 		_seen = zul.warnings
 		_show_stamps()
+	var shift := life.night_shift
+	_shift.visible = shift.phase == NightShift.Phase.ON and shift.crew.has(Net.local_id())
+	_shift_time.text = _time(shift.left)
+	_shift_text.text = "%s\n%s" % [tr("Do podziału: %s") % Catalog.format_money(shift.pot), tr("Zostało sztuk: %d") % shift.things.size()]
 	_vow.visible = zul.vow_pay > 0
 	_vow_time.visible = zul.vow_is_kept() or zul.promile <= 0.0
 	_vow_time.text = Catalog.format_money(zul.vow_pay) if zul.vow_is_kept() else _time(zul.vow_left)

@@ -51,7 +51,7 @@ func _physics_process(_delta: float) -> void:
 	var carrier := life.world.player_of(hen_holder)
 	hen.carrier = carrier
 	for player: Player in life.world.players():
-		player.carrying = player == carrier
+		player.carrying = player == carrier or life.night_shift.is_carrying(player.peer_id)
 	_props.show_state(book, _payable())
 	_update_hints()
 

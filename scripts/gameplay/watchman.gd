@@ -65,6 +65,7 @@ func _is_suspect(player: Player, _zul: ZulState) -> bool:
 
 
 func _punish(peer: int, zul: ZulState) -> void:
+	life.night_shift.caught(peer)
 	if zul.scrap_weight() > 0:
 		for kind: StringName in zul.scrap.keys():
 			while zul.scrap.has(kind):

@@ -76,7 +76,7 @@ func host_tick(delta: float) -> void:
 	if _sync_in <= 0.0:
 		_sync_in = SYNC_SECONDS
 		Net.send_game(_day_message())
-	if time >= DayRules.DAY_SECONDS:
+	if time >= DayRules.DAY_SECONDS and not life.night_shift.holds_night():
 		host_night()
 
 

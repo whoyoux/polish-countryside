@@ -10,6 +10,8 @@ const WALK_SPEED := 1.6
 const EYE := Vector3(0, 1.55, 0)
 const CATCH_DISTANCE := 1.4
 const PAUSE_SECONDS := 3.0
+## Tak idzie sprawdzic halas.
+const CHECK_SPEED := 3.4
 ## Zlapany ma chwile, zeby odejsc spod bramy.
 const CALM_SECONDS := 12.0
 
@@ -28,6 +30,8 @@ var memory := 2.5
 var prey := 0
 ## Dla testow: stoi i tylko patrzy.
 var frozen := false
+## Zajety czyms (korkami w PGR), wiec nikogo nie zauwazy.
+var blind := false
 
 var _npc: Npc
 var _walker: Walker
@@ -36,6 +40,8 @@ var _pause := 0.0
 var _left := 0.0
 var _unseen := 0.0
 var _calm := {}
+## Skad doszedl halas, ktory idzie sprawdzic, albo Vector3.INF.
+var _heard := Vector3.INF
 
 
 func _ready() -> void:
@@ -82,7 +88,7 @@ func host_tick(delta: float) -> void:
 	for player: Player in life.world.players():
 		var zul := life.zul_of(player.peer_id)
 		# Podejrzenie liczy sie zawsze, bo dzialkowiec porownuje kieszenie z poprzednim krokiem.
-		if zul != null and _is_suspect(player, zul) and prey == 0 and zul.can_act() and not _calm.has(player.peer_id) and sees(player):
+		if zul != null and _is_suspect(player, zul) and prey == 0 and not blind and zul.can_act() and not _calm.has(player.peer_id) and sees(player):
 			_start(player.peer_id)
 	if prey != 0:
 		_chase(delta)
@@ -90,11 +96,37 @@ func host_tick(delta: float) -> void:
 		_patrol(delta)
 
 
+## Halas w tym miejscu, slyszalny w promieniu `loud`: straznik idzie sprawdzic. W pogoni nie slucha.
+func hear(point: Vector3, loud: float) -> void:
+	if prey == 0 and _walker != null and _walker.position.distance_to(point) < loud:
+		_heard = Vector3(point.x, 0.0, point.z)
+		_pause = 0.0
+
+
+func is_near(point: Vector3) -> bool:
+	return _walker != null and _walker.position.distance_to(point) < 1.6
+
+
+## Stoi w miejscu, twarza do punktu. Wolane co krok, dopoki ma stac.
+func hold_at(point: Vector3) -> void:
+	_heard = Vector3.INF
+	_walker.stop()
+	_walker.face(point)
+	_pause = 0.3
+
+
 func _patrol(delta: float) -> void:
 	if _pause > 0.0:
 		_pause -= delta
 		# Rozglada sie na boki.
 		_walker.yaw += sin(_pause / PAUSE_SECONDS * TAU) * delta * 1.6
+		return
+	if _heard != Vector3.INF:
+		_walker.go_to(_heard)
+		_walker.step(delta, CHECK_SPEED)
+		if not _walker.is_moving():
+			_heard = Vector3.INF
+			_pause = PAUSE_SECONDS
 		return
 	_walker.go_to(route[_stop])
 	_walker.step(delta, WALK_SPEED)
@@ -105,6 +137,7 @@ func _patrol(delta: float) -> void:
 
 func _start(peer: int) -> void:
 	prey = peer
+	_heard = Vector3.INF
 	_left = chase_seconds
 	_unseen = 0.0
 	says(peer, "greet")

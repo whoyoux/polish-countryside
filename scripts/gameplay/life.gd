@@ -91,6 +91,7 @@ var ambience: Ambience
 var inspector: Inspector
 var bells: Bells
 var wardrobe: Wardrobe
+var night_shift: NightShift
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -163,6 +164,7 @@ func _ready() -> void:
 	_add_module(Scratching.new(), "Scratching")
 	bells = _add_module(Bells.new(), "Bells")
 	wardrobe = _add_module(Wardrobe.new(), "Wardrobe")
+	night_shift = _add_module(NightShift.new(), "NightShift")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)
@@ -272,7 +274,7 @@ func _apply_to_players() -> void:
 		var zul := zul_of(player.peer_id)
 		if zul != null:
 			player.lying = zul.is_down()
-			player.speed_scale = zul.speed_multiplier() * (race.speed_boost() if player.is_local else 1.0)
+			player.speed_scale = zul.speed_multiplier() * (race.speed_boost() if player.is_local else 1.0) * night_shift.pace(player.peer_id)
 			player.sway = zul.sway()
 
 
