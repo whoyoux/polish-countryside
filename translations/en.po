@@ -3141,3 +3141,78 @@ msgstr "Got one! Section four, paragraph “boozing”!"
 
 msgid "Halo, policja! Proszę tu, bo mi się skończył długopis!"
 msgstr "Hello, police! Over here, my pen has run out!"
+
+msgid "Gazetka wiejska"
+msgstr "Village flyer"
+
+msgid "Rada dnia"
+msgstr "Tip of the day"
+
+msgid "Puszka za stodołą to też puszka."
+msgstr "A can behind the barn is still a can."
+
+msgid "Dzielnicowy nie widzi tego, kto kuca w krzakach."
+msgstr "The constable can't see you crouching in the bushes."
+
+msgid "Kto oddaje kumplowi pół flaszki, ten rano ma z kim iść po puszki."
+msgstr "Share half a bottle and you'll have company in the morning."
+
+msgid "Burek nie gryzie. Burek sprawdza."
+msgstr "Burek doesn't bite. Burek checks."
+
+msgid "Mietek też zbiera. Bądź szybszy."
+msgstr "Mietek collects too. Be faster."
+
+msgid "Umowa z księdzem to też umowa."
+msgstr "A deal with the priest is still a deal."
+
+msgid "Sprint po trzech piwach to nie jest sprint."
+msgstr "A sprint after three beers is not a sprint."
+
+msgid "Kiełbasa leczy głód. Kaca leczy tylko czas."
+msgstr "Sausage cures hunger. Only time cures a hangover."
+
+msgid "Zeszytu u pani Magdy nie ma i nie będzie."
+msgstr "Mrs Magda gives no credit. Never has, never will."
+
+msgid "Wózek mieści cztery reklamówki i jednego kumpla. Kumpla nie wolno."
+msgstr "A cart fits four bags and one friend. The friend is not allowed."
+
+msgid "Sobota, 12 czerwca 2004"
+msgstr "Saturday, 12 June 2004"
+
+msgid "Wólka Kaucyjna"
+msgstr "Wólka Kaucyjna"
+
+msgid "Mieszkańców: 47. Sklepów: 1. Trzeźwych: brak danych."
+msgstr "Residents: 47. Shops: 1. Sober: no data."
+
+msgid "Dowolny klawisz pomija"
+msgstr "Press any key to skip"
+
+msgid "Pierwsze kroki"
+msgstr "First steps"
+
+msgid "Od nowej gry pokazuje, co robić na początku."
+msgstr "From the next game on, shows what to do at the start."
+
+msgid "Zbierz puszki"
+msgstr "Collect cans"
+
+msgid "Sprzedaj je"
+msgstr "Sell them"
+
+msgid "Kup flaszkę"
+msgstr "Buy a bottle"
+
+msgid "Leżą w rowach, za domami i w śmietnikach. Podnosisz je klawiszem [%s]. Masz %d z %d."
+msgstr "Look in ditches, behind houses and in bins. Pick them up with [%s]. You have %d of %d."
+
+msgid "Pani Magda skupuje puszki przy ladzie. Podejdź i naciśnij [%s]."
+msgstr "Mrs Magda buys cans at the counter. Walk up and press [%s]."
+
+msgid "Kosztuje %s. Wypij ją z kumplem przed nocą, bo inaczej obudzisz się trzeźwy."
+msgstr "It costs %s. Have one before night falls, or you'll wake up sober."
+
+msgid "Sklep: %d m"
+msgstr "Shop: %d m"

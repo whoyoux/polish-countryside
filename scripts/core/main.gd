@@ -16,8 +16,8 @@ extends Node
 ##   --day-event=promo|strike|inspection|blackout|harvest|rain|birthday  gospodarz zaczyna od tego zdarzenia dnia,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --show-effects, --hands=sip:0.7 (eat, swing, grab), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
-##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|crew|trade|season|outskirts   testy z tests/game, uruchamia je tools/check.sh.
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|crew|trade|season|outskirts|intro   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
 
@@ -37,6 +37,8 @@ var status_hud: StatusHud
 var jobs_board: JobsBoard
 var front_page: FrontPage
 var finale_page: FinalePage
+var first_steps: FirstSteps
+var transition: Transition
 var args := {}
 
 var _backdrop: MenuBackdrop
@@ -51,7 +53,7 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro"]
 	DayEvents.random_days = not args.has("test")
 	SettingsPanel.start_tab = clampi(int(args.get("settings-tab", "0")), 0, 3) as SettingsPanel.Tab
 	var layer := CanvasLayer.new()
@@ -63,6 +65,9 @@ func _ready() -> void:
 			_backdrop.set_covered(yes))
 	_show_backdrop(true)
 	layer.add_child(menu)
+	transition = Transition.new()
+	add_child(transition)
+	Net.game_starting.connect(func(): if _shows_off(): transition.expect_world())
 	Net.game_started.connect(_on_game_started)
 	Net.session_ended.connect(_on_session_ended)
 	Net.players_changed.connect(_on_players_changed)
@@ -134,6 +139,8 @@ func _on_players_changed() -> void:
 func _on_game_started() -> void:
 	if world != null:
 		return
+	if _shows_off():
+		transition.cover(true)
 	menu.visible = false
 	_show_backdrop(false)
 	world = World.new()
@@ -185,6 +192,17 @@ func _on_game_started() -> void:
 		add_child(shop)
 	pause = PauseMenu.new()
 	add_child(pause)
+	if world.life != null and (args.has("first-steps") or (_shows_off() and Settings.value("first_steps"))):
+		first_steps = FirstSteps.new()
+		first_steps.life = world.life
+		first_steps.column = status_hud.column
+		add_child(first_steps)
+	if world.life != null and (args.has("intro") or _shows_off()):
+		var intro := Intro.new()
+		intro.player = world.local_player()
+		intro.hold = float(args.get("intro", -1.0))
+		world.add_child(intro)
+	transition.reveal()
 	if args.has("day-event") and world.life != null and world.life.is_authority():
 		world.life.events.start(StringName(args["day-event"]))
 	if args.has("view"):
@@ -199,12 +217,21 @@ func _on_game_started() -> void:
 		_show_states()
 
 
+## Przejscia, lot nad wsia i pierwsze kroki tylko przeszkadzalyby testom i zrzutom.
+func _shows_off() -> bool:
+	return args.has("show-off") or args.get("test") == "intro" or not args.has("test") and not args.has("shot") and DisplayServer.get_name() != "headless"
+
+
 func _on_session_ended(message: String) -> void:
-	for node: Node in [pause, shop, dispute_menu, dispute_hud, finale_page, front_page, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
+	if _shows_off() and world != null:
+		transition.cover(true)
+		transition.reveal(false)
+	for node: Node in [first_steps, pause, shop, dispute_menu, dispute_hud, finale_page, front_page, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
 	pause = null
+	first_steps = null
 	shop = null
 	dispute_menu = null
 	dispute_hud = null
@@ -259,6 +286,8 @@ func _show_states() -> void:
 	zul.cart = args.has("with-cart")
 	if args.has("hands"):
 		_hold_pose.call_deferred(String(args.hands))
+	if args.has("show-transition"):
+		transition.cover(true)
 	if args.has("show-effects"):
 		life.effects.show_all()
 	if args.has("show-jail"):

@@ -114,7 +114,7 @@ func _build_foot(leaf: Leaf) -> void:
 				UiKit.toast(self, "Otwarto zaproszenia Steam")
 				UiKit.cooldown(b)))
 	if Net.is_host():
-		var start := leaf.add_main(UiKit.button("Start", func(): Net.start_game(), UiSound.Cue.CONFIRM, 56))
+		var start := leaf.add_main(UiKit.button("Start", func(): Net.launch(), UiSound.Cue.CONFIRM, 56))
 		start.disabled = not Net.can_start()
 		return
 	var pressed := _menu.ready_pressed

@@ -188,7 +188,8 @@ func _build_sky() -> void:
 	sky_material.sky_top_color = Color("6f9cc4")
 	sky_material.sky_horizon_color = Color("d9dccb")
 	sky_material.ground_horizon_color = Color("d9dccb")
-	sky_material.ground_bottom_color = Color("a09c88")
+	# Z gory widac ja za lasem, wiec ma udawac dalekie pola.
+	sky_material.ground_bottom_color = Color("b3bd93")
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	var env := Environment.new()

@@ -33,6 +33,8 @@ const OPTIONS: Array[Dictionary] = [
 	{ "key": "antialiasing", "default": -1, "tab": GRAPHICS, "type": "choice", "font": 14,
 		"title": "Wygładzanie krawędzi", "hint": "2× i 4× to MSAA: ostrzej, ale wolniej.",
 		"options": [[-1, "Auto"], [0, "Wył."], [1, "FXAA"], [2, "2×"], [3, "4×"]] },
+	{ "key": "first_steps", "default": true, "tab": GRAPHICS, "type": "toggle",
+		"title": "Pierwsze kroki", "hint": "Od nowej gry pokazuje, co robić na początku." },
 	{ "key": "drunk_effects", "default": 1.0, "tab": GRAPHICS, "type": "slider", "min": 0.0, "max": 1.0, "step": 0.05, "format": "percent",
 		"title": "Obraz po pijaku", "hint": "Falowanie, podwójne widzenie i kac. Zero je wyłącza." },
 	{ "key": "show_fps", "default": false, "tab": GRAPHICS, "type": "toggle",

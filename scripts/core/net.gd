@@ -12,6 +12,8 @@ extends Node
 ## Parametry linii polecen (po "--"): --host, --join=127.0.0.1, --port=24570, --name=Nick.
 
 signal players_changed
+## Gospodarz nacisnal Start: za chwile game_started. Jest czas zaslonic ekran.
+signal game_starting
 signal game_started
 ## Wrocilismy do menu. Pusty tekst oznacza zwykle wyjscie gracza.
 signal session_ended(message: String)
@@ -31,6 +33,8 @@ signal npcs_moved(moves: Dictionary)
 enum Mode { NONE, STEAM, ENET }
 
 const DEFAULT_PORT := 24570
+## Tyle ma kazdy na zasloniecie ekranu, zanim zacznie sie budowac swiat (Transition.COVER_SECONDS).
+const LAUNCH_SECONDS := 0.5
 const MAX_PLAYERS := 4
 ## Kanal dla czestych, zawodnych pakietow ruchu, osobno od wiadomosci o stanie gry.
 const MOTION_CHANNEL := 1
@@ -46,6 +50,7 @@ var mode := Mode.NONE
 ## peer_id -> {name, steam_id, ready, slot}. Slot wybiera postac i miejsce startu.
 var players := {}
 var in_game := false
+var _launching := false
 
 var _ending := false
 ## Gospodarz wlasnie konczy gre: goscie rozlaczaja sie po kolei i nie ma juz komu wysylac listy graczy.
@@ -314,6 +319,23 @@ func can_start() -> bool:
 		if id != 1 and not players[id].ready:
 			return false
 	return true
+
+
+## Start z lobby: najpierw zapowiedz dla wszystkich, potem gra.
+func launch() -> void:
+	if _launching or not can_start():
+		return
+	_launching = true
+	_announce.rpc()
+	_announce()
+	await get_tree().create_timer(LAUNCH_SECONDS).timeout
+	_launching = false
+	start_game()
+
+
+@rpc("authority", "reliable")
+func _announce() -> void:
+	game_starting.emit()
 
 
 func start_game() -> void:

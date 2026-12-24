@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sprawdza gre bez okna, bez dzwieku i bez Steama: importuje projekt, laduje wszystkie skrypty i sceny,
-# a potem w kilku turach rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests, theft, law, officer, dispute, cart, event, living, crew, trade, season, outskirts) i wszystkie skrypty
+# a potem w kilku turach rownolegle uruchamia testy z tests/game (solo, net, join, lost, life, trouble, quests, theft, law, officer, dispute, cart, event, living, crew, trade, season, outskirts, intro) i wszystkie skrypty
 # tests/*/test_*.gd. Uruchom przed kazdym pushem.
 # Uzycie: tools/check.sh [sciezka do Godota]
 set -euo pipefail
@@ -28,7 +28,7 @@ if [ ! -f .godot/global_script_class_cache.cfg ] || grep -E "SCRIPT ERROR|Parse 
 	exit 1
 fi
 
-tests=(load solo net join lost life trouble quests theft law officer dispute cart event living crew trade season outskirts)
+tests=(load solo net join lost life trouble quests theft law officer dispute cart event living crew trade season outskirts intro)
 pids=()
 port=$((24600 + RANDOM % 300 * 32))
 # Test sieciowy to trzy albo cztery kopie gry. Wszystkie naraz potrafia zadlawic komputer i wtedy zawodza

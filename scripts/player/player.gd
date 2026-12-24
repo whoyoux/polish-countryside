@@ -210,10 +210,14 @@ func _spawn_model() -> void:
 	_sip_pose = SipPose.attach(model)
 	_animation = model.get_node("AnimationPlayer") as AnimationPlayer
 	if is_local:
-		# Wlasnego ciala nie widac, ale jego cien tak.
-		for mesh: Node in model.find_children("*", "GeometryInstance3D", true, false):
-			(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		show_body(false)
 	_play("Idle")
+
+
+## Wlasnego ciala nie widac, ale jego cien tak. Intro pokazuje cialo na chwile.
+func show_body(shown: bool) -> void:
+	for mesh: Node in model_root.find_children("*", "GeometryInstance3D", true, false):
+		(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 # --- Lokalny gracz ----------------------------------------------------------

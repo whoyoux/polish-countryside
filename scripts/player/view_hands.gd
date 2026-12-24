@@ -172,7 +172,7 @@ func _drop_prop() -> void:
 func _process(delta: float) -> void:
 	var item := player.items != null and player.items.held_by(player.peer_id) != null
 	var both := player.pushing or item or player.carrying
-	visible = not player.lying
+	visible = not player.lying and player.camera.current
 	var left: Array = LEFT_AWAY
 	var right: Array = RIGHT_BAG
 	var ease := 1.0 - exp(-EASE * delta)

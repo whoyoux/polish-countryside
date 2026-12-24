@@ -19,6 +19,8 @@ var _vow: Control
 var _vow_time: Label
 var _vow_text: Label
 var _seen := 0
+## Kartki z lewej strony, jedna pod druga. Dopisuje sie tu FirstSteps.
+var column: VBoxContainer
 
 
 func _ready() -> void:
@@ -28,16 +30,16 @@ func _ready() -> void:
 	UiKit.full_rect(_content)
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_content)
-	var column := UiKit.vbox(6)
+	column = UiKit.vbox(6)
 	column.position = Vector2(LifeHud.EDGE, TOP)
 	_content.add_child(column)
-	_build_warnings(column)
-	_build_vow(column)
+	_build_warnings()
+	_build_vow()
 	_build_jail()
 
 
 ## Naklejki jak w programie lojalnosciowym sklepu.
-func _build_warnings(column: Control) -> void:
+func _build_warnings() -> void:
 	_warnings = UiKit.sheet(UiKit.paper(UiKit.WHITE, [14, 8, 14, 10]))
 	_warnings.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(_warnings)
@@ -53,7 +55,7 @@ func _build_warnings(column: Control) -> void:
 		_stamps.add_child(UiKit.badge(number, UiKit.LINE, [6, 3]))
 
 
-func _build_vow(column: Control) -> void:
+func _build_vow() -> void:
 	_vow = UiKit.sheet(UiKit.paper(UiKit.WHITE, [14, 8, 14, 10]))
 	_vow.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(_vow)
