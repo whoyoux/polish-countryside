@@ -78,16 +78,6 @@ static func roof(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> v
 	node.rotation_degrees.y = 90.0
 
 
-static func spire(parent: Node3D, radius: float, height: float, pos: Vector3, color: Color) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.0
-	mesh.bottom_radius = radius
-	mesh.height = height
-	mesh.radial_segments = 4
-	var node := _mesh(parent, mesh, pos + Vector3.UP * height * 0.5, color)
-	node.rotation_degrees.y = 45.0
-
-
 ## Napis namalowany na tablicy, tym samym krojem co reszta gry.
 static func sign_text(parent: Node3D, text: String, pos: Vector3, height: float, color: Color) -> Label3D:
 	if _sign_font == null:

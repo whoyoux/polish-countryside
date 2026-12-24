@@ -41,7 +41,6 @@ const ASPHALT := Color("55565a")
 const DIRT := Color("8a7250")
 const WOOD := Color("7a5a3a")
 const METAL := Color("6d757a")
-const GLASS := Color("8fb3c4")
 const CONCRETE := Color("a3a29b")
 const WHITE := Color("ece7da")
 const MAGDA_RED := Color("b3282d")
@@ -124,6 +123,7 @@ const LOOSE_SCRAP: Array[Vector2] = [
 ## Zlom na kazdej posesji: za domem i z boku (wzgledem domu).
 const YARD_SCRAP: Array[Vector3] = [Vector3(-3, 0, -5.2), Vector3(5.6, 0, -1)]
 const SCALE := Vector3(7.5, 0, 30)
+const SCRAP_HEAP := Vector3(6.0, 0, 34.6)
 
 ## Podworko Burka: ogrodzone, z dwiema furtkami i z wieksza liczba puszek niz gdziekolwiek.
 const DOG_YARD := Rect2(47, -33, 15, 13.5)
@@ -283,14 +283,15 @@ func _build_shop_interior(shop: Node3D) -> void:
 	B.model(shop, "props/notebook", Vector3(1.0, 1.06, -1.08), -8.0)
 	B.model(shop, "props/radio", Vector3(-0.72, 1.06, -3.1), 50.0)
 	_marker(shop, "Radio", Vector3(-0.72, 1.2, -3.1), "radio")
-	B.model(shop, "props/flypaper", Vector3(0.8, 2.6, -2.7))
+	B.model(shop, "props/flypaper", Vector3(-1.75, 2.6, -2.7))
 	B.model(shop, "props/calendar", Vector3(-0.68, 1.62, -3.79))
 	_marker(shop, "Counter", Vector3(2.0, 0, 0), "shop_counter")
 
 	# Wino i małpki za plecami pani Magdy.
 	B.model(shop, "props/wine_shelf", Vector3(2.4, 0, -3.6))
-	B.box(shop, Vector3(3.4, 0.4, 0.05), Vector3(2.4, 3.08, -3.5), WOOD, false)
-	B.sign_text(shop, "NA ZESZYT NIE DAJEMY", Vector3(2.4, 3.28, -3.46), 0.36, WHITE)
+	# Na lewo od środka lady, bo z prawej u góry ekranu jest zegar.
+	B.box(shop, Vector3(3.2, 0.4, 0.05), Vector3(0.35, 3.1, -3.7), WOOD, false)
+	B.sign_text(shop, "NA ZESZYT NIE DAJEMY", Vector3(0.35, 3.3, -3.66), 0.36, WHITE)
 	_fill_shelf(shop, "props/cheap_wine", Vector3(0.15, 1.15, -3.6), 14, 0.345)
 	_fill_shelf(shop, "props/vodka_small", Vector3(0.1, 1.85, -3.6), 20, 0.24)
 	_fill_shelf(shop, "props/flask", Vector3(0.15, 2.55, -3.6), 14, 0.345)
@@ -384,13 +385,17 @@ func _fill_shelf(parent: Node3D, path: String, first: Vector3, count: int, step:
 
 
 func _shop_light(parent: Node3D, pos: Vector3, color: Color, energy: float, reach: float) -> void:
+	_lamp(parent, pos, color, energy, reach).add_to_group("shop_light")
+
+
+func _lamp(parent: Node3D, pos: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
 	lamp.position = pos
 	lamp.omni_range = reach
 	lamp.light_energy = energy
 	lamp.light_color = color
-	lamp.add_to_group("shop_light")
 	parent.add_child(lamp)
+	return lamp
 
 
 func _build_bench(parent: Node3D, pos: Vector3) -> void:
@@ -457,69 +462,55 @@ func _evening_light(model: Node3D) -> void:
 
 func _build_barn(pos: Vector3) -> void:
 	var barn := B.group(self, "Barn", pos, 180.0)
-	B.box(barn, Vector3(9, 4, 12), Vector3.ZERO, Color("6a4b32"))
-	var top := B.group(barn, "Roof", Vector3(0, 4, 0), 90.0)
-	B.roof(top, Vector3(12.8, 3, 10), Vector3.ZERO, METAL)
-	B.box(barn, Vector3(3.6, 3.2, 0.1), Vector3(0, 0, 6.03), Color("4a3423"), false)
+	var model := B.model(barn, "buildings/barn", Vector3.ZERO)
+	B.tint(model, "Roof", Color("8f989c"))
+	_evening_light(model)
+	B.solid(barn, Vector3(9, 4, 12), Vector3.ZERO)
 
 
 func _build_scrap_yard(pos: Vector3) -> void:
 	var yard := B.group(self, "ScrapYard", pos, 90.0)
-	B.box(yard, Vector3(1.6, 0.25, 1.1), Vector3.ZERO, METAL)
-	B.box(yard, Vector3(0.12, 1.3, 0.12), Vector3(0, 0, -0.45), METAL)
-	B.box(yard, Vector3(0.6, 0.4, 0.1), Vector3(0, 1.25, -0.4), WHITE, false)
+	B.model(yard, "props/junk_scale", Vector3.ZERO)
+	B.solid(yard, Vector3(1.6, 0.25, 1.1), Vector3.ZERO)
+	B.solid(yard, Vector3(0.12, 1.3, 0.12), Vector3(0, 0, -0.45))
 	for x: float in [-1.6, 1.6]:
-		B.box(yard, Vector3(0.1, 2.6, 0.1), Vector3(x, 0, -0.9), WOOD)
-	B.box(yard, Vector3(3.5, 0.6, 0.08), Vector3(0, 2.1, -0.9), WHITE, false)
-	B.sign_text(yard, "SKUP ZŁOMU", Vector3(0, 2.4, -0.84), 0.4, Color("2b2b2b"))
+		B.solid(yard, Vector3(0.1, 2.6, 0.1), Vector3(x, 0, -0.9))
+	B.sign_text(yard, "SKUP ZŁOMU", Vector3(0, 2.4, -0.84), 0.5, Color("2b2b2b"))
 	_marker(yard, "Scale", Vector3.ZERO, "scrap_buyer")
 	_marker(yard, "CartForSale", Vector3(4.6, 0, -1.7), "cart_shop")
+	# Sterta przy scianie stodoly, za waga.
+	B.model(self, "props/scrap_heap", SCRAP_HEAP, 90.0)
+	B.solid(self, Vector3(2.4, 1.1, 2.0), SCRAP_HEAP)
 
 
 ## Komisariat z izba wytrzezwien. Front (+Z) jest zwrocony do drogi, cela jest po lewej, drzwi po prawej.
 func _build_station(pos: Vector3) -> void:
 	var blue := Color("2b4a80")
-	var plaster := Color("d5d8d2")
 	var station := B.group(self, "Station", pos, 180.0)
-	B.box(station, Vector3(9, 0.03, 7), Vector3.ZERO, Color("9a9c97"), false)
-	B.box(station, Vector3(9, 3.2, 0.2), Vector3(0, 0, -3.4), plaster)
-	for x: float in [-4.4, 4.4]:
-		B.box(station, Vector3(0.2, 3.2, 6.8), Vector3(x, 0, 0), plaster)
-	# Front: okno i otwarte drzwi przy x = 2.5.
-	B.box(station, Vector3(2.0, 3.2, 0.2), Vector3(-3.4, 0, 3.4), plaster)
-	B.box(station, Vector3(2.0, 1.0, 0.2), Vector3(-1.4, 0, 3.4), plaster)
-	B.box(station, Vector3(2.0, 0.8, 0.2), Vector3(-1.4, 2.4, 3.4), plaster)
-	B.box(station, Vector3(2.0, 1.4, 0.06), Vector3(-1.4, 1.0, 3.4), Color(GLASS, 0.35))
-	B.box(station, Vector3(2.0, 3.2, 0.2), Vector3(0.6, 0, 3.4), plaster)
-	B.box(station, Vector3(1.8, 0.8, 0.2), Vector3(2.5, 2.4, 3.4), plaster)
-	B.box(station, Vector3(1.0, 3.2, 0.2), Vector3(3.9, 0, 3.4), plaster)
-	B.box(station, Vector3(0.08, 2.35, 1.4), Vector3(3.45, 0, 4.2), blue)
-	B.box(station, Vector3(9.6, 0.3, 7.6), Vector3(0, 3.2, 0), METAL)
-	B.box(station, Vector3(9.05, 0.35, 7.05), Vector3(0, 2.85, 0), blue, false)
-	B.box(station, Vector3(5, 0.7, 0.12), Vector3(0, 3.5, 3.7), blue, false)
-	B.sign_text(station, "KOMISARIAT", Vector3(0, 3.85, 3.78), 0.5, Color.WHITE)
-	B.sign_text(station, "OBIEG PUSZEK POD KONTROLĄ", Vector3(-1.4, 0.55, 3.52), 0.13, blue)
-	B.glow(station, Vector3(0.35, 0.25, 0.35), Vector3(2.5, 3.5, 3.6), Color("4f8fff"))
-	B.box(station, Vector3(3, 0.02, 3), Vector3(2.5, 0, 5), CONCRETE, false)
-	# Cela: kraty z dwoch stron, w srodku prycza i kubel.
-	for i in 12:
-		B.cylinder(station, 0.03, 2.85, Vector3(-0.6, 0, -3.15 + i * 0.32), METAL, false)
-		B.cylinder(station, 0.03, 2.85, Vector3(-4.2 + i * 0.32, 0, 0.4), METAL, false)
-	var side_bars := BoxShape3D.new()
-	side_bars.size = Vector3(0.12, 3.2, 3.8)
-	B.collider(station, side_bars, Vector3(-0.6, 1.6, -1.45))
-	var front_bars := BoxShape3D.new()
-	front_bars.size = Vector3(3.8, 3.2, 0.12)
-	B.collider(station, front_bars, Vector3(-2.5, 1.6, 0.4))
-	B.box(station, Vector3(0.8, 0.4, 2.0), Vector3(-3.85, 0, -2.2), WOOD)
-	B.cylinder(station, 0.18, 0.35, Vector3(-1.1, 0, -3.0), blue, false)
-	B.sign_text(station, "IZBA WYTRZEŹWIEŃ", Vector3(-2.5, 2.5, 0.48), 0.24, MAGDA_RED)
-	B.sign_text(station, "BYŁEM TU. MIETEK", Vector3(-2.3, 1.5, -3.28), 0.16, Color("5a5a5a"))
-	# Biurko dyzurnego.
-	B.box(station, Vector3(2.4, 0.85, 0.8), Vector3(2.5, 0, -1.8), WOOD)
-	B.box(station, Vector3(0.4, 0.05, 0.3), Vector3(2.1, 0.85, -1.8), WHITE, false)
-	B.box(station, Vector3(0.25, 0.12, 0.2), Vector3(3.2, 0.85, -1.8), Color("2b2b2b"), false)
-	B.sign_text(station, "KAUCJA TYLKO GOTÓWKĄ", Vector3(2.5, 1.9, -3.28), 0.18, blue)
+	_evening_light(B.model(station, "buildings/station", Vector3.ZERO))
+	B.model(station, "buildings/station_inside", Vector3.ZERO)
+	# Sciany, okno przy x = -1.4, otwarte drzwi przy x = 2.5, dach i meble: wymiar i srodek podstawy.
+	for part: Array in [
+		[Vector3(9, 3.2, 0.2), Vector3(0, 0, -3.4)],
+		[Vector3(0.2, 3.2, 6.8), Vector3(-4.4, 0, 0)],
+		[Vector3(0.2, 3.2, 6.8), Vector3(4.4, 0, 0)],
+		[Vector3(6.0, 3.2, 0.2), Vector3(-1.4, 0, 3.4)],
+		[Vector3(1.8, 0.8, 0.2), Vector3(2.5, 2.4, 3.4)],
+		[Vector3(1.0, 3.2, 0.2), Vector3(3.9, 0, 3.4)],
+		[Vector3(0.08, 2.35, 1.4), Vector3(3.45, 0, 4.2)],
+		[Vector3(9.6, 0.3, 7.6), Vector3(0, 3.2, 0)],
+		[Vector3(0.12, 3.2, 3.8), Vector3(-0.6, 0, -1.45)],
+		[Vector3(3.8, 3.2, 0.12), Vector3(-2.5, 0, 0.4)],
+		[Vector3(0.8, 0.4, 2.0), Vector3(-3.85, 0, -2.2)],
+		[Vector3(2.4, 0.85, 0.8), Vector3(2.5, 0, -1.8)],
+	]:
+		B.solid(station, part[0], part[1])
+	B.sign_text(station, "KOMISARIAT", Vector3(0, 3.85, 3.78), 0.62, Color.WHITE)
+	B.sign_text(station, "OBIEG PUSZEK POD KONTROLĄ", Vector3(-1.4, 0.65, 3.52), 0.2, Color.WHITE)
+	B.sign_text(station, "IZBA WYTRZEŹWIEŃ", Vector3(-2.5, 2.62, 0.48), 0.32, MAGDA_RED)
+	B.sign_text(station, "BYŁEM TU. MIETEK", Vector3(-2.6, 1.62, -3.28), 0.2, Color("5a5a5a"))
+	B.sign_text(station, "KAUCJA TYLKO GOTÓWKĄ", Vector3(2.6, 1.95, -3.28), 0.26, blue)
+	_lamp(station, Vector3(1.6, 2.6, 0.4), Color("eaf2ff"), 0.8, 7.0)
 	_marker(station, "Cell", Vector3(-2.2, 0, -1.4), "station_cell")
 	_marker(station, "Desk", Vector3(2.5, 0, -0.8), "station_desk")
 	_marker(station, "Exit", Vector3(2.5, 0, 5.4), "station_exit")

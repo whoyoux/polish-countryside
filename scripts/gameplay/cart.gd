@@ -8,7 +8,6 @@ const B := preload("res://scripts/village/builder.gd")
 
 const PRICE := 4500
 const AHEAD := 0.95
-const STEEL := Color("aeb6bb")
 const HANDLE := Color("b3282d")
 
 var _shop: Node3D
@@ -122,34 +121,8 @@ func _pushes(peer: int) -> bool:
 
 ## Raczka jest z tylu (+Z), od strony gracza.
 static func make_model() -> Node3D:
-	var root := Node3D.new()
+	var root := (load("res://assets/models/props/cart.glb") as PackedScene).instantiate() as Node3D
 	root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	B.box(root, Vector3(0.56, 0.04, 0.8), Vector3(0, 0.42, 0), STEEL, false)
-	B.box(root, Vector3(0.5, 0.03, 0.75), Vector3(0, 0.18, 0), STEEL, false)
-	# Kosz z pretow.
-	for x: float in [-0.29, 0.29]:
-		for y: float in [0.55, 0.7, 0.86]:
-			B.box(root, Vector3(0.02, 0.02, 0.84), Vector3(x, y, 0), STEEL, false)
-		for i in 7:
-			B.box(root, Vector3(0.015, 0.45, 0.015), Vector3(x, 0.42, -0.4 + i * 0.133), STEEL, false)
-		for z: float in [-0.32, 0.32]:
-			B.box(root, Vector3(0.03, 0.34, 0.03), Vector3(x * 0.85, 0.1, z), STEEL, false)
-			B.box(root, Vector3(0.05, 0.12, 0.12), Vector3(x * 0.85, 0, z), Color("26262a"), false)
-		B.box(root, Vector3(0.03, 0.03, 0.22), Vector3(x, 0.95, 0.5), STEEL, false)
-	for z: float in [-0.41, 0.41]:
-		for y: float in [0.55, 0.7, 0.86]:
-			B.box(root, Vector3(0.58, 0.02, 0.02), Vector3(0, y, z), STEEL, false)
-		for i in 5:
-			B.box(root, Vector3(0.015, 0.45, 0.015), Vector3(-0.22 + i * 0.11, 0.42, z), STEEL, false)
-	B.box(root, Vector3(0.64, 0.05, 0.05), Vector3(0, 0.95, 0.6), HANDLE, false)
-	var cans := B.group(root, "Cans", Vector3(0, 0.46, 0))
-	var colors: Array[Color] = [Color("d9762b"), Color("3d6b3a"), Color("a3262a"), Color("d8b23c"), Color("2f6f8f")]
-	for i in 15:
-		B.cylinder(cans, 0.055, 0.15, Vector3(-0.2 + (i % 3) * 0.2, (i % 2) * 0.12, -0.32 + floorf(i / 3.0) * 0.15), colors[i % 5], false)
-	cans.visible = false
-	var scrap := B.group(root, "Scrap", Vector3(0, 0.6, 0), 20.0)
-	B.box(scrap, Vector3(0.12, 0.1, 1.0), Vector3(0.1, 0.12, 0), Color("8a4b2c"), false)
-	B.box(scrap, Vector3(0.3, 0.24, 0.24), Vector3(-0.1, 0.05, -0.15), Color("23262b"), false)
-	B.cylinder(scrap, 0.17, 0.2, Vector3(-0.08, 0.05, 0.2), Color("8d959a"), false)
-	scrap.visible = false
+	for part: String in ["Cans", "Scrap"]:
+		(root.get_node(part) as Node3D).visible = false
 	return root

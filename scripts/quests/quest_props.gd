@@ -7,9 +7,7 @@ const B := preload("res://scripts/village/builder.gd")
 const Data := preload("res://scripts/quests/quest_data.gd")
 const QuestLog := preload("res://scripts/quests/quest_log.gd")
 
-const BARK := Color("6b4a2f")
-const CUT := Color("d8b27a")
-const PAPER := Color("f6efdc")
+const INK := Color("2b1a10")
 const PIN_COLOR := Color("f5b54a")
 const PIN_EDGE := Color("2b1a10")
 ## Znaczek nad zleceniodawca widac z takiej odleglosci.
@@ -81,13 +79,8 @@ func _process(delta: float) -> void:
 
 func _build_wood() -> void:
 	var site := B.group(self, "WoodSite", Data.WOOD_BLOCK, 20.0)
-	B.cylinder(site, 0.36, 0.5, Vector3.ZERO, BARK)
-	B.cylinder(site, 0.33, 0.015, Vector3(0, 0.5, 0), CUT, false)
-	# Siekiera wbita z boku pienka.
-	var axe := B.group(site, "Axe", Vector3(0.24, 0.52, -0.1), 30.0)
-	axe.rotation_degrees.z = -38.0
-	B.box(axe, Vector3(0.05, 0.75, 0.04), Vector3.ZERO, Color("a8814f"), false)
-	B.box(axe, Vector3(0.24, 0.13, 0.05), Vector3(-0.06, 0.02, 0), Color("8d959b"), false)
+	B.model(site, "props/chopping_block", Vector3.ZERO)
+	B.solid(site, Vector3(0.64, 0.5, 0.64), Vector3.ZERO)
 	for i: int in Data.QUESTS[&"wood"]["goal"]:
 		# Dwa stosy: 4 + 3 + 2 + 1 klocki.
 		var row := 0
@@ -95,36 +88,18 @@ func _build_wood() -> void:
 		while column >= 4 - row:
 			column -= 4 - row
 			row += 1
-		var at := Vector3((column + row * 0.5) * 0.27 - 0.4, 0.13 + row * 0.23, 0)
-		var log_node := B.group(site, "Log", at + Vector3(-0.6, 0, 1.3))
-		_lying_log(log_node, 0.13, BARK)
-		_raw.append(log_node)
-		var piece := B.group(site, "Split", at + Vector3(1.5, 0, 0.7))
-		B.box(piece, Vector3(0.2, 0.09, 0.45), Vector3(0, -0.12, 0), CUT, false)
-		B.box(piece, Vector3(0.17, 0.08, 0.45), Vector3(0.02, -0.01, 0), BARK, false)
-		_split.append(piece)
+		var at := Vector3((column + row * 0.5) * 0.28 - 0.4, row * 0.23, 0)
+		_raw.append(B.model(site, "props/firelog", at + Vector3(-0.6, 0, 1.3), 180.0 * (i % 2)))
+		_split.append(B.model(site, "props/split_wood", at + Vector3(1.5, 0, 0.7), 180.0 * (i % 2)))
 	_wood_pin = _pin(Data.WOOD_BLOCK + Vector3.UP * 1.3)
-
-
-func _lying_log(parent: Node3D, radius: float, color: Color) -> void:
-	var holder := Node3D.new()
-	holder.rotation.x = PI / 2.0
-	parent.add_child(holder)
-	B.cylinder(holder, radius, 0.5, Vector3(0, -0.25, 0), color, false)
-	B.cylinder(holder, radius * 0.88, 0.52, Vector3(0, -0.26, 0), CUT, false)
 
 
 func _build_poster(data: Array) -> void:
 	var poster := B.group(self, "Poster", data[0], data[1])
-	B.box(poster, Vector3(0.8, 1.1, 0.02), Vector3(0, -0.55, 0), PAPER, false)
-	B.box(poster, Vector3(0.8, 0.2, 0.022), Vector3(0, 0.35, 0), Color("b3282d"), false)
-	B.sign_text(poster, "DOŻYNKI", Vector3(0, 0.45, 0.02), 0.15, Color.WHITE)
-	B.sign_text(poster, "w tym roku", Vector3(0, 0.15, 0.02), 0.085, Color("2b1a10"))
-	B.sign_text(poster, "bez incydentów", Vector3(0, 0.04, 0.02), 0.085, Color("2b1a10"))
-	# Snopek.
-	B.box(poster, Vector3(0.1, 0.3, 0.024), Vector3(0, -0.45, 0), Color("d3b257"), false)
-	B.box(poster, Vector3(0.26, 0.12, 0.024), Vector3(0, -0.25, 0), Color("d3b257"), false)
-	B.box(poster, Vector3(0.14, 0.04, 0.026), Vector3(0, -0.34, 0), Color("b3282d"), false)
+	B.model(poster, "props/poster", Vector3(0, -0.55, 0))
+	B.sign_text(poster, "DOŻYNKI", Vector3(0, 0.44, 0.02), 0.2, Color.WHITE)
+	B.sign_text(poster, "w tym roku", Vector3(0, 0.2, 0.02), 0.15, INK)
+	B.sign_text(poster, "bez incydentów", Vector3(0, 0.07, 0.02), 0.14, INK)
 	_posters.append(poster)
 	var outline := B.group(self, "PosterOutline", data[0], data[1])
 	B.box(outline, Vector3(0.8, 1.1, 0.02), Vector3(0, -0.55, 0), Color(PIN_COLOR, 0.35), false)

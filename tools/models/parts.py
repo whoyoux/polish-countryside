@@ -194,7 +194,7 @@ def roof_side(m, width, length, kind, color="tint", coarse=1.0):
             m.box((width - 0.05 * (row % 2), 0.07, long + 0.12), (0.02 * (row % 3 - 1), -0.02, (row + 0.5) * long), color, bevel=0, turn=(-5, 0, 0))
     else:
         m.box((width, 0.07, length), (0, -0.05, length / 2), color, bevel=0)
-        ribs = round(width / 0.62)
+        ribs = round(width / (0.62 * coarse))
         for i in range(ribs + 1):
             m.box((0.05, 0.05, length), (-width / 2 + 0.03 + i * (width - 0.06) / ribs, 0.02, length / 2), color, bevel=0)
 

@@ -10,6 +10,7 @@ Każdy model powstaje ze skryptu, a w repo leży też gotowy plik. Do grania, te
 | Klocki do budowania | `tools/models/kit.py` |
 | Części budynków i drobiazgi do wielu modeli | `tools/models/parts.py` |
 | Puszki, butelki i etykiety | `tools/models/goods.py` |
+| Złom | `tools/models/junk.py` |
 | Części postaci | `tools/models/people.py` |
 | Szkielet i animacje zwierząt | `tools/models/rig.py` i skrypt zwierzęcia |
 | Szkielet i animacje ludzi | `assets/animations/people.glb` |
@@ -68,7 +69,7 @@ Gotowe części są w `parts.py`, a wzorem są `buildings/shop.py` (z wnętrzem)
 | `parts.window`, `parts.frame`, `parts.sun_grille` | Okno z szybą i parapetem, sama rama, krata w słoneczko |
 | `parts.awning`, `parts.downpipe`, `parts.bare_brick` | Markiza w pasy, rynna, dziura w tynku z cegłami |
 | `parts.tiles`, `parts.planks` | Podłoga z kafli albo płyt, boazeria i drzwi z desek |
-| `parts.gable_roof`, `parts.gables` | Dach dwuspadowy z blachy, eternitu, dachówki albo gontu (`kind`) i szczyty, gładkie albo z desek |
+| `parts.gable_roof`, `parts.gables` | Dach dwuspadowy z blachy, eternitu, dachówki albo gontu (`kind`, a na duży dach `coarse=2`) i szczyty, gładkie albo z desek |
 | `parts.home_window`, `parts.home_door`, `parts.steps` | Okno z firankami, kwiatami i okiennicami, drzwi, schodki. Okno samo dokłada światło do `LightWindows` |
 | `parts.chimney`, `parts.gutter`, `parts.antenna`, `parts.satellite_dish` | Komin, rynna pod okapem, antena i talerz |
 | `parts.blocks`, `parts.path` | Ściana z gołych pustaków, płyty od furtki do drzwi |

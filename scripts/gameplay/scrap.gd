@@ -260,27 +260,5 @@ func _set_spot(index: int, kind: StringName) -> void:
 
 static func make_model(kind: StringName) -> Node3D:
 	var root := Node3D.new()
-	var rust := Color("8a4b2c")
-	var steel := Color("8d959a")
-	match kind:
-		&"pot":
-			B.cylinder(root, 0.2, 0.24, Vector3.ZERO, steel, false)
-			B.box(root, Vector3(0.56, 0.04, 0.06), Vector3(0, 0.17, 0), Color("3a3a3c"), false)
-		&"pipe":
-			B.box(root, Vector3(1.2, 0.1, 0.1), Vector3.ZERO, rust, false)
-			B.box(root, Vector3(0.1, 0.1, 0.4), Vector3(0.55, 0, 0.2), rust, false)
-		&"cable":
-			for i in 3:
-				B.cylinder(root, 0.26 - i * 0.03, 0.06, Vector3(0, i * 0.06, 0), Color("c4662f") if i % 2 == 0 else Color("2b2b2b"), false)
-		&"gutter":
-			B.box(root, Vector3(1.7, 0.12, 0.18), Vector3.ZERO, Color("b9c0c4"), false)
-			B.box(root, Vector3(0.12, 0.5, 0.18), Vector3(0.8, 0, 0), Color("b9c0c4"), false)
-		&"battery":
-			B.box(root, Vector3(0.42, 0.3, 0.26), Vector3.ZERO, Color("23262b"), false)
-			for x: float in [-0.13, 0.13]:
-				B.cylinder(root, 0.035, 0.36, Vector3(x, 0, 0), Color("c8432b") if x < 0.0 else steel, false)
-		&"radiator":
-			for i in 7:
-				B.box(root, Vector3(0.1, 0.6, 0.18), Vector3(-0.39 + i * 0.13, 0, 0), Color("e6e2d6"), false)
-			B.box(root, Vector3(0.95, 0.06, 0.08), Vector3(0, 0.08, 0), Color("cfcabb"), false)
+	B.model(root, "props/scrap_%s" % kind, Vector3.ZERO)
 	return root
