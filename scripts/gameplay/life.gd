@@ -62,6 +62,7 @@ var cart: Cart
 var dog: GuardDog
 var vow: Vow
 var officer: Officer
+var dispute: Dispute
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 ## Rodzaj opakowania w kazdym miejscu albo &"".
@@ -103,6 +104,7 @@ func _ready() -> void:
 	dog = _add_module(GuardDog.new(), "GuardDog")
 	vow = _add_module(Vow.new(), "Vow")
 	officer = _add_module(Officer.new(), "Officer")
+	dispute = _add_module(Dispute.new(), "Dispute")
 	Net.game_message.connect(_on_message)
 	Net.npcs_moved.connect(_on_npcs_moved)
 	Net.players_changed.connect(_on_players_changed)

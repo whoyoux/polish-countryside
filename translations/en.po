@@ -1991,3 +1991,195 @@ msgstr "Kept! Run and collect your reward."
 
 msgid "Izba wytrzeźwień. Leż i myśl."
 msgstr "Drunk tank. Lie down and think."
+
+msgid "Pokłóć się o puszki: %s"
+msgstr "Argue over cans with %s"
+
+msgid "Dobra, gramy!"
+msgstr "Fine, let's play!"
+
+msgid "Nie to nie. Obejdzie się bez kłótni."
+msgstr "No means no. There'll be no argument."
+
+msgid "Puszka sprzed nosa! Spójrz w oczy i się pokłóć."
+msgstr "Snatched from under your nose! Look them in the eye and argue."
+
+msgid "Dopiero co była odmowa. Daj ochłonąć."
+msgstr "You've just been turned down. Let things cool off."
+
+msgid "Ktoś z was nie ma tylu puszek albo ma ręce zajęte."
+msgstr "One of you is short of cans or has their hands full."
+
+msgid "Jedna kłótnia naraz."
+msgstr "One argument at a time."
+
+msgid "Kłótnia rozeszła się po kościach."
+msgstr "The argument fizzled out."
+
+msgid "Cisza. Nikt się nie przyznaje do tych puszek."
+msgstr "Silence. Nobody owns up to those cans."
+
+msgid "%s wygrywa kłótnię i zgarnia puszki: %d"
+msgstr "%s wins the argument and takes the cans: %d"
+
+msgid "Oszustwo! Winowajca: %s"
+msgstr "Cheating! Culprit: %s"
+
+msgid "Fałszywe oskarżenie!"
+msgstr "False accusation!"
+
+msgid "Remis! Jeszcze raz."
+msgstr "A draw! Go again."
+
+msgid "Puszki zgarnia: %s"
+msgstr "The cans go to %s"
+
+msgid "To moje puszki!"
+msgstr "Those cans are mine!"
+
+msgid "Odpuść"
+msgstr "Let it go"
+
+msgid "Pokłóć się"
+msgstr "Start an argument"
+
+msgid "Kłótnia z: %s"
+msgstr "Argument with %s"
+
+msgid "Ile puszek wykłada każdy z was?"
+msgstr "How many cans does each of you put up?"
+
+msgid "Kości"
+msgstr "Dice"
+
+msgid "Oczko"
+msgstr "Twenty-one"
+
+msgid "Trzy kości, wygrywa wyższa suma. Kostkę można podmienić, o ile nikt nie patrzy na ręce."
+msgstr "Three dice, the higher total wins. You can swap a die, as long as nobody is watching your hands."
+
+msgid "Kto bliżej 21, ale nie wyżej. As to 11, król 4, dama 3, walet 2. Rękawy bywają szerokie."
+msgstr "Closest to 21 without going over. An ace is 11, a king 4, a queen 3, a jack 2. Sleeves can be roomy."
+
+msgid "%s, po %d szt. od każdego"
+msgstr "%s, cans from each of you: %d"
+
+msgid "Propozycja padła. Czekaj na odpowiedź i nie odchodź."
+msgstr "The challenge is out. Stay close and wait for an answer."
+
+msgid "Spójrz w twarz: gramy"
+msgstr "Look at their face: play"
+
+msgid "Nie ma mowy"
+msgstr "No way"
+
+msgid "na stole %d szt."
+msgstr "pot of %d"
+
+msgid "Rzuć od nowa"
+msgstr "Roll again"
+
+msgid "Uczciwie, wszystkie trzy."
+msgstr "Fair and square, all three."
+
+msgid "Podmień kość"
+msgstr "Swap a die"
+
+msgid "Najsłabsza zmieni się w szóstkę."
+msgstr "Your lowest one becomes a six."
+
+msgid "Patrz na ręce"
+msgstr "Watch the hands"
+
+msgid "Kości zostają, a oszust przegrywa."
+msgstr "You keep your dice and a cheater loses."
+
+msgid "Dobierz"
+msgstr "Hit"
+
+msgid "Byle nie ponad 21."
+msgstr "Just don't go over 21."
+
+msgid "Wystarczy"
+msgstr "Stand"
+
+msgid "Zostajesz z tym, co masz."
+msgstr "You keep what you have."
+
+msgid "Karta z rękawa"
+msgstr "Up the sleeve"
+
+msgid "Zamiast ostatniej. Na pewno lepsza."
+msgstr "Replaces your last card. Surely a better one."
+
+msgid "Sprawdź rękaw"
+msgstr "Check the sleeve"
+
+msgid "Oszust przegrywa. Pomyłka kosztuje %d szt."
+msgstr "A cheater loses. Being wrong costs %d."
+
+msgid "Uznaj przegraną"
+msgstr "Admit defeat"
+
+msgid "Zdarza się najlepszym."
+msgstr "Happens to the best of us."
+
+msgid "Rzut od nowa"
+msgstr "Rolled again"
+
+msgid "Podmiana!"
+msgstr "Swapped!"
+
+msgid "Patrzy na ręce"
+msgstr "Watching"
+
+msgid "Kości się toczą..."
+msgstr "The dice are rolling..."
+
+msgid "Rozdanie. Bez podglądania!"
+msgstr "Dealing. No peeking!"
+
+msgid "Twój ruch już padł. Teraz druga strona."
+msgstr "You've made your move. Now the other side."
+
+msgid "Karty na stół! Znaczy, kości."
+msgstr "Cards on the table! Dice, that is."
+
+msgid "Remis. Tasowanie od nowa."
+msgstr "A draw. Shuffling again."
+
+msgid "Wygrywasz, chyba że ktoś zajrzy ci w rękaw."
+msgstr "You're winning, unless someone checks your sleeve."
+
+msgid "Remis"
+msgstr "Draw"
+
+msgid "Wygrana!"
+msgstr "You win!"
+
+msgid "Przegrana"
+msgstr "You lose"
+
+msgid "Nikt nie odpuszcza. Jeszcze raz!"
+msgstr "Nobody backs down. Go again!"
+
+msgid "Zgarniasz ze stołu puszki: %d."
+msgstr "Cans you take from the table: %d."
+
+msgid "Przepadły puszki: %d."
+msgstr "Cans lost: %d."
+
+msgid "Walkower."
+msgstr "Walkover."
+
+msgid "Oszust złapany za rękę!"
+msgstr "You caught the cheater red-handed!"
+
+msgid "Wydało się oszustwo."
+msgstr "Your cheating came to light."
+
+msgid "Rękaw był czysty. Przyjmij przeprosiny."
+msgstr "Your sleeve was clean. Accept the apology."
+
+msgid "Rękaw był czysty. Trzeba przeprosić."
+msgstr "The sleeve was clean. Time to apologise."

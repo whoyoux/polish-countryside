@@ -270,6 +270,19 @@ func steal_from(victim: RefCounted, count: int) -> int:
 	return total
 
 
+## Wkłada opakowania (rodzaj -> liczba) do reklamówki, także komuś, kto akurat leży. Zwraca te, które się nie zmieściły.
+func add_empties(loot: Dictionary) -> Dictionary:
+	var rest := {}
+	for kind: StringName in loot:
+		var fits := clampi(bag_capacity() - empties_count(), 0, loot[kind])
+		if fits > 0:
+			empties[kind] = empties.get(kind, 0) + fits
+		if fits < loot[kind]:
+			rest[kind] = loot[kind] - fits
+	changed.emit()
+	return rest
+
+
 ## Oddaje całą reklamówkę i zwraca zarobioną kwotę.
 func sell_empties() -> int:
 	if not can_act():

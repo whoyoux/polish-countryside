@@ -33,6 +33,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/npc/officer.gd`, `officer_rules.gd` | Dzielnicowy: obchód, pościg i mandat (`LifeModule`) oraz same zasady tego, co widzi |
 | `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |
 | `scripts/theft/` | Podkradanie puszek graczom: zasady klikania (`grab.gd`), gra i sieć (`theft.gd`, też `LifeModule`). Ostrzeżenie rysuje `scripts/ui/theft_hud.gd` |
+| `scripts/dispute/` | Kłótnia o puszki: zasady kości i oczka (`dice.gd`, `cards.gd`, wspólne `table_game.gd`), gra i sieć (`dispute.gd`, też `LifeModule`), stół ze stawką (`dispute_table.gd`). Ekrany to `dispute_menu.gd` i `dispute_hud.gd` w `scripts/ui/` |
 | `scripts/gameplay/` (reszta) | Same zasady i ceny, bez scen i sieci |
 | `assets/models/`, `tools/models/` | Własne modele 3D i skrypty Blendera, z których powstają ([modele.md](modele.md)) |
 | `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry |

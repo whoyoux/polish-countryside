@@ -123,6 +123,9 @@ func _test_bag_limit() -> void:
 	for i in ZulState.BAG_CAPACITY:
 		zul.collect(&"can")
 	_check(not zul.collect(&"can") and zul.empties_count() == ZulState.BAG_CAPACITY, "bag is full")
+	zul.empties = { &"can": ZulState.BAG_CAPACITY - 1 }
+	var rest := zul.add_empties({ &"can": 2, &"glass_bottle": 1 })
+	_check(zul.empties == { &"can": ZulState.BAG_CAPACITY } and rest == { &"can": 1, &"glass_bottle": 1 }, "won empties that do not fit are left over")
 
 
 func _test_hangover() -> void:
