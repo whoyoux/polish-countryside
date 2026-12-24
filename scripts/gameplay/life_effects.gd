@@ -39,6 +39,8 @@ func apply(message: Dictionary) -> void:
 			var block := QuestData.WOOD_BLOCK + Vector3.UP * 0.6
 			Effects.burst(Effects.Kind.CHIPS, self, block, 1.0 if message.h else 0.3)
 			_kick(int(message.o), 0.35)
+			if int(message.o) == Net.local_id():
+				life.world.local_player().hands.swing()
 		"q_hen":
 			Effects.burst(Effects.Kind.FEATHERS, self, (message.p as Vector3) + Vector3.UP * 0.4)
 		"bin":
@@ -69,6 +71,8 @@ func _fly(model: Node3D, at: Vector3, taker: Node3D) -> void:
 	model.global_position = at
 	Effects.burst(Effects.Kind.SPARK, self, at + Vector3.UP * 0.12)
 	# Cialo gracza sie nie obraca, robi to tylko jego model.
+	if taker == life.world.local_player():
+		(taker as Player).hands.grab()
 	Effects.fly_to(model, taker, Basis(Vector3.UP, (taker as Player).yaw) * BAG if taker is Player else Vector3.UP * 0.75)
 
 
@@ -77,6 +81,8 @@ func _process(delta: float) -> void:
 		var zul := life.zul_of(player.peer_id)
 		if zul != null:
 			_compare(player, zul)
+			if player.hands != null:
+				player.hands.fill(zul.empties, zul.bag_capacity())
 			_snore(player, zul, delta)
 		_kick_up_dust(player, delta)
 

@@ -21,6 +21,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/core/settings.gd`, `settings_options.gd` | Ustawienia i ich zapis |
 | `scripts/core/music.gd`, `game_sound.gd` | Muzyka i dźwięki w miejscu zdarzenia ([dzwiek.md](dzwiek.md)) |
 | `scripts/player/player.gd` | Ruch, kamera, podnoszenie i rzucanie, kukiełki |
+| `scripts/player/view_hands.gd` | Ręce lokalnego gracza w kadrze: reklamówka z prawdziwą liczbą puszek, picie, jedzenie, siekiera, rączka wózka. Pozę zatrzymuje `--hands=sip:0.7` |
 | `scripts/items/` | Przedmioty i ich synchronizacja |
 | `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana, na której działają testy ruchu i przedmiotów |
 | `scripts/world/effects.gd`, `scripts/gameplay/life_effects.gd` | Drobinki (kurz, monety, wióry, pióra, dym) i miejsca, w których się pojawiają. Wszystkie naraz pokazuje `--show-effects` |

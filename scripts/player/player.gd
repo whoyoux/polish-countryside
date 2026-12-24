@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Postac gracza. Lokalny gracz sam liczy swoj ruch i wysyla stan innym.
 ## Pozostali gracze to "kukielki": plynnie dojezdzaja do ostatniego odebranego stanu.
 
+const Catalog := preload("res://scripts/gameplay/catalog.gd")
 const SPEED := 4.5
 const GROUND_ACCEL := 70.0
 const AIR_ACCEL := 18.0
@@ -130,6 +131,8 @@ var _animation_lock := 0.0
 var _carry_pose: CarryPose
 var _sip_pose: SipPose
 var _aim_shape: SphereShape3D
+## Tylko u lokalnego gracza.
+var hands: ViewHands
 var _step_distance := 0.0
 var _last_feet := Vector3.INF
 var _air_time := 0.0
@@ -165,6 +168,10 @@ func _ready() -> void:
 		camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		# Bez tego pierwsze klatki interpoluja od punktu (0, 0, 0) do miejsca startu.
 		reset_physics_interpolation()
+		if DisplayServer.get_name() != "headless":
+			hands = ViewHands.new()
+			hands.player = self
+			camera.add_child(hands)
 		if not test_control:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
@@ -805,6 +812,8 @@ func sip(product: StringName) -> void:
 		for mesh: Node in prop.find_children("*", "GeometryInstance3D", true, false):
 			(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	_sip_pose.start(prop)
+	if hands != null:
+		hands.sip(product, float(Catalog.PRODUCTS[product]["promile"]) > 0.0)
 
 
 func _play_once(animation_name: String, seconds: float) -> void:

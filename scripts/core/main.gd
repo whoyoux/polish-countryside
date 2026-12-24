@@ -15,7 +15,7 @@ extends Node
 ##   --menu-screen=settings|credits|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --show-effects, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --show-effects, --hands=sip:0.7 (eat, swing, grab), --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
 ##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
@@ -247,12 +247,23 @@ func _show_states() -> void:
 		zul.vow_pay = 3000
 		zul.vow_left = 95.0
 		zul.promile = 0.0
+	zul.cart = args.has("with-cart")
+	if args.has("hands"):
+		_hold_pose.call_deferred(String(args.hands))
 	if args.has("show-effects"):
 		life.effects.show_all()
 	if args.has("show-jail"):
 		life.station.lock_up(Net.local_id())
 	if args.has("show-over"):
 		zul.sober_seconds = 100000.0
+
+
+## Rece zatrzymane w wybranej chwili ruchu, np. --hands=sip:0.7.
+func _hold_pose(what: String) -> void:
+	var player := world.local_player()
+	while is_instance_valid(player) and player.hands != null:
+		player.hands.preview(what.get_slice(":", 0), float(what.get_slice(":", 1)))
+		await get_tree().process_frame
 
 
 # --- Zrzuty ekranu --------------------------------------------------------------
