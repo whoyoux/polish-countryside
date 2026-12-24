@@ -2,6 +2,8 @@ extends RefCounted
 ## Proste klocki, z których składa się wieś. Pozycja to zawsze środek podstawy.
 
 static var _materials := {}
+static var _box: BoxMesh
+static var _cylinder: CylinderMesh
 static var _tints := {}
 static var _sign_font: FontVariation
 
@@ -27,10 +29,8 @@ static func group(parent: Node3D, name: String, pos: Vector3, turn_deg := 0.0) -
 
 
 static func box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, solid := true) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
 	var center := pos + Vector3.UP * size.y * 0.5
-	_mesh(parent, mesh, center, color)
+	_mesh(parent, _unit_box(), center, color).scale = size
 	if solid:
 		var shape := BoxShape3D.new()
 		shape.size = size
@@ -48,21 +48,17 @@ static func model(parent: Node3D, path: String, pos: Vector3, turn_deg := 0.0) -
 
 ## Swiecaca bryla bez kolizji, np. okno, w ktorym pali sie swiatlo.
 static func glow(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mesh(parent, mesh, pos + Vector3.UP * size.y * 0.5, color).material_override = mat
+	var node := _mesh(parent, _unit_box(), pos + Vector3.UP * size.y * 0.5, color)
+	node.scale = size
+	node.material_override = mat
 
 
 static func cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, color: Color, solid := true) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
 	var center := pos + Vector3.UP * height * 0.5
-	_mesh(parent, mesh, center, color)
+	_mesh(parent, _unit_cylinder(), center, color).scale = Vector3(radius, height, radius)
 	if solid:
 		var shape := CylinderShape3D.new()
 		shape.radius = radius
@@ -151,6 +147,25 @@ static func tint(model: Node3D, part: String, color: Color) -> void:
 			mat.albedo_color = color
 			_tints[color] = mat
 		piece.material_override = _tints[color]
+
+
+## Jedna siatka na wszystkie pudelka i jedna na walce, rozciagane skala wezla. Dzieki temu karta graficzna
+## rysuje takie same bryly w jednym kolorze za jednym razem.
+static func _unit_box() -> Mesh:
+	if _box == null:
+		_box = BoxMesh.new()
+	return _box
+
+
+static func _unit_cylinder() -> Mesh:
+	if _cylinder == null:
+		_cylinder = CylinderMesh.new()
+		_cylinder.top_radius = 1.0
+		_cylinder.bottom_radius = 1.0
+		_cylinder.height = 1.0
+		_cylinder.radial_segments = 24
+		_cylinder.rings = 0
+	return _cylinder
 
 
 static func _mesh(parent: Node3D, mesh: Mesh, center: Vector3, color: Color) -> MeshInstance3D:
