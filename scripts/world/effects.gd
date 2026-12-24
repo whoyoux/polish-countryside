@@ -3,7 +3,7 @@ extends RefCounted
 ## Drobinki: kurz, monety, wiory, piora. Kazdy wybuch to jeden wezel, ktory sam znika.
 ## Liczy je procesor, bo sa male, a pierwszy raz na karcie graficznej potrafi przyciac gre.
 
-enum Kind { DUST, SPARK, COINS, CHIPS, FEATHERS, STARS, FOAM, SNORE, DROPS }
+enum Kind { DUST, SPARK, COINS, CHIPS, FEATHERS, STARS, FOAM, SNORE, DROPS, HEARTS }
 
 const COLORS := {
 	Kind.DUST: [Color("cdb48c"), Color("a98f69")],
@@ -15,6 +15,7 @@ const COLORS := {
 	Kind.FOAM: [Color("ffffff"), Color("f7e7b5")],
 	Kind.SNORE: [Color("ffffff"), Color("cfe3ff")],
 	Kind.DROPS: [Color("b9e2f2"), Color("7fb6d1")],
+	Kind.HEARTS: [Color("ff5a78"), Color("ff9db0")],
 }
 ## Ile, jak dlugo, z jaka predkoscia, w jakim stozku i jak mocno ciagnie w dol.
 const SHAPES := {
@@ -27,6 +28,7 @@ const SHAPES := {
 	Kind.FOAM: [10, 0.45, 1.6, 40.0, -6.0],
 	Kind.SNORE: [3, 2.2, 0.45, 12.0, 0.15],
 	Kind.DROPS: [16, 0.7, 3.2, 40.0, -9.0],
+	Kind.HEARTS: [5, 1.6, 0.8, 26.0, 0.25],
 }
 
 static var _meshes := {}
@@ -175,6 +177,8 @@ static func _mesh_of(kind: Kind) -> Mesh:
 			mesh = chip
 		Kind.SPARK, Kind.STARS:
 			mesh = _star(0.035 if kind == Kind.SPARK else 0.07)
+		Kind.HEARTS:
+			mesh = _heart(0.085)
 		Kind.SNORE:
 			var letter := TextMesh.new()
 			letter.text = "Z"
@@ -207,6 +211,18 @@ static func _star(radius: float) -> Mesh:
 		for k: int in [i, i + 1]:
 			var angle := PI / 2.0 - k * PI / 5.0
 			tool.add_vertex(Vector3(cos(angle), sin(angle), 0.0) * (radius if k % 2 == 0 else radius * 0.45))
+	return tool.commit()
+
+
+static func _heart(size: float) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_material(_material(true))
+	for i in 14:
+		tool.add_vertex(Vector3.ZERO)
+		for k: int in [i, i + 1]:
+			var t := k * TAU / 14.0
+			tool.add_vertex(Vector3(pow(sin(t), 3.0) * 16.0, 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t), 0.0) / 16.0 * size)
 	return tool.commit()
 
 

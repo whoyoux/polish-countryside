@@ -80,6 +80,9 @@ var train: Train
 var wedding: Wedding
 var match_day: MatchDay
 var slapstick: Slapstick
+var bus: Bus
+var cat: VillageCat
+var wildlife: Wildlife
 var sounds: LifeSounds
 var effects: LifeEffects
 var music: LifeMusic
@@ -145,6 +148,9 @@ func _ready() -> void:
 	wedding = _add_module(Wedding.new(), "Wedding")
 	match_day = _add_module(MatchDay.new(), "MatchDay")
 	slapstick = _add_module(Slapstick.new(), "Slapstick")
+	bus = _add_module(Bus.new(), "Bus")
+	cat = _add_module(VillageCat.new(), "VillageCat")
+	wildlife = _add_module(Wildlife.new(), "Wildlife")
 	sounds = _add_module(LifeSounds.new(), "LifeSounds")
 	effects = _add_module(LifeEffects.new(), "LifeEffects")
 	music = _add_module(LifeMusic.new(), "LifeMusic")

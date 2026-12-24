@@ -272,6 +272,46 @@ def squawk(i):
     return place(0.85, [(0, x), (0.1, place(0.7, flap) * 0.6)])
 
 
+def meow(i):
+    d = rand(0.5, 0.75)
+    top = rand(620, 760)
+    pitch = curve(d, [(0, top * 0.75), (0.25, top), (0.6, top * 0.92), (1, top * 0.6)])
+    n = len(pitch)
+    # Od "mi" do "au": rezonanse schodza w dol.
+    bright = voice(pitch, [(900, 250, 0.5), (2600, 500, 1.0), (3800, 600, 0.5)], 0.08, 0.04)
+    dark = voice(pitch, [(900, 300, 1.0), (1400, 350, 0.8), (2900, 500, 0.2)], 0.06, 0.04)
+    mix = np.clip(np.linspace(-0.4, 1.5, n), 0, 1)
+    return (bright * (1 - mix) + dark * mix) * curve(d, [(0, 0), (0.12, 0.8), (0.4, 1), (1, 0)])
+
+
+def clatter(i):
+    parts, at, gap = [], 0.05, 0.13
+    while at < 2.6:
+        parts.append((at, modal([rand(850, 1050), rand(1700, 2100), rand(3000, 3600)], [0.018, 0.012, 0.006], [1, 0.7, 0.4], 0.08) * (0.55 + 0.45 * np.sin(np.pi * at / 2.7))))
+        gap = max(gap * 0.93, 0.055)
+        at += gap * rand(0.93, 1.07)
+    return place(2.9, parts)
+
+
+def flutter(i):
+    parts, at = [], 0.0
+    while at < 0.75:
+        d = 0.045
+        parts.append((at, s.band(s.noise(d), 350, 2600) * np.sin(np.pi * s.times(d) / d) * (1 - at / 0.95) * rand(0.6, 1)))
+        at += rand(0.022, 0.05)
+    tweets = [(rand(0, 0.4), np.sin(2 * np.pi * np.cumsum(curve(0.06, [(0, 4200), (0.4, 5300), (1, 3700)])) / s.SR) * np.sin(np.pi * np.linspace(0, 1, int(0.06 * s.SR))) * 0.25) for _ in range(4)]
+    return place(1.0, parts + tweets)
+
+
+def purr(i):
+    d = 4.0
+    t = s.times(d)
+    # Wdech i wydech na zmiane, a w srodku 24 uderzenia na sekunde.
+    breath = 0.65 + 0.35 * np.sin(2 * np.pi * t / 2.0)
+    rattle = np.clip(np.sin(2 * np.pi * 24 * t), 0, 1) ** 0.7
+    return seamless((s.band(s.noise(d), 60, 420) + 0.4 * np.sin(2 * np.pi * 48 * t)) * rattle * breath, 0.5)
+
+
 def rooster(i):
     parts, at = [], 0.0
     for d, points in ((0.2, [(0, 480), (1, 640)]), (0.16, [(0, 640), (1, 700)]), (0.3, [(0, 720), (0.4, 940), (1, 860)]), (0.95, [(0, 880), (0.12, 1000), (0.6, 880), (1, 520)])):
@@ -397,6 +437,7 @@ SOUNDS = {
     "page": (page, 2, 0.7, "game"), "dice": (dice, 3, 0.7, "game"), "card": (card, 3, 0.6, "game"), "whoosh": (whoosh, 3, 0.6, "game"), "pop": (pop, 2, 0.6, "game"),
     "tumble": (tumble, 3, 0.9, "game"), "heartbeat": (heartbeat, 1, 0.9, "game"), "splash": (splash, 2, 0.7, "game"),
     "bark": (bark, 4, 0.9, "game"), "cluck": (cluck, 4, 0.7, "game"), "squawk": (squawk, 3, 0.8, "game"), "rooster": (rooster, 1, 0.8, "game"),
+    "meow": (meow, 3, 0.7, "game"), "clatter": (clatter, 1, 0.8, "game"), "flutter": (flutter, 3, 0.7, "game"), "purr_loop": (purr, 1, 0.8, "ambient"),
     "frog": (frog, 3, 0.6, "ambient"), "bird": (chirp, 5, 0.5, "ambient"), "church_bell": (church_bell, 1, 0.9, "ambient"),
     "horn": (horn, 1, 0.8, "ambient"), "thunder": (thunder, 2, 0.9, "ambient"),
     "engine_loop": (engine, 1, 0.8, "ambient"), "cart_loop": (cart_roll, 1, 0.7, "ambient"), "wind_loop": (wind, 1, 0.6, "ambient"),

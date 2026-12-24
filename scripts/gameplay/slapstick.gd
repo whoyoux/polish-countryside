@@ -4,7 +4,7 @@ extends LifeModule
 ## czasem sam sie przewraca. O trafieniu i o tym, kto lezy, decyduje gospodarz, a kazdy pokazuje to samo,
 ## bo dostaje te same liczby (RagdollPose).
 ## Wiadomosci: prosba "kick" (obrot "y", pochylenie "x"), a do wszystkich "kick" (kto kopie), "kicked" (kto oberwal
-## i nie upadl), "fall" (kto lezy i co mu wypadlo) i "kick_can" (puszka leci na inne miejsce).
+## i nie upadl), "hurl" (kogo potracil PKS), "fall" (kto lezy i co mu wypadlo) i "kick_can" (puszka leci na inne miejsce).
 
 const Village := preload("res://scripts/village/village.gd")
 
@@ -129,13 +129,13 @@ func _can_fall(peer: int) -> bool:
 		and GameClock.now() >= float(_down_until.get(peer, -INF)) + SAFE_SECONDS
 
 
-func _knock_down(peer: int, push: Vector3, kicked: bool) -> void:
+func _knock_down(peer: int, push: Vector3, kicked: bool, loses := true) -> void:
 	var player := life.world.player_of(peer)
 	var at := player.global_position
 	_down_until[peer] = GameClock.now() + Player.FALL_SECONDS
 	var message := { "a": "fall", "o": peer, "d": push, "y": player.yaw, "n": randi(), "k": kicked, "i": -1 }
 	# Gubi najwyzej jedna puszke. Lezy potem niedaleko, wiec mozna po nia wrocic.
-	for kind: StringName in life.zul_of(peer).remove_empties(1):
+	for kind: StringName in life.zul_of(peer).remove_empties(1 if loses else 0):
 		message.i = _free_spot(at, push.normalized(), 0.0, -1.0)
 		message.e = kind
 	var rider := life.haul.rider_of(peer)
@@ -145,6 +145,16 @@ func _knock_down(peer: int, push: Vector3, kicked: bool) -> void:
 		life.quests.lose_hen()
 	life.send_zul(peer)
 	life.broadcast(message)
+
+
+## Potracenie: leci daleko, ale nic nie gubi. Falsz, gdy tego gracza nic nie rusza.
+func run_over(peer: int, push: Vector3) -> bool:
+	if not _can_fall(peer):
+		return false
+	_knock_down(peer, push * 0.5, true, false)
+	life.broadcast({ "a": "hurl", "o": peer, "d": push })
+	life.tell(peer, { "a": "note", "t": "Potrącił cię PKS. Kierowca mówi, że ma rozkład." })
+	return true
 
 
 func _land(kick: Dictionary) -> void:
@@ -239,6 +249,9 @@ func apply(message: Dictionary) -> void:
 		"kicked":
 			if life.world.player_of(int(message.o)) != null:
 				life.world.player_of(int(message.o)).take_hit(message.d)
+		"hurl":
+			if life.world.player_of(int(message.o)) != null:
+				life.world.player_of(int(message.o)).hurl(message.d)
 		"fall":
 			var player := life.world.player_of(int(message.o))
 			if player != null:

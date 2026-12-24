@@ -673,6 +673,14 @@ func take_hit(push: Vector3) -> void:
 	_shake.add(SHAKE_HIT)
 
 
+## Potracenie przez autobus: leci wysoko i daleko.
+func hurl(push: Vector3) -> void:
+	GameSound.play(GameSound.Kind.HIT, self, global_position + Vector3.UP * 1.3, 4.0, 0.8)
+	if is_local:
+		velocity = push
+		_shake.add(1.0)
+
+
 ## Gdzie jest teraz glowa, takze u lezacego.
 func head_place() -> Vector3:
 	return _ragdoll.head_position() if _ragdoll != null and _ragdoll.is_limp() else global_position + Vector3.UP * 0.4

@@ -48,6 +48,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/day_event.gd`, `day_events.gd` | Zdarzenie dnia: treść, losowanie i wpływ na zasady (`DayEvent`) oraz sieć i poczęstunki (`DayEvents`, `LifeModule`) |
 | `scripts/village/roadside.gd` | Pobocze, rów z przepustami, łaty na asfalcie, znaki, tablice z nazwą wsi, hydrant i słup ogłoszeniowy. Przystanek i słupy z drutami są w `village.gd` |
 | `scripts/village/daylight.gd`, `assets/shaders/village_sky.gdshader` | Pora dnia: słońce, niebo, mgła, latarnie i telewizory w oknach. Liczy wszystko z godziny i `gloom` (chmury), a kolory są w tabeli `HOURS`. Do zrzutów służy `--hour=20.5` |
+| `scripts/village/clouds.gd`, `laundry.gd` | Chmury i pranie na wietrze. Tylko do patrzenia, są też w tle menu |
+| `scripts/gameplay/bus.gd`, `village_cat.gd`, `wildlife.gd` | PKS według rozkładu (`RUNS`), kot Puszek i ptaki. Położenie autobusu, kota i bociana wynika z samej godziny, więc nic nie idzie przez sieć. Wróble każdy komputer liczy sobie |
 | `scripts/village/event_scene.gd`, `rain.gd` | Jak zdarzenie dnia wygląda we wsi. Na koniec dnia `EventScene` sama wszystko cofa |
 | `scripts/npc/inspector.gd` | Inspektor z gminy, chodzi tylko w dniu kontroli i woła dzielnicowego |
 | `scripts/quests/` | Fuchy od mieszkańców: treść i nagrody (`quest_data.gd`), zasady (`quest_log.gd`), gra i sieć (`quests.gd`, też `LifeModule`), kura i rekwizyty |
@@ -55,7 +57,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/dispute/` | Kłótnia o puszki: zasady kości i oczka (`dice.gd`, `cards.gd`, wspólne `table_game.gd`), gra i sieć (`dispute.gd`, też `LifeModule`), stół ze stawką (`dispute_table.gd`). Ekrany to `dispute_menu.gd` i `dispute_hud.gd` w `scripts/ui/` |
 | `scripts/gameplay/` (reszta) | Same zasady i ceny, bez scen i sieci |
 | `assets/models/`, `tools/models/` | Własne modele 3D i skrypty Blendera, z których powstają ([modele.md](modele.md)) |
-| `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry |
+| `tests/` | Testy uruchamiane przez `tools/check.sh`, nie trafiają do wydanej gry. Osobno działa `--test=perf` (`tests/game/perf_test.gd`): mierzy czas klatki w kilku miejscach i mówi, ile kosztuje każda część gry |
 
 `Settings`, `SteamService`, `Net`, `UiSound` i `Voice` są dostępne z każdego skryptu (autoload).
 
@@ -65,6 +67,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Zdarzenie dnia:** wpis w `EVENTS` w `day_event.gd` (nagłówek i zdanie do gazetki). Wpływ na zasady to metoda w `DayEvent`, o którą pyta reszta gry przez `life.events.today`, a wygląd to funkcja `_build_...` w `event_scene.gd`. Rzeczy zmieniane we wsi idą przez `_change()`, wtedy same wracają do normy. Postać skomentuje dzień, gdy w `npc_data.gd` ma temat `event_<id>`. Do prób służy `--day-event=<id>`.
 - **Fucha:** wpis w `QUESTS` w `quest_data.gd`, tematy `job_offer`, `job_wait`, `job_done` i `job_rest` u zleceniodawcy w `npc_data.gd`, opis w `Quests.describe()`. Jeden zleceniodawca ma jedną fuchę. Robota, która polega na nowej czynności, potrzebuje jeszcze wpisu w `candidates()`, `hint_for()`, `use_target()` i `handle()` w `quests.gd`.
 - **Czynność, przy której gracz stoi** (pojedynek, kradzież): moduł zwraca `true` z `is_busy(peer)`, a `Life` zatrzymuje gracza i chowa mu inne podpowiedzi. Zanim zaczniesz taką czynność, sprawdź u gospodarza `life.is_busy(peer)` dla obu stron. Pasek na wyczucie rysuje `TimingBar`.
+- **Coś, co jeździ albo chodzi o stałej porze:** funkcja `where(time)` z sekundy dnia na miejsce, jak w `bus.gd`, `train.gd` i `village_cat.gd`. Wtedy wszyscy widzą to samo bez żadnych wiadomości. Postacie schodzą z drogi autobusowi, bo `Walker.danger` pokazuje kawałek, którym zaraz przejedzie.
 - **Przewrócenie gracza:** u gospodarza `life.slapstick.trip(peer)`. Samo sprawdza, czy gracz może teraz upaść (nie w izbie, nie w wózku, nie przy kościach), i zabiera mu najwyżej jedną puszkę. Leżący ma `player.is_fallen()`.
 - **Kara od dzielnicowego:** u gospodarza `life.station.warn(peer, &"zigzag")` daje pouczenie, a trzecie jednego dnia samo zamyka gracza w izbie na 5 minut. `life.station.lock_up(peer)` zamyka od razu. Gracz w izbie ma `zul.is_jailed()`, więc `can_act()` zwraca `false`.
 - **Kradzież, którą ktoś może zobaczyć:** u gospodarza `life.residents.saw_crime(peer)`. Resztę (opinia, donos, dzielnicowy) robi `Residents`.

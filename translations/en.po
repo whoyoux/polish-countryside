@@ -3298,3 +3298,18 @@ msgstr "PILGRIMAGE\nAND FLEA\nMARKET TRIP"
 
 msgid "KURS TAŃCA.\nWŁASNE\nGUMOFILCE"
 msgstr "DANCE CLASS.\nBRING YOUR\nOWN WELLIES"
+
+msgid "Pogłaszcz Puszka"
+msgstr "Pet Puszek"
+
+msgid "Puszek mruczy. Głowa boli jakby mniej."
+msgstr "Puszek purrs. Your head hurts a little less."
+
+msgid "Potrącił cię PKS. Kierowca mówi, że ma rozkład."
+msgstr "The bus ran you over. The driver says he has a timetable."
+
+msgid "PKS BŁOTNICA"
+msgstr "BŁOTNICA BUS CO."
+
+msgid "ZJAZD"
+msgstr "DEPOT"

@@ -150,6 +150,9 @@ const BUSHES: Array[Vector2] = [
 	Vector2(-45, 12), Vector2(-27.5, 12), Vector2(-9.5, 14), Vector2(20, 23), Vector2(39.5, 12),
 	Vector2(-8, -48), Vector2(11, -52), Vector2(9.5, 28), Vector2(-9.5, 40), Vector2(-23, 34), Vector2(-51, 31),
 ]
+## Pranie: miejsce i obrot.
+const LAUNDRY: Array[Array] = [[Vector3(-27.5, 0, -17.5), 12.0], [Vector3(30.5, 0, -19.0), -8.0], [Vector3(-45.0, 0, 17.0), 80.0]]
+
 const BUSH_SIZE := Vector3(3.2, 1.1, 2.8)
 
 var daylight := Daylight.new()
@@ -182,6 +185,7 @@ func _ready() -> void:
 	_place_markers()
 	_place_people()
 	_add_evening_lights()
+	_add_breeze()
 	daylight.light_up(self)
 
 
@@ -588,6 +592,21 @@ func _build_power_line() -> void:
 	B.many_models(line, "props/power_wire", wires, false)
 	B.model(line, "props/stork_nest", Vector3(NEST_X, POLE_HEIGHT, -4))
 	_marker(line, "StorkNest", Vector3(NEST_X, POLE_HEIGHT + 0.6, -4), "stork_nest")
+
+
+## Chmury i pranie za domami.
+func _add_breeze() -> void:
+	var clouds := Clouds.new()
+	clouds.name = "Clouds"
+	clouds.daylight = daylight
+	add_child(clouds)
+	for data in LAUNDRY:
+		var laundry := Laundry.new()
+		laundry.position = data[0]
+		laundry.rotation_degrees.y = data[1]
+		add_child(laundry)
+		for x: float in [-2.5, 2.5]:
+			B.solid(laundry, Vector3(0.12, 2.0, 0.12), Vector3(x, 0, 0))
 
 
 ## Swiatla, ktore zapalaja sie razem z latarniami.
