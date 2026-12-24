@@ -2237,3 +2237,9 @@ msgstr "Music"
 
 msgid "Menu, radio pani Magdy i pościgi."
 msgstr "Menu, Mrs Magda's radio and chases."
+
+msgid "Obraz po pijaku"
+msgstr "Drunk vision"
+
+msgid "Falowanie, podwójne widzenie i kac. Zero je wyłącza."
+msgstr "Swaying, double vision and hangover. Zero turns them off."

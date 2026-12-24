@@ -33,6 +33,8 @@ const OPTIONS: Array[Dictionary] = [
 	{ "key": "antialiasing", "default": -1, "tab": GRAPHICS, "type": "choice", "font": 14,
 		"title": "Wygładzanie krawędzi", "hint": "2× i 4× to MSAA: ostrzej, ale wolniej.",
 		"options": [[-1, "Auto"], [0, "Wył."], [1, "FXAA"], [2, "2×"], [3, "4×"]] },
+	{ "key": "drunk_effects", "default": 1.0, "tab": GRAPHICS, "type": "slider", "min": 0.0, "max": 1.0, "step": 0.05, "format": "percent",
+		"title": "Obraz po pijaku", "hint": "Falowanie, podwójne widzenie i kac. Zero je wyłącza." },
 	{ "key": "show_fps", "default": false, "tab": GRAPHICS, "type": "toggle",
 		"title": "Licznik klatek", "hint": "W prawym dolnym rogu ekranu." },
 	{ "key": "music_volume", "default": 0.7, "tab": AUDIO, "type": "slider", "min": 0.0, "max": 1.0, "step": 0.01, "format": "percent",

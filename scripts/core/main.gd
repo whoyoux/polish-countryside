@@ -15,7 +15,7 @@ extends Node
 ##   --menu-screen=settings|credits|parts|browser  otwiera ten ekran menu, --settings-tab=0..3 wybiera zakladke,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff   stany gry do zrzutow,
+##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --stuff, --promile=2.5, --hangover=90   stany gry do zrzutow,
 ##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute   testy z tests/game, uruchamia je tools/check.sh.
 
 const TESTS := "res://tests/game/%s_test.gd"
@@ -24,6 +24,7 @@ var menu: MainMenu
 var world: World
 var hud: Hud
 var pause: PauseMenu
+var drunk_view: DrunkView
 var life_hud: LifeHud
 var quest_hud: QuestHud
 var shop: ShopMenu
@@ -141,6 +142,10 @@ func _on_game_started() -> void:
 	hud.force_mic = args.has("show-mic")
 	add_child(hud)
 	if world.life != null:
+		drunk_view = DrunkView.new()
+		drunk_view.life = world.life
+		drunk_view.keep_eyes_open = args.has("shot")
+		add_child(drunk_view)
 		life_hud = LifeHud.new()
 		life_hud.life = world.life
 		add_child(life_hud)
@@ -187,7 +192,7 @@ func _on_game_started() -> void:
 
 
 func _on_session_ended(message: String) -> void:
-	for node: Node in [pause, shop, dispute_menu, dispute_hud, front_page, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, hud, world]:
+	for node: Node in [pause, shop, dispute_menu, dispute_hud, front_page, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
@@ -201,6 +206,7 @@ func _on_session_ended(message: String) -> void:
 	theft_hud = null
 	status_hud = null
 	life_hud = null
+	drunk_view = null
 	quest_hud = null
 	hud = null
 	world = null
@@ -224,6 +230,10 @@ func _show_states() -> void:
 		zul.money = 1240
 		zul.empties = { &"can": 9, &"glass_bottle": 3 }
 		zul.products = { &"harnol": 2, &"cheap_wine": 1, &"roll": 1 }
+	if args.has("promile"):
+		zul.promile = float(args.promile)
+	if args.has("hangover"):
+		zul.hangover = float(args.hangover)
 	if args.has("show-theft"):
 		life.theft.grab = preload("res://scripts/theft/grab.gd").new(0.7)
 	if args.has("show-duel"):

@@ -25,6 +25,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/world/world.gd`, `field.gd` | Świat gry i testowa polana, na której działają testy ruchu i przedmiotów |
 | `scripts/ui/` | Menu, HUD, pauza i wspólny wygląd (`ui_kit.gd`). Jak mają wyglądać ekrany, opisuje [interfejs.md](interfejs.md) |
 | `scripts/ui/parts/` | Gotowe części interfejsu: cena, kupon, strona gazetki, przycisk, rysunki towaru. Wszystkie naraz pokazuje `--menu-screen=parts` |
+| `scripts/ui/drunk_view.gd`, `assets/shaders/` | Obraz po pijaku, na kacu i przy trzeźwieniu: warstwa nad światem, a pod cenówkami |
 | `scripts/ui/menu/` | Ekrany menu głównego, `menu.gd` tylko je przełącza |
 | `scripts/village/`, `scripts/npc/` | Mapa wsi i postacie. Miejsca na mapie (puszki, śmietniki, lada, start) znajduje się po grupach |
 | `scripts/characters/character_model.gd` | Składa model postaci ze wspólnymi animacjami. `npc.gd` bierze go po id postaci, a bez modelu rysuje bryły |
