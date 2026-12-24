@@ -151,11 +151,11 @@ func _point_of(kind: StringName, index: int) -> Vector3:
 		&"fence":
 			return FENCE + Vector3((index + 0.5) * PANEL, 0.75, 0)
 		&"mow":
-			return _patch_place(index) + Vector3.UP * 0.35
+			return patch_place(index) + Vector3.UP * 0.35
 	return PILE + Vector3(0, 0.7, 0)
 
 
-func _patch_place(index: int) -> Vector3:
+func patch_place(index: int) -> Vector3:
 	@warning_ignore("integer_division")
 	return MEADOW + Vector3((index % 3) * PATCH, 0, -(index / 3) * PATCH)
 
@@ -235,6 +235,21 @@ func _step(peer: int, player: Player, zul: ZulState, index: int, level: float) -
 		return
 	# Zapas, bo prosby z sieci nie przychodza rowno.
 	_next_step[peer] = GameClock.now() + STEP_SECONDS - 0.2
+	_work(peer, index, level)
+
+
+## Pierwsza nieskoszona kepa albo -1.
+func untouched_patch() -> int:
+	return (quality[&"mow"] as Array[float]).find(-1.0)
+
+
+## Koza kosi za tego, kto ja przyprowadzil.
+func goat_mows(peer: int, index: int, level: float) -> void:
+	if active == &"mow" and _can_do(active, index):
+		_work(peer, index, level)
+
+
+func _work(peer: int, index: int, level: float) -> void:
 	quality[active][index] = maxf(quality[active][index], level)
 	workers[peer] = int(workers.get(peer, 0)) + 1
 	var finished := is_finished()
@@ -378,7 +393,7 @@ func _build_meadow() -> void:
 		for k in TUFTS:
 			var tuft := grass.instantiate() as Node3D
 			var angle := k * 2.4 + i
-			tuft.position = _patch_place(i) + Vector3(cos(angle), 0, sin(angle)) * (0.25 + 0.12 * k)
+			tuft.position = patch_place(i) + Vector3(cos(angle), 0, sin(angle)) * (0.25 + 0.12 * k)
 			tuft.rotation.y = angle * 3.0
 			field.add_child(tuft)
 			row.append(tuft)

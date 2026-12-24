@@ -183,7 +183,7 @@ func host_tick(delta: float) -> void:
 
 ## Inspektor pokazal palcem winnego: dzielnicowy biegnie tam, gdzie ten ostatnio byl.
 func report(peer: int) -> bool:
-	if is_on_duty() or _calm.has(peer) or _walker == null:
+	if is_on_duty() or _calm.has(peer) or _walker == null or life.election.has_law(&"no_police"):
 		return false
 	_last_seen = life.world.player_of(peer).global_position
 	_for_drinking = _drinking.has(peer)
@@ -216,7 +216,7 @@ func _look_for_sleepers() -> void:
 			_tip = Vector3.INF
 			life.station.lock_up(found, &"asleep")
 		return
-	if life.zuls.size() < 2 or _tip != Vector3.INF:
+	if life.zuls.size() < 2 or life.election.has_law(&"no_police") or _tip != Vector3.INF:
 		return
 	for player: Player in life.world.players():
 		if _lies_around(player.peer_id) and not _calm.has(player.peer_id) and _sees(player, false):
@@ -247,6 +247,11 @@ func _patrol(delta: float) -> void:
 
 ## Im dluzej widzi, ze ktos rozrabia, tym jest pewniejszy. Najbardziej podejrzanemu sie przyglada.
 func _watch(delta: float) -> void:
+	if life.election.has_law(&"no_police"):
+		_notice.clear()
+		if state == State.LOOK:
+			_set_state(State.PATROL)
+		return
 	var suspect := 0
 	for player: Player in life.world.players():
 		var peer := player.peer_id

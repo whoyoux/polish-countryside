@@ -76,6 +76,8 @@ var stolen_scrap := {}
 var cart := false
 ## Ulepszenia wozka: rodzaj z CartShop.GEAR -> true.
 var cart_gear := {}
+## Znaleziona gitara (Busking).
+var guitar := false
 ## Pouczenia z tego dnia.
 var warnings := 0
 ## Ile sekund zostalo w izbie wytrzezwien.
@@ -116,6 +118,7 @@ func reset() -> void:
 	stolen_scrap = {}
 	cart = false
 	cart_gear = {}
+	guitar = false
 	warnings = 0
 	jail_left = 0.0
 	vow_pay = 0
@@ -600,6 +603,7 @@ func to_dict() -> Dictionary:
 		"stolen_scrap": stolen_scrap.duplicate(),
 		"cart": cart,
 		"cart_gear": cart_gear.duplicate(),
+		"guitar": guitar,
 		"warnings": warnings,
 		"jail_left": jail_left,
 		"vow_pay": vow_pay,
@@ -631,6 +635,7 @@ func from_dict(data: Dictionary) -> void:
 	stolen_scrap = data["stolen_scrap"].duplicate()
 	cart = data["cart"]
 	cart_gear = data["cart_gear"].duplicate()
+	guitar = data["guitar"]
 	warnings = data["warnings"]
 	jail_left = data["jail_left"]
 	vow_pay = data["vow_pay"]

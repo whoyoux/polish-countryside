@@ -13,9 +13,13 @@ const BAIL := 3000
 const VOW_PAY := 2000
 
 
+## Prawo nowego soltysa (Election) potrafi obnizyc cene flaszki.
+static var flask_rate := 1.0
+
+
 ## Cena wieczornej flaszki, zaokraglona do 50 groszy.
 static func flask_price(day: int) -> int:
-	return _grown(FLASK_PRICE, day)
+	return roundi(_grown(FLASK_PRICE, day) * flask_rate / 50.0) * 50
 
 
 static func fine(day: int) -> int:

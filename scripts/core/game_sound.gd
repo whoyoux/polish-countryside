@@ -5,7 +5,7 @@ extends RefCounted
 
 enum Kind { STEP_WOOD, STEP_GRASS, LAND, ITEM_PICK, ITEM_KNOCK, ITEM_BUMP, HIT,
 	CAN_PICK, CAN_DROP, CAN_CRUSH, CAN_OPEN, GLASS_PICK, BAG, GULP, BURP_SMALL, BURP_BIG, EAT, HICCUP, SNORE, COINS, REGISTER,
-	SHOP_BELL, CHOP, WHISTLE, STAMP, CELL_DOOR, PAGE, DICE, CARD, WHOOSH, TUMBLE, SPLASH, BARK, CLUCK, SQUAWK, POP, HEARTBEAT, MEOW, CLATTER, FLUTTER, HEY, CLAP, CLINK }
+	SHOP_BELL, CHOP, WHISTLE, STAMP, CELL_DOOR, PAGE, DICE, CARD, WHOOSH, TUMBLE, SPLASH, BARK, CLUCK, SQUAWK, POP, HEARTBEAT, MEOW, CLATTER, FLUTTER, HEY, CLAP, CLINK, BLEAT }
 
 ## Nazwy plikow w assets/sounds/game bez numeru (np. footstep_wood_000.ogg).
 const FILES := {
@@ -47,6 +47,7 @@ const FILES := {
 	Kind.POP: "pop",
 	Kind.HEARTBEAT: "heartbeat",
 	Kind.MEOW: "meow",
+	Kind.BLEAT: "bleat",
 	Kind.CLATTER: "clatter",
 	Kind.FLUTTER: "flutter",
 	Kind.HEY: "hey",
@@ -59,7 +60,7 @@ const LEVELS_DB := {
 	Kind.CAN_PICK: -9.0, Kind.CAN_DROP: -10.0, Kind.CAN_CRUSH: -8.0, Kind.CAN_OPEN: -9.0, Kind.GLASS_PICK: -10.0, Kind.BAG: -8.0, Kind.GULP: -14.0, Kind.BURP_SMALL: -13.0, Kind.BURP_BIG: -9.0, Kind.EAT: -7.0,
 	Kind.HICCUP: -14.0, Kind.SNORE: -9.0, Kind.COINS: -9.0, Kind.REGISTER: -8.0, Kind.SHOP_BELL: -10.0, Kind.CHOP: -3.0, Kind.WHISTLE: -5.0, Kind.STAMP: -4.0, Kind.CELL_DOOR: -5.0, Kind.PAGE: -8.0,
 	Kind.DICE: -6.0, Kind.CARD: -8.0, Kind.WHOOSH: -10.0, Kind.TUMBLE: -4.0, Kind.SPLASH: -6.0, Kind.BARK: -5.0, Kind.CLUCK: -10.0, Kind.SQUAWK: -6.0, Kind.POP: -10.0, Kind.HEARTBEAT: -8.0,
-	Kind.MEOW: -9.0, Kind.CLATTER: -4.0, Kind.FLUTTER: -10.0,
+	Kind.MEOW: -9.0, Kind.BLEAT: -6.0, Kind.CLATTER: -4.0, Kind.FLUTTER: -10.0,
 	Kind.HEY: -14.0, Kind.CLAP: -11.0, Kind.CLINK: -5.0,
 }
 const VARIANTS := 5

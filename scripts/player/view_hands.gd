@@ -39,6 +39,10 @@ const LEFT_WAVE := [Vector3(-0.42, -0.1, -1.15), Vector3(72, 0, 0)]
 const LEFT_POINT := [Vector3(-0.16, -0.34, -0.95), Vector3(20, -14, 0)]
 const LEFT_TOAST := [Vector3(-0.2, -0.12, -1.15), Vector3(14, -24, 8)]
 const LEFT_DANCE := [Vector3(-0.55, -0.35, -1.15), Vector3(30, -12, -10)]
+## Gitara: lewa na gryfie, prawa na strunach.
+const LEFT_GUITAR := [Vector3(-0.52, -0.3, -0.98), Vector3(20, -20, -50)]
+const RIGHT_GUITAR := [Vector3(0.28, -0.52, -0.82), Vector3(20, 20, 50)]
+const GUITAR_PLACE := Vector3(0.3, -0.62, -0.98)
 const CLINK_SECONDS := 0.5
 ## Dlon na raczce wozka, wzgledem gracza: lewa, a prawa to jej lustro.
 const PUSH_TURN := Vector3(-14, 0, -90)
@@ -147,11 +151,17 @@ func sip(product: StringName, drinks: bool) -> void:
 
 ## Gest z kolka albo &"", gdy sie skonczyl. `product` to puszka podniesiona w toascie.
 func gesture(id: StringName, product: StringName) -> void:
-	if _gesture == &"toast":
+	if _gesture in [&"toast", &"guitar"]:
 		_drop_prop()
 	_gesture = id
 	_gesture_time = 0.0
 	_clink_time = INF
+	if id == &"guitar":
+		_drop_prop()
+		_prop = SipPose.make_prop(product)
+		_rig.add_child(_prop)
+		_prop.transform = Transform3D(Basis.from_euler(Vector3(-0.35, 0.25, 1.2)), GUITAR_PLACE)
+		_dress(_prop)
 	if id != &"toast":
 		return
 	_drop_prop()
@@ -252,7 +262,7 @@ func _process(delta: float) -> void:
 	elif both:
 		left = LEFT_CARRY
 		right = RIGHT_CARRY
-	_bag.visible = not both and _swing_time == INF
+	_bag.visible = not both and _swing_time == INF and _gesture != &"guitar"
 	_axe.visible = _swing_time != INF
 	if _sip_time != INF:
 		left = _sip_pose(delta)
@@ -260,6 +270,8 @@ func _process(delta: float) -> void:
 		left = _gesture_pose(delta, left)
 		if _gesture == &"dance" and not both:
 			right = [RIGHT_BAG[0] + Vector3(0.0, 0.16, 0.0) * _dance_swing(PI), RIGHT_BAG[1]]
+		elif _gesture == &"guitar":
+			right = [RIGHT_GUITAR[0] + Vector3(0.0, 0.05, 0.0) * sin(_gesture_time * 9.0), RIGHT_GUITAR[1]]
 	elif _grab_time != INF:
 		_grab_time += delta
 		left = LEFT_REACH if _grab_time < GRAB_SECONDS * 0.55 else LEFT_AWAY
@@ -323,6 +335,8 @@ func _gesture_pose(delta: float, rest: Array) -> Array:
 		&"dance":
 			var up := _dance_swing(0.0)
 			return [LEFT_DANCE[0] + Vector3(0.12, 0.5, 0.0) * up, LEFT_DANCE[1] + Vector3(0.0, 0.0, -20.0 * up)]
+		&"guitar":
+			return LEFT_GUITAR
 	return rest
 
 

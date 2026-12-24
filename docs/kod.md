@@ -59,6 +59,10 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/tractor.gd` | Ursus składany z części z nocki: wrak, miejsca dla czterech, jazda liczona u gospodarza, gaśnięcie i potrącenia |
 | `scripts/core/save_game.gd` | Zapisy gry gospodarza w `user://saves`: jeden plik na rozgrywkę, z sumą kontrolną. Co się zapisuje, decydują `Life.to_save()` i `saved()` w modułach. W testach i na zrzutach wyłączone |
 | `scripts/gameplay/barrow.gd` | Taczka ze złomowiska: kradzież, kto trzyma uchwyty, gubienie w nocy. Wożenie kumpla jest w `haul.gd` |
+| `scripts/gameplay/busking.gd` | Gitara: gdzie leży, granie (gest `guitar` w `gestures.gd`), drobne od mieszkańców i kumpli. Utwór `busking` jest w `tools/audio/songs.py` |
+| `scripts/gameplay/election.gd`, `election_rules.gd` | Wybory na sołtysa: kampania, kiełbasa, tabliczki, głosowanie w nocy i prawa. Wszystkie liczby są w `election_rules.gd`, ekran w `scripts/ui/election_menu.gd` |
+| `scripts/gameplay/goat.gd` | Koza: sznurek, zjadanie puszek i tabliczek, koszenie łąki, pilnowanie przed Mietkiem. Szkielet i animacje modelu są od psa (`dog.py`) |
+| `scripts/gameplay/gossip.gd` | Plotki o uczynkach z `ZulState.game_deeds`: świadek, roznoszenie i coraz bardziej przesadzone wersje |
 | `scripts/village/yards.gd` | Podwórka: co stoi przy którym domu i jakie ma kolizje |
 | `scripts/gameplay/odd_jobs.gd` | Fuchy przy tablicy sołtysa: płot, łąka i gnój, wspólna robota, jakość z paska i podział zapłaty |
 | `scripts/gameplay/babble.gd` | Głosy mieszkańców (`Babble`). Każda kwestia z `life.subtitle` z imieniem postaci sama dostaje bełkot, który słyszą też inni. Nowa postać potrzebuje wpisu w `VOICES` |

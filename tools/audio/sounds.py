@@ -313,6 +313,18 @@ def meow(i):
     return (bright * (1 - mix) + dark * mix) * curve(d, [(0, 0), (0.12, 0.8), (0.4, 1), (1, 0)])
 
 
+def bleat(i):
+    d = rand(0.7, 1.0)
+    top = rand(330, 400)
+    # Koza trzesie glosem, i to cala.
+    shake = np.sin(2 * np.pi * rand(9, 11) * s.times(d))
+    pitch = curve(d, [(0, top * 0.8), (0.15, top), (0.7, top * 0.93), (1, top * 0.7)])
+    pitch = pitch * (1 + 0.05 * shake[: len(pitch)])
+    x = voice(pitch, [(800, 220, 1.0), (1900, 350, 0.9), (3000, 500, 0.4)], 0.14, 0.12)
+    n = len(x)
+    return s.crush(x * (0.72 + 0.28 * shake[:n]) * curve(d, [(0, 0), (0.08, 1), (0.75, 0.85), (1, 0)])[:n], 1.6)
+
+
 def clatter(i):
     parts, at, gap = [], 0.05, 0.13
     while at < 2.6:
@@ -516,7 +528,7 @@ SOUNDS = {
     "page": (page, 2, 0.7, "game"), "dice": (dice, 3, 0.7, "game"), "card": (card, 3, 0.6, "game"), "whoosh": (whoosh, 3, 0.6, "game"), "pop": (pop, 2, 0.6, "game"),
     "tumble": (tumble, 3, 0.9, "game"), "heartbeat": (heartbeat, 1, 0.9, "game"), "splash": (splash, 2, 0.7, "game"),
     "bark": (bark, 4, 0.9, "game"), "cluck": (cluck, 4, 0.7, "game"), "squawk": (squawk, 3, 0.8, "game"), "rooster": (rooster, 1, 0.8, "game"),
-    "meow": (meow, 3, 0.7, "game"), "clatter": (clatter, 1, 0.8, "game"), "flutter": (flutter, 3, 0.7, "game"), "purr_loop": (purr, 1, 0.8, "ambient"),
+    "meow": (meow, 3, 0.7, "game"), "bleat": (bleat, 3, 0.8, "game"), "clatter": (clatter, 1, 0.8, "game"), "flutter": (flutter, 3, 0.7, "game"), "purr_loop": (purr, 1, 0.8, "ambient"),
     "voice_man": (lambda i: syllable(i, 118, 1.0, 0.05, 0.03), 14, 0.7, "voice"), "voice_woman": (lambda i: syllable(i, 205, 1.17, 0.07, 0.02), 14, 0.7, "voice"),
     "voice_gruff": (lambda i: syllable(i, 98, 0.96, 0.16, 0.16), 14, 0.7, "voice"), "voice_granny": (lambda i: syllable(i, 235, 1.12, 0.12, 0.08, 0.05), 14, 0.7, "voice"),
     "frog": (frog, 3, 0.6, "ambient"), "bird": (chirp, 5, 0.5, "ambient"), "church_bell": (church_bell, 1, 0.9, "ambient"),

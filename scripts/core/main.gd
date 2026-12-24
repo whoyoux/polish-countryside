@@ -43,6 +43,7 @@ var jobs_board: JobsBoard
 var front_page: FrontPage
 var finale_page: FinalePage
 var wardrobe_menu: WardrobeMenu
+var election_menu: ElectionMenu
 var first_steps: FirstSteps
 var transition: Transition
 var args := {}
@@ -59,9 +60,11 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "save", "perf"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "save", "politics", "perf"]
 	SaveGame.enabled = not args.has("test") and not args.has("shot")
 	DayEvents.random_days = not args.has("test")
+	Busking.random_places = not args.has("test")
+	Goat.random_butts = not args.has("test")
 	Barrow.random_mornings = not args.has("test")
 	Weather.forced = int(args.get("weather", -1))
 	Slapstick.random_trips = not args.has("test")
@@ -202,6 +205,10 @@ func _on_game_started() -> void:
 		wardrobe_menu = WardrobeMenu.new()
 		wardrobe_menu.life = world.life
 		add_child(wardrobe_menu)
+		election_menu = ElectionMenu.new()
+		election_menu.life = world.life
+		election_menu.finale = finale_page
+		add_child(election_menu)
 		dispute_hud = DisputeHud.new()
 		dispute_hud.life = world.life
 		add_child(dispute_hud)
@@ -256,7 +263,7 @@ func _on_session_ended(message: String) -> void:
 	if _shows_off() and world != null:
 		transition.cover(true)
 		transition.reveal(false)
-	for node: Node in [first_steps, pause, town_menu, shop, dispute_menu, dispute_hud, wardrobe_menu, finale_page, front_page, emote_wheel, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
+	for node: Node in [first_steps, pause, town_menu, shop, dispute_menu, dispute_hud, election_menu, wardrobe_menu, finale_page, front_page, emote_wheel, jobs_board, quest_hud, status_hud, theft_hud, duel_hud, life_hud, drunk_view, hud, world]:
 		if node != null:
 			remove_child(node)
 			node.queue_free()
@@ -269,6 +276,7 @@ func _on_session_ended(message: String) -> void:
 	front_page = null
 	finale_page = null
 	wardrobe_menu = null
+	election_menu = null
 	jobs_board = null
 	emote_wheel = null
 	duel_hud = null

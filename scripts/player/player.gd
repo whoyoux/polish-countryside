@@ -803,7 +803,7 @@ func clink(point: Vector3) -> void:
 
 ## Rece i nogi sa zajete, wiec wozek i skrzynka musza poczekac.
 func lets_go() -> bool:
-	return is_fallen() or gesture in [&"sit", &"dance"]
+	return is_fallen() or gesture in [&"sit", &"dance", &"guitar"]
 
 
 ## Uderzenie radia, a gdy go nie znamy, zwykly zegar.

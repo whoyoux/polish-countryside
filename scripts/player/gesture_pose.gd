@@ -7,6 +7,7 @@ extends SkeletonModifier3D
 const FADE_SECONDS := 0.18
 ## Postac jest zmniejszona, a puszka w dloni ma byc widoczna z daleka.
 const PROP_SCALE := 1.6
+const GUITAR_SCALE := 1.15
 const SKIN := Color("d9a98a")
 ## Kierunki lewej reki w ukladzie modelu, ktory patrzy w +Z i ma lewa strone w +X.
 const WAVE := Vector3(0.95, 0.35, 0.2)
@@ -118,6 +119,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 			_toast(skeleton)
 		&"dance":
 			_dance(skeleton)
+		&"guitar":
+			_guitar(skeleton)
 
 
 func _wave(skeleton: Skeleton3D) -> void:
@@ -152,6 +155,23 @@ func _toast(skeleton: Skeleton3D) -> void:
 	var can := Transform3D(Basis(Vector3.BACK, sin(_time * 5.0) * 0.12).scaled(Vector3.ONE * PROP_SCALE), hand.origin)
 	can.origin -= can.basis.y * _prop_height * 0.45
 	_prop.transform = hand.affine_inverse() * can
+
+
+## Pudlo przy brzuchu, gryf w lewej rece, a prawa szarpie struny. Glowa kiwa sie do rytmu.
+func _guitar(skeleton: Skeleton3D) -> void:
+	var strum := sin(_time * 9.0)
+	_arm(skeleton, "l", Vector3(0.8, -0.3, 0.55))
+	_turn(skeleton, "lowerarm.l", Vector3.BACK, 0.45)
+	_arm(skeleton, "r", Vector3(-0.45, -0.75, 0.5))
+	_turn(skeleton, "lowerarm.r", Vector3.UP, 1.25)
+	_turn(skeleton, "lowerarm.r", Vector3.RIGHT, strum * 0.16)
+	_turn(skeleton, "head", Vector3.BACK, 0.1 * sin(_time * 4.5))
+	if _prop == null:
+		return
+	var chest := skeleton.get_bone_global_pose(skeleton.find_bone("chest"))
+	var turn := Basis(Vector3.BACK, -1.15) * Basis(Vector3.RIGHT, -0.12)
+	var place := Transform3D(turn.scaled(Vector3.ONE * GUITAR_SCALE), chest.origin + Vector3(-0.32, -0.16, 0.42))
+	_prop.transform = skeleton.get_bone_global_pose(skeleton.find_bone("handslot.l")).affine_inverse() * place
 
 
 # --- Tance ----------------------------------------------------------------------------

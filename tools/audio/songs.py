@@ -558,7 +558,29 @@ def radio_bed():
 
 
 #: plik -> (funkcja, glosnosc srednia w dB)
+BUSK = """E5/1 D5/.5 C5/.5 B4/1 A4/1 | C5/1.5 B4/.5 A4/2 | F4/.5 A4/.5 C5/1 D5/.5 C5/.5 A4/1 | G4/.5 B4/.5 D5/2 r/1 |
+E5/1 G5/.5 E5/.5 D5/1 C5/1 | A4/.5 C5/.5 E5/1 D5/.5 C5/.5 B4/1 | F4/1 A4/.5 C5/.5 B4/1 G#4/1 | A4/3 r/1"""
+BUSK_CHORDS = "Am C F G C Am E Am".split()
+
+
+def busking():
+    """Jeden zul, jedna gitara, cztery i pol struny. Bicie w dol i w gore, a melodia tylko co druga zwrotke."""
+    song = Song(96, 4 * 24, tail=3.0)
+    for part in range(3):
+        for i, name in enumerate(BUSK_CHORDS):
+            at, notes = part * 32.0 + i * 4.0, chord(name, 48)
+            song.add("guitar", s.guitar(bass_of(name, 40), 1.6 * song.beat), at, 0.8)
+            song.add("guitar", s.guitar(bass_of(name, 40) + 7, 1.2 * song.beat), at + 2, 0.55)
+            for b, up in ((1, False), (1.5, True), (2.5, True), (3, False), (3.5, True)):
+                for k, note in enumerate(notes[::-1] if up else notes):
+                    song.add("guitar", s.guitar(note + 12, 0.45 * song.beat), at + b + k * 0.02, 0.24 if up else 0.32)
+        if part != 0:
+            song.play("lead", s.guitar, BUSK, part * 32.0, 0.62, up=12 if part == 2 else 0)
+    return song.mix({"lead": lambda x: s.reverb(x, 1.0, 0.12), "guitar": lambda x: s.reverb(x, 0.9, 0.1)})
+
+
 SONGS = {
+    "busking": (busking, -17.0),
     "menu": (disco_polo, -15.0), "radio_polka": (polka, -16.0), "radio_slow": (slow_dance, -16.0),
     "radio_dance": (dance, -15.0), "radio_block": (block, -16.0), "radio_rock": (rock, -16.0), "radio_feast": (feast, -16.0),
     "radio_ident": (radio_ident, -16.0), "radio_bed": (radio_bed, -24.0),

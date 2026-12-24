@@ -15,7 +15,10 @@ const LIST: Array[Dictionary] = [
 	{ "id": &"sit", "label": "Usiądź", "about": "Na ziemi, bo bliżej. Wstajesz, gdy ruszysz.", "seconds": 0.0 },
 	{ "id": &"point", "label": "Pokaż", "about": "Palcem. Mama mówiła, że nieładnie.", "seconds": 2.6 },
 	{ "id": &"toast", "label": "Toast", "about": "We dwóch i z procentami w ręku: lżejszy kac i trochę promili.", "seconds": 4.0 },
+	{ "id": &"guitar", "label": "Zagraj", "about": "Na gitarze, jeśli jakąś znajdziesz. Czasem ktoś rzuci grosz.", "seconds": 0.0 },
 ]
+## Gitara jedzie w tym samym polu, co puszka z toastu.
+const GUITAR := &"guitar"
 const COOLDOWN := 0.4
 const SEE_DISTANCE := 8.0
 ## Postac musi stac przed graczem (cosinus kata).
@@ -75,9 +78,12 @@ func handle(peer: int, player: Player, zul: ZulState, message: Dictionary) -> bo
 	var id := StringName(message.get("g", ""))
 	if info(id).is_empty() or not zul.can_act() or life.is_busy(peer) or life.haul.rides.has(peer) or GameClock.now() < float(_next.get(peer, 0.0)):
 		return true
+	if id == &"guitar" and not zul.guitar:
+		life.tell(peer, { "a": "note", "t": "Nie masz gitary. Podobno czasem jakaś leży pod płotem." })
+		return true
 	_next[peer] = GameClock.now() + COOLDOWN
 	_raised.erase(peer)
-	var drink := Life.first_product(zul, true) if id == &"toast" else &""
+	var drink := Life.first_product(zul, true) if id == &"toast" else (GUITAR if id == &"guitar" else &"")
 	life.broadcast({ "a": "gesture", "o": peer, "g": id, "p": drink })
 	match id:
 		&"wave", &"point":
@@ -179,8 +185,8 @@ func npc_of(id: StringName) -> Npc:
 func sync_messages() -> Array[Dictionary]:
 	var messages: Array[Dictionary] = [{ "a": "crowd", "n": crowd }]
 	for player: Player in life.world.players():
-		if player.gesture in [&"sit", &"dance"]:
-			messages.append({ "a": "gesture", "o": player.peer_id, "g": player.gesture, "p": &"" })
+		if player.gesture in [&"sit", &"dance", &"guitar"]:
+			messages.append({ "a": "gesture", "o": player.peer_id, "g": player.gesture, "p": GUITAR if player.gesture == &"guitar" else &"" })
 	return messages
 
 

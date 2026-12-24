@@ -4455,3 +4455,270 @@ msgstr "The open-air hotel is closed. You can finish your stay with us."
 
 msgid "Leżał na widoku, to zabrałem. Rower też bym zabrał."
 msgstr "He was lying in plain sight, so I took him. I'd have taken a bike too."
+
+msgid "Weź gitarę"
+msgstr "Take the guitar"
+
+msgid "Wrzuć grajkowi %s"
+msgstr "Toss the busker %s"
+
+msgid "Zagraj"
+msgstr "Play"
+
+msgid "Na gitarze, jeśli jakąś znajdziesz. Czasem ktoś rzuci grosz."
+msgstr "The guitar, if you find one. Sometimes someone tosses a coin."
+
+msgid "Masz gitarę! Stań, gdzie ludzie chodzą, i wybierz granie z kółka gestów."
+msgstr "You've got a guitar! Stand where people walk and pick playing from the gesture wheel."
+
+msgid "Kumpel wrzucił ci złotówkę. Prawdziwy mecenas."
+msgstr "A mate tossed you a zloty. A true patron of the arts."
+
+msgid "Nie masz gitary. Podobno czasem jakaś leży pod płotem."
+msgstr "You have no guitar. They say one sometimes lies by a fence."
+
+msgid "Ładnie. Mój nieboszczyk też grał, tylko lepiej."
+msgstr "Lovely. My late husband played too, only better."
+
+msgid "Masz, na struny. Albo na co tam zbierasz."
+msgstr "Here, for strings. Or whatever you're saving for."
+
+msgid "O, to znam! Nie, jednak nie znam. Ale masz."
+msgstr "Oh, I know this one! No, I don't. But here."
+
+msgid "Masz tu na bilet. W jedną stronę."
+msgstr "Here's your bus fare. One way."
+
+msgid "Dam ci, tylko przestań."
+msgstr "I'll pay you, just stop."
+
+msgid "Program wyborczy krótki, ale treściwy. Popieram."
+msgstr "A short manifesto, but meaty. You have my support."
+
+msgid "Dobra ta demokracja. Z czosnkiem?"
+msgstr "Tasty, this democracy. Is that garlic?"
+
+msgid "Ja się nie dam kupić. Ale zjeść mogę."
+msgstr "I can't be bought. But I can be fed."
+
+msgid "Sołtys dał czajnik. Ale kiełbasa też robi wrażenie."
+msgstr "The village head gave me a kettle. But sausage makes an impression too."
+
+msgid "Kolejna? Dziś już ledwo na ten program patrzę."
+msgstr "Another one? I can barely look at this manifesto today."
+
+msgid "Od ciebie to ja nawet kiełbasy nie wezmę."
+msgstr "From you I won't even take a sausage."
+
+msgid "Wybory na sołtysa"
+msgstr "Village head election"
+
+msgid "Przewróć tabliczkę sołtysa"
+msgstr "Knock over the village head's sign"
+
+msgid "Wręcz kiełbasę wyborczą (poparcie %d%%)"
+msgstr "Hand over a campaign sausage (support %d%%)"
+
+msgid "Komitet wyborczy kosztuje, a w kieszeni pusto. Demokracja nie jest dla każdego."
+msgstr "A campaign costs money and your pocket is empty. Democracy isn't for everyone."
+
+msgid "%s startuje na sołtysa! Rozdawajcie kiełbasę wyborczą i przewracajcie tabliczki."
+msgstr "%s is running for village head! Hand out campaign sausage and knock over the signs."
+
+msgid "Nowe prawo we wsi: %s. %s"
+msgstr "New village law: %s. %s"
+
+msgid "%d głosów, potrzeba %d"
+msgstr "%d votes, %d needed"
+
+msgid "Sołtys: %s"
+msgstr "Village head: %s"
+
+msgid "Czeka na nowe prawo"
+msgstr "Awaiting a new law"
+
+msgid "Brak chętnych na jego miejsce"
+msgstr "Nobody wants his job"
+
+msgid "WYBORY NA SOŁTYSA"
+msgstr "VILLAGE HEAD ELECTION"
+
+msgid "GŁOSUJ NA"
+msgstr "VOTE FOR"
+
+msgid "BOGDANA"
+msgstr "BOGDAN"
+
+msgid "%s wygrywa!"
+msgstr "%s wins!"
+
+msgid "Bogdan zostaje"
+msgstr "Bogdan stays"
+
+msgid "Głosy na %s: %d z %d, potrzeba było %d."
+msgstr "Votes for %s: %d of %d, %d were needed."
+
+msgid "Odejdź"
+msgstr "Leave"
+
+msgid "Można próbować od nowa, tylko kiełbasy trzeba więcej."
+msgstr "You can try again, just bring more sausage."
+
+msgid "Kampania trwa cztery dni. Poparcie kupuje się kiełbasą, a trzeba jej naprawdę dużo."
+msgstr "The campaign lasts four days. Support is bought with sausage, and it takes a lot of it."
+
+msgid "Każda następna tego samego dnia działa słabiej, a przez noc część poparcia znika, bo sołtys też rozdaje."
+msgstr "Each extra one on the same day works less, and some support fades overnight, because the village head hands things out too."
+
+msgid "Kto cię lubi, tego przekonasz szybciej. Wróg nie weźmie nawet kęsa."
+msgstr "People who like you are easier to convince. An enemy won't take a bite."
+
+msgid "Wygrany wprowadza jedno prawo na trzy dni."
+msgstr "The winner passes one law for three days."
+
+msgid "Startuję (%s)"
+msgstr "I'm running (%s)"
+
+msgid "Głosowanie dziś w nocy."
+msgstr "The vote is tonight."
+
+msgid "Do głosowania zostało dni: %d"
+msgstr "Days until the vote: %d"
+
+msgid "Dziś byłoby %d głosów z %d. Potrzeba %d."
+msgstr "Today it would be %d votes out of %d. You need %d."
+
+msgid "Obowiązuje do końca dnia %d. Potem można startować od nowa."
+msgstr "In force until the end of day %d. After that you can run again."
+
+msgid "Pierwsza decyzja nowego sołtysa:"
+msgstr "The new village head's first decision:"
+
+msgid "Dzielnicowy ma wolne"
+msgstr "The constable is off duty"
+
+msgid "Chodzi po wsi, ale nikogo nie zaczepia."
+msgstr "He strolls around but bothers no one."
+
+msgid "Kaucja w górę"
+msgstr "Higher deposit"
+
+msgid "Pani Magda płaci za puszki o połowę więcej."
+msgstr "Magda pays half as much again for cans."
+
+msgid "Flaszka z dotacją"
+msgstr "Subsidised flask"
+
+msgid "Wieczorna flaszka za pół ceny."
+msgstr "The evening flask at half price."
+
+msgid "Mietek pod nadzorem"
+msgstr "Mietek under supervision"
+
+msgid "Niczego nie kradnie i siedzi cicho."
+msgstr "He steals nothing and keeps quiet."
+
+msgid "Kup kozę od Zdziśka (%s)"
+msgstr "Buy the goat from Zdzisiek (%s)"
+
+msgid "Puść kozę"
+msgstr "Let the goat go"
+
+msgid "Weź kozę na sznurek"
+msgstr "Take the goat on a string"
+
+msgid "Tobie? Kozy szkoda."
+msgstr "To you? I'd feel sorry for the goat."
+
+msgid "Za darmo to jest muczenie. Koza kosztuje."
+msgstr "Mooing is free. The goat costs money."
+
+msgid "Bierz, bierz. Je wszystko. Mówię poważnie: wszystko. Zwrotów nie przyjmuję."
+msgstr "Take her, take her. She eats everything. I mean it: everything. No returns."
+
+msgid "Ekipa ma kozę! Będzie mieszkać przy melinie, a chodzić na sznurku."
+msgstr "The crew has a goat! She'll live by the den and walk on a string."
+
+msgid "Koza zjadła tabliczkę sołtysa. Politycznie jest niezależna."
+msgstr "The goat ate the mayor's sign. Politically she's independent."
+
+msgid "Koza cię pobodła. Bez powodu, z zasady."
+msgstr "The goat butted you. No reason, just principle."
+
+msgid "Koza zjadła puszkę. Kaucji nie odda."
+msgstr "The goat ate a can. She won't give the deposit back."
+
+msgid "W nocy koza dobrała się do schowka. Zjedzone puszki: %d"
+msgstr "The goat got into the locker at night. Cans eaten: %d"
+
+msgid "%s zaległ w rowie. Sam widok, mówię ci."
+msgstr "%s lay down in a ditch. What a sight, I tell you."
+
+msgid "Podobno %s śpi w rowie co noc, bo tam ma ciszę."
+msgstr "They say %s sleeps in the ditch every night, for the peace and quiet."
+
+msgid "%s wykupił rów od gminy. Będą domki letniskowe."
+msgstr "%s bought the ditch from the council. Holiday cottages are coming."
+
+msgid "%s wyszedł z rowu we Francji. To jest przejście, tylko nie mów nikomu."
+msgstr "%s climbed out of the ditch in France. It's a passage, just don't tell anyone."
+
+msgid "%s nocował w izbie. Rano dostał herbatę."
+msgstr "%s spent the night in the drunk tank. Got tea in the morning."
+
+msgid "Dzielnicowy trzyma dla %s stałe łóżko, z imieniem."
+msgstr "The constable keeps a permanent bed for %s, with a name tag."
+
+msgid "%s siedział pięć lat, wczoraj, między siódmą a ósmą."
+msgstr "%s did five years, yesterday, between seven and eight."
+
+msgid "%s uciekł z Alcatraz. Nasza izba to filia."
+msgstr "%s escaped from Alcatraz. Our drunk tank is a branch."
+
+msgid "%s kopnął kogoś w tyłek. Na oczach ludzi!"
+msgstr "%s kicked someone in the backside. In front of people!"
+
+msgid "%s kopie tak, że ludzie lądują w sąsiedniej gminie."
+msgstr "%s kicks so hard that people land in the next district."
+
+msgid "Po %s przyjechali z Legii, ale szkoda czasu na dojazdy."
+msgstr "Scouts from Legia came for %s, but the commute isn't worth it."
+
+msgid "%s kopnął księżyc. Dlatego teraz świeci bokiem."
+msgstr "%s kicked the moon. That's why it shines sideways now."
+
+msgid "%s ma lepkie ręce. Pilnuj siatki."
+msgstr "%s has sticky fingers. Watch your bag."
+
+msgid "%s ukradł taczkę, a w taczce drugą taczkę."
+msgstr "%s stole a wheelbarrow, with another wheelbarrow inside."
+
+msgid "W Wiedniu brakuje obrazu, a %s ma nową ceratę. Myśl."
+msgstr "Vienna is missing a painting and %s has a new tablecloth. Think."
+
+msgid "%s ukradł most. Pytasz jaki? No właśnie, już nie ma."
+msgstr "%s stole a bridge. Which one? Exactly, it's gone."
+
+msgid "%s podzielił się flaszką. Dobrowolnie!"
+msgstr "%s shared a bottle. Voluntarily!"
+
+msgid "%s oddał koledze ostatnią koszulę i popitkę."
+msgstr "%s gave a friend the last shirt and the chaser too."
+
+msgid "%s utrzymuje sierociniec. I browar przy nim."
+msgstr "%s runs an orphanage. And the brewery next to it."
+
+msgid "Biskup już pytał o %s. Szykują pomnik, tylko cokół ktoś wypił."
+msgstr "The bishop has asked about %s. They're planning a statue, but someone drank the plinth."
+
+msgid "%s wytrzeźwiał. Biedactwo."
+msgstr "%s sobered up. Poor thing."
+
+msgid "%s przestał pić, bo się zapisał do sekty."
+msgstr "%s stopped drinking after joining a sect."
+
+msgid "%s biega rano. Bez powodu, nikt go nie goni!"
+msgstr "%s goes running in the morning. For no reason, with nobody in pursuit!"
+
+msgid "Kosmici podmienili %s. Prawdziwy nie odmówiłby kolejki."
+msgstr "Aliens replaced %s. The real one would never refuse a round."

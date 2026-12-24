@@ -101,6 +101,11 @@ class Wheel:
 				_can(Vector2(-15, 4), 0.22)
 				_can(Vector2(15, 4), -0.22)
 				_lines([[0, -24, 0, -34], [-10, -24, -16, -32], [10, -24, 16, -32]], 3.0)
+			&"guitar":
+				_person(Vector2(0, -26), [[0, -15, 0, 10], [0, 10, -10, 32], [0, 10, 10, 32], [0, -10, -13, -2, -6, 4], [0, -10, 14, -8, 22, -12]])
+				_lines([[-8, 6, 28, -15]], 5.0)
+				draw_circle(Vector2(-6, 5), 9.0, UiKit.BLACK, true, -1.0, true)
+				_note(Vector2(-29, -14))
 		draw_set_transform(Vector2.ZERO)
 
 	func _person(head: Vector2, limbs: Array) -> void:

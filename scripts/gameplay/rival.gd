@@ -130,7 +130,7 @@ func host_tick(delta: float) -> void:
 		_walker = Walker.new(life.nav, _npc.position, _npc.rotation.y)
 	_left -= delta
 	next_theft -= delta
-	if state == State.WALK and next_theft <= 0.0 and not life.events.today.is_rival_kind():
+	if state == State.WALK and next_theft <= 0.0 and not life.events.today.is_rival_kind() and not life.election.has_law(&"no_rival"):
 		_look_for_victim()
 	match state:
 		State.WALK:
@@ -191,7 +191,7 @@ func _look_for_victim() -> void:
 	var best := 0
 	var best_distance := INF
 	for player: Player in life.world.players():
-		if not life.theft.can_be_robbed(player.peer_id):
+		if not life.theft.can_be_robbed(player.peer_id) or life.goat.guards(player.global_position):
 			continue
 		var asleep := life.zul_of(player.peer_id).is_passed_out()
 		var distance := player.global_position.distance_to(_walker.position)
@@ -216,6 +216,9 @@ func _sneak(delta: float) -> void:
 		next_theft = THEFT_SECONDS / 2.0
 		_walker.stop()
 		_set_state(State.WALK)
+		return
+	if life.goat.guards(player.global_position):
+		_escape(player)
 		return
 	var witness := _witness()
 	_seen = _seen + delta if witness != null else maxf(_seen - delta * 0.5, 0.0)

@@ -102,6 +102,10 @@ var tractor: Tractor
 var odd_jobs: OddJobs
 var chronicle: Chronicle
 var barrow: Barrow
+var busking: Busking
+var election: Election
+var goat: Goat
+var gossip: Gossip
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -186,6 +190,10 @@ func _ready() -> void:
 	tractor = _add_module(Tractor.new(), "Tractor")
 	odd_jobs = _add_module(OddJobs.new(), "OddJobs")
 	barrow = _add_module(Barrow.new(), "Barrow")
+	busking = _add_module(Busking.new(), "Busking")
+	election = _add_module(Election.new(), "Election")
+	goat = _add_module(Goat.new(), "Goat")
+	gossip = _add_module(Gossip.new(), "Gossip")
 	chronicle = _add_module(Chronicle.new(), "Chronicle")
 	if is_authority() and SaveGame.enabled:
 		_load_save()
@@ -530,7 +538,7 @@ func _handle_request(peer: int, message: Dictionary) -> void:
 			_search_bin(peer, zul)
 		"sell":
 			var count := zul.empties_count()
-			if at_counter(player) and zul.sell_empties() > 0:
+			if at_counter(player) and zul.sell_empties(ElectionRules.DEPOSIT_RATE if election.has_law(&"deposit") else 1.0) > 0:
 				finale.crew_sold(count)
 				magda_says(peer, "empties")
 		"buy":

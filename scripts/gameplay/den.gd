@@ -161,6 +161,20 @@ func _put(zul: ZulState) -> void:
 			weight += Catalog.SCRAP[kind]["kg"]
 
 
+## Koza (Goat) wyjada puszki ze schowka. Zwraca, ile ich ubylo.
+func lose_cans(count: int) -> int:
+	var lost := 0
+	for kind: StringName in empties.keys():
+		var part := mini(int(empties[kind]), count - lost)
+		empties[kind] -= part
+		lost += part
+		if empties[kind] == 0:
+			empties.erase(kind)
+	if lost > 0:
+		_send()
+	return lost
+
+
 ## Tyle, ile gracz uniesie. Reszta czeka.
 func _get_out(peer: int, zul: ZulState) -> void:
 	var before := stash_count()
