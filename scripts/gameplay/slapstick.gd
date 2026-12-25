@@ -178,6 +178,7 @@ func _land(kick: Dictionary) -> void:
 	for item in life.world.items.loose_near(from, REACH + 0.4):
 		if _reaches(kicker, way, item.global_position):
 			life.world.items.host_push(item, (way * 11.0 + Vector3.UP * (3.2 + 8.0 * maxf(sin(float(kick.x)), 0.0))) * clampf(0.6 / item.mass, 0.4, 1.15))
+			life.kickabout.touched(item, kicker.peer_id)
 			hit = true
 	if _reaches(kicker, way, life.quests.hen.spot) and life.quests.kick_hen(way):
 		hit = true

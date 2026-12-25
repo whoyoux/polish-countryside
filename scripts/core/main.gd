@@ -60,7 +60,7 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "save", "politics", "perf"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "save", "politics", "leisure", "perf"]
 	SaveGame.enabled = not args.has("test") and not args.has("shot")
 	DayEvents.random_days = not args.has("test")
 	Busking.random_places = not args.has("test")

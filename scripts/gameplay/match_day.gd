@@ -46,7 +46,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	if is_match_time() != on:
 		_set_running(is_match_time())
-	if life.day % 2 == 1 or life.day_cycle.hour() < FROM_HOUR:
+	if life.kickabout.is_on():
+		_score.text = life.kickabout.score_text()
+	elif life.day % 2 == 1 or life.day_cycle.hour() < FROM_HOUR:
 		_score.text = tr("NASTĘPNY MECZ: DZIEŃ %d, 14:00") % (life.day + life.day % 2)
 	else:
 		var goals := score_at(life.day_cycle.hour())

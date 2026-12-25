@@ -4722,3 +4722,69 @@ msgstr "%s goes running in the morning. For no reason, with nobody in pursuit!"
 
 msgid "Kosmici podmienili %s. Prawdziwy nie odmówiłby kolejki."
 msgstr "Aliens replaced %s. The real one would never refuse a round."
+
+msgid "Karaś"
+msgstr "Crucian carp"
+
+msgid "Szczupak"
+msgstr "Pike"
+
+msgid "Zarzuć wędkę"
+msgstr "Cast the line"
+
+msgid "Zwiń wędkę"
+msgstr "Reel in"
+
+msgid "BIERZE! Zacinaj!"
+msgstr "A BITE! Pull!"
+
+msgid "Sprzedaj ryby pani Halinie (%d)"
+msgstr "Sell the fish to Mrs Halina (%d)"
+
+msgid "Zjadła kukurydzę i popłynęła. Siedź dalej."
+msgstr "It ate the corn and swam off. Keep sitting."
+
+msgid "Kalosz. Lewy. Taki sam masz już w domu."
+msgstr "A rubber boot. Left one. You've got the same at home."
+
+msgid "Kalosz! Bierze na kukurydzę, jak widać."
+msgstr "A rubber boot! They go for corn, apparently."
+
+msgid "Kalosz, rozmiar 43. Wrzucasz z powrotem, niech podrośnie."
+msgstr "A rubber boot, size 43. You throw it back to let it grow."
+
+msgid "Świeża? A skąd ja mam wiedzieć, że to nie z zamrażarki u Magdy? Dobra, daj."
+msgstr "Fresh? How do I know it's not from Magda's freezer? Fine, hand it over."
+
+msgid "O, będzie na piątek! Tylko nie mów księdzu, że w środę."
+msgstr "Oh, that's Friday's dinner! Just don't tell the priest it's for Wednesday."
+
+msgid "Karaś! Mały, ale swój."
+msgstr "A crucian carp! Small, but yours."
+
+msgid "SZCZUPAK! Większy, niż będziesz opowiadać. Nie, jednak nie."
+msgstr "A PIKE! Bigger than you'll claim. No, wait, it isn't."
+
+msgid "Stara flaszka. Pusta, ale kaucja jest."
+msgstr "An old bottle. Empty, but the deposit is real."
+
+msgid "DZIKA LIGA %d : %d"
+msgstr "SUNDAY LEAGUE %d : %d"
+
+msgid "Gramy! Kto pierwszy wbije %d goli, ten rządzi na osiedlu, którego nie ma."
+msgstr "Game on! First to %d goals rules the estate that doesn't exist."
+
+msgid "GOOOL! Strzelił: %s. Jest %d : %d."
+msgstr "GOOOAL! Scored by %s. It's %d : %d."
+
+msgid "Koniec meczu: %d : %d. Trzecia połowa w sklepie."
+msgstr "Full time: %d : %d. Third half at the shop."
+
+msgid "Mam! Znaczy, piłkę mam."
+msgstr "Got it! The ball, I mean."
+
+msgid "Nie dziś, kolego!"
+msgstr "Not today, mate!"
+
+msgid "Obronione. Browar się należy."
+msgstr "Saved. I've earned a beer."

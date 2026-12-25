@@ -27,6 +27,8 @@ const PRODUCTS := {
 	&"mushroom_brown": {"name": "Brunatniak", "price": 250, "promile": 0.0, "food": 10.0, "empty": &"", "homemade": true},
 	&"mushroom_orange": {"name": "Rudzielec", "price": 250, "promile": 0.0, "food": 10.0, "empty": &"", "homemade": true},
 	&"mushroom_grey": {"name": "Szaraczek", "price": 250, "promile": 0.0, "food": 10.0, "empty": &"", "homemade": true},
+	&"carp": {"name": "Karaś", "price": 250, "promile": 0.0, "food": 25.0, "empty": &"", "homemade": true},
+	&"pike": {"name": "Szczupak", "price": 1200, "promile": 0.0, "food": 60.0, "empty": &"", "homemade": true},
 }
 
 ## Zlom: waga w kilogramach i cena w skupie przy stodole.

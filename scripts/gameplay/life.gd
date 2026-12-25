@@ -106,6 +106,8 @@ var busking: Busking
 var election: Election
 var goat: Goat
 var gossip: Gossip
+var fishing: Fishing
+var kickabout: Kickabout
 ## Drogi dla chodzacych postaci, tylko u gospodarza.
 var nav: Nav
 var _nav_steps := 0
@@ -194,6 +196,8 @@ func _ready() -> void:
 	election = _add_module(Election.new(), "Election")
 	goat = _add_module(Goat.new(), "Goat")
 	gossip = _add_module(Gossip.new(), "Gossip")
+	fishing = _add_module(Fishing.new(), "Fishing")
+	kickabout = _add_module(Kickabout.new(), "Kickabout")
 	chronicle = _add_module(Chronicle.new(), "Chronicle")
 	if is_authority() and SaveGame.enabled:
 		_load_save()

@@ -59,7 +59,7 @@ func _test_kick_player() -> void:
 
 func _test_kick_ball() -> void:
 	var balls: Array = main.world.items._items.values().filter(func(item: Item): return item is Ball)
-	check(balls.size() == 1, "na wsi lezy jedna pilka")
+	check(balls.size() == 2, "jedna pilka lezy we wsi, a druga na boisku")
 	var ball: Ball = balls[0]
 	check(await ask("a", "ball_at") != null, "gosc tez ja ma")
 	await ask("a", "stand", [FAR, FAR + Vector3.FORWARD])

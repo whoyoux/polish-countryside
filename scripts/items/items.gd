@@ -158,6 +158,12 @@ func host_push(item: Item, push: Vector3) -> void:
 	Net.send_item({ "a": "released", "i": item.item_id, "o": Net.local_id(), "p": xf.origin, "q": xf.basis.get_rotation_quaternion() })
 
 
+## Odklada przedmiot w inne miejsce, na przyklad pilke na srodek boiska.
+func host_place(item: Item, at: Vector3) -> void:
+	item.set_released(Net.local_id(), Transform3D(Basis.IDENTITY, at), Vector3.ZERO, Vector3.ZERO)
+	Net.send_item({ "a": "released", "i": item.item_id, "o": Net.local_id(), "p": at, "q": Quaternion.IDENTITY })
+
+
 func _grant_pick(peer: int, item: Item) -> void:
 	if item.is_held() or held_by(peer) != null:
 		return

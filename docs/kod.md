@@ -63,6 +63,8 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/election.gd`, `election_rules.gd` | Wybory na sołtysa: kampania, kiełbasa, tabliczki, głosowanie w nocy i prawa. Wszystkie liczby są w `election_rules.gd`, ekran w `scripts/ui/election_menu.gd` |
 | `scripts/gameplay/goat.gd` | Koza: sznurek, zjadanie puszek i tabliczek, koszenie łąki, pilnowanie przed Mietkiem. Szkielet i animacje modelu są od psa (`dog.py`) |
 | `scripts/gameplay/gossip.gd` | Plotki o uczynkach z `ZulState.game_deeds`: świadek, roznoszenie i coraz bardziej przesadzone wersje |
+| `scripts/gameplay/fishing.gd` | Ryby w stawie: zarzucanie, branie, zacięcie, co się trafia i sprzedaż pani Halinie |
+| `scripts/gameplay/kickabout.gd` | Mecz graczy na boisku: gole, wynik na tablicy, bramkarze. Mecz Orła według zegara jest w `match_day.gd` |
 | `scripts/village/yards.gd` | Podwórka: co stoi przy którym domu i jakie ma kolizje |
 | `scripts/gameplay/odd_jobs.gd` | Fuchy przy tablicy sołtysa: płot, łąka i gnój, wspólna robota, jakość z paska i podział zapłaty |
 | `scripts/gameplay/babble.gd` | Głosy mieszkańców (`Babble`). Każda kwestia z `life.subtitle` z imieniem postaci sama dostaje bełkot, który słyszą też inni. Nowa postać potrzebuje wpisu w `VOICES` |
