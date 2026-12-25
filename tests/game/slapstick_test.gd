@@ -88,6 +88,10 @@ func _test_kick_hen() -> void:
 
 func _test_kick_can() -> void:
 	var life := _life()
+	# Mietek potrafi stanac przy puszce i ja zaslonic, a nowa puszka moze spasc akurat w trakcie.
+	life.rival._walker.position = FAR + Vector3(4, 0, 0)
+	life.rival._set_state(Rival.State.KNOCKED, 30.0)
+	life._respawn_in = 30.0
 	var from := -1
 	var way := Vector3.ZERO
 	# Puszka, za ktora jest wolne miejsce i do ktorej da sie podejsc. Sama, bo kopniak rusza tez sasiednie
