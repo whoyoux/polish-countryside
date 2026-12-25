@@ -565,8 +565,8 @@ BUSK_CHORDS = "Am C F G C Am E Am".split()
 
 def busking():
     """Jeden zul, jedna gitara, cztery i pol struny. Bicie w dol i w gore, a melodia tylko co druga zwrotke."""
-    song = Song(96, 4 * 24, tail=3.0)
-    for part in range(3):
+    song = Song(96, 4 * 16, tail=3.0)
+    for part in range(2):
         for i, name in enumerate(BUSK_CHORDS):
             at, notes = part * 32.0 + i * 4.0, chord(name, 48)
             song.add("guitar", s.guitar(bass_of(name, 40), 1.6 * song.beat), at, 0.8)
@@ -575,8 +575,9 @@ def busking():
                 for k, note in enumerate(notes[::-1] if up else notes):
                     song.add("guitar", s.guitar(note + 12, 0.45 * song.beat), at + b + k * 0.02, 0.24 if up else 0.32)
         if part != 0:
-            song.play("lead", s.guitar, BUSK, part * 32.0, 0.62, up=12 if part == 2 else 0)
-    return song.mix({"lead": lambda x: s.reverb(x, 1.0, 0.12), "guitar": lambda x: s.reverb(x, 0.9, 0.1)})
+            song.play("lead", s.guitar, BUSK, part * 32.0, 0.62)
+    # Gra z jednego miejsca w swiecie, wiec wystarczy mono.
+    return song.mix({"lead": lambda x: s.reverb(x, 1.0, 0.12), "guitar": lambda x: s.reverb(x, 0.9, 0.1)}).mean(axis=1)
 
 
 SONGS = {
