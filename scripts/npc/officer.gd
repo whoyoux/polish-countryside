@@ -216,7 +216,7 @@ func _look_for_sleepers() -> void:
 			_tip = Vector3.INF
 			life.station.lock_up(found, &"asleep")
 		return
-	if life.zuls.size() < 2 or life.election.has_law(&"no_police") or _tip != Vector3.INF:
+	if life.zuls.size() < 2 or life.election.has_law(&"no_police"):
 		return
 	for player: Player in life.world.players():
 		if _lies_around(player.peer_id) and not _calm.has(player.peer_id) and _sees(player, false):

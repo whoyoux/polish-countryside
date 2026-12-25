@@ -143,7 +143,7 @@ func _test_barrow() -> void:
 	await until(func(): return life.officer.state == Officer.State.PATROL, 8.0)
 
 
-## Nieprzytomnego na widoku dzielnicowy zabiera do izby.
+## Nieprzytomnego na widoku dzielnicowy zabiera do izby, nawet gdy szedl wlasnie sprawdzic cos innego.
 func _test_sleeper() -> void:
 	var life := _life()
 	await until(func(): return life.officer.state == Officer.State.PATROL, 5.0)
@@ -156,6 +156,7 @@ func _test_sleeper() -> void:
 	life.officer._walker.yaw = -PI / 2.0
 	life.officer._left = 2.0
 	life.officer._look_yaw = -PI / 2.0
+	life.officer._tip = Barrow.YARD
 	life.officer._calm.erase(a)
 	await expect("a lezacego na drodze zabiera do izby", func(): return _zul().is_jailed(), 8.0)
 	_zul().jail_left = 0.1
