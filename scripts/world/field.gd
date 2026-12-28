@@ -6,8 +6,8 @@ extends Node3D
 ##
 ## Wszystko powstaje w kodzie ze stalym ziarnem losowania, wiec u kazdego gracza jest identyczne.
 
-const FOREST := "res://assets/forest/"
-const TREES: Array[String] = ["Tree_1_A", "Tree_2_B", "Tree_4_A"]
+const B := preload("res://scripts/village/builder.gd")
+const TREES: Array[String] = ["nature/pine_a", "nature/birch_a", "nature/spruce_a"]
 const SEED := 4207
 
 ## Polowa boku ogrodzonej laki (metry). Dalej jest las, do ktorego nie da sie wejsc.
@@ -155,6 +155,7 @@ func _build_beam() -> void:
 func _build_forest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
+	var places := {}
 	for i in 150:
 		var angle := rng.randf() * TAU
 		var distance := rng.randf_range(HALF * 1.5, HALF * 3.6)
@@ -163,28 +164,27 @@ func _build_forest() -> void:
 			continue
 		var kind := rng.randf()
 		if kind < 0.7:
-			_model(TREES[rng.randi() % TREES.size()], at, rng.randf_range(1.3, 2.0), rng.randf() * TAU)
+			_place(places, TREES[rng.randi() % TREES.size()], at, rng.randf_range(0.9, 1.4), rng.randf() * TAU)
 		elif kind < 0.9:
-			_model("Bush_1_A", at, rng.randf_range(1.4, 2.4), rng.randf() * TAU)
+			_place(places, "nature/bush_a", at, rng.randf_range(0.8, 1.4), rng.randf() * TAU)
 		else:
-			_model("Rock_1_A", at, rng.randf_range(1.4, 2.6), rng.randf() * TAU)
+			_place(places, "nature/stone_a", at, rng.randf_range(1.0, 1.8), rng.randf() * TAU)
 	# Kepki trawy na lace: tylko wyglad, bez kolizji, z dala od miejsc startu i stolu.
 	for i in 90:
 		var at := Vector3(rng.randf_range(-HALF, HALF), 0, rng.randf_range(-HALF, HALF)) * 0.95
 		var on_deck := Rect2(DECK.x, DECK.z, 0, 0).grow_individual(DECK_SIZE.x / 2.0, DECK_SIZE.y / 2.0, DECK_SIZE.x / 2.0, DECK_SIZE.y / 2.0 + 1.0).has_point(Vector2(at.x, at.z))
 		if at.length() > 6.0 and not on_deck:
-			_model("Grass_1_A", at, rng.randf_range(0.9, 1.6), rng.randf() * TAU)
+			_place(places, "nature/grass_a", at, rng.randf_range(0.9, 1.6), rng.randf() * TAU)
+	for path: String in places:
+		B.many_models(self, path, places[path])
+
+
+static func _place(places: Dictionary, path: String, at: Vector3, size: float, turn: float) -> void:
+	var list: Array[Transform3D] = places.get_or_add(path, [] as Array[Transform3D])
+	list.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), at))
 
 
 # --- Klocki ---------------------------------------------------------------------
-
-func _model(file: String, at: Vector3, size: float, turn: float) -> void:
-	var node := (load(FOREST + file + "_Color1.gltf") as PackedScene).instantiate() as Node3D
-	node.position = at
-	node.rotation.y = turn
-	node.scale = Vector3.ONE * size
-	add_child(node)
-
 
 ## Klocek z kolizja. `wood` ustawia odglos krokow.
 func _box(size: Vector3, center: Vector3, color: Color, wood := false) -> void:

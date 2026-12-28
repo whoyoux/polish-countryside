@@ -5,7 +5,6 @@ Ta sama lista jest w grze, na ekranie „Twórcy”. Nowy zasób dopisz w obu mi
 | Zasób | Folder | Autor | Licencja |
 |---|---|---|---|
 | KayKit Adventurers (szkielet i animacje ludzi) | `assets/animations` | Kay Lousberg, [kaylousberg.com](https://kaylousberg.com) | CC0 |
-| KayKit Forest Nature Pack (drzewa, krzaki, trawa) | `assets/forest` | Kay Lousberg | CC0 |
 | Interface Sounds, UI Audio | `assets/sounds/ui` | Kenney, [kenney.nl](https://kenney.nl) | CC0 |
 | Impact Sounds (`footstep_*`, `impact_*`) | `assets/sounds/game` | Kenney | CC0 |
 | Czcionki Sofia Sans i Sofia Sans Extra Condensed | `assets/fonts` | The Sofia Sans Project Authors | SIL OFL 1.1 |
