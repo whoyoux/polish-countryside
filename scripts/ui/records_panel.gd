@@ -35,6 +35,7 @@ func _ready() -> void:
 	columns.add_child(_build_last())
 	leaf.add_foot(UiKit.label("Zapisane na tym komputerze.", 18, UiKit.TEXT))
 	leaf.add_foot(UiKit.spacer())
+	leaf.add_foot(UiKit.button("Zdjęcia z gazetki", Photos.open_folder, UiSound.Cue.PRESS, 24))
 	leaf.add_main(UiKit.button("Gotowe", func(): closed.emit(), UiSound.Cue.BACK, 56))
 
 

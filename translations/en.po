@@ -4788,3 +4788,40 @@ msgstr "Not today, mate!"
 
 msgid "Obronione. Browar się należy."
 msgstr "Saved. I've earned a beer."
+
+# --- Zdjecia do gazetki
+msgid "Zdjęcia z gazetki"
+msgstr "Newspaper photos"
+
+msgid "W tle: %s."
+msgstr "In the background: %s."
+
+msgid "%s na chwilę opuszcza wieś. Górą."
+msgstr "%s briefly leaves the village. By air."
+
+msgid "Pierwszy lot załogowy z naszej wsi: %s."
+msgstr "Our village's first crewed flight: %s."
+
+msgid "Bieg na przełaj. %s jeszcze prowadzi."
+msgstr "Cross-country run. %s still in the lead."
+
+msgid "%s i dzielnicowy dbają o kondycję."
+msgstr "%s and the constable, keeping fit."
+
+msgid "%s odpoczywa. Prosimy nie deptać."
+msgstr "%s is resting. Please keep off."
+
+msgid "Film się urwał, zdjęcie zostało. Na zdjęciu %s."
+msgstr "The memory is gone, the photo isn't. Pictured: %s."
+
+msgid "%s w locie. Sprawca prosi o anonimowość."
+msgstr "%s in flight. The culprit wishes to remain anonymous."
+
+msgid "Kopniak tygodnia. Odbiera %s."
+msgstr "Kick of the week. Received by %s."
+
+msgid "%s kontra grawitacja. Bez niespodzianki."
+msgstr "%s versus gravity. No upset."
+
+msgid "%s sprawdza, czy ziemia jest twarda. Jest."
+msgstr "%s checks if the ground is hard. It is."

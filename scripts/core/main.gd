@@ -18,8 +18,8 @@ extends Node
 ##   --hour=8..22         godzina w grze, do zrzutow,
 ##   --view=x,z,obrot,pochylenie     gracz staje w tym miejscu (stopnie), do zrzutow,
 ##   --open-pause, --open-shop, --show-mic, --take-quests, --open-jobs, --show-theft, --show-duel,
-##   --show-night=0..2, --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --show-chronicle=day (albo game), --show-town=buyback (zajecie albo pusto; z --hour=9.35 jazda PKS-em), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
-##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|shift|tractor|chores|save|town|crew|trade|season|outskirts|intro|slapstick|gestures|traffic   testy z tests/game, uruchamia je tools/check.sh.
+##   --show-night=0..2, --show-photo=fall (kicked, hurl, blackout, chase; po chwili pokazuje gazetke z tym zdjeciem), --show-blackout, --show-over, --show-law, --show-jail, --show-scratch=flask (roll, refund, harnol, cash albo pusto), --show-chronicle=day (albo game), --show-town=buyback (zajecie albo pusto; z --hour=9.35 jazda PKS-em), --stuff, --first-steps, --intro=3.5, --show-transition, --show-effects, --hands=sip:0.7 (eat, swing, grab, kick, wave, point, toast, dance), --gesture-wheel=0..4, --with-cart, --promile=2.5, --hangover=90   stany gry do zrzutow,
+##   --test=solo|net|join|lost|life|trouble|quests|theft|law|cart|officer|dispute|event|living|shift|tractor|chores|save|town|crew|trade|season|outskirts|intro|slapstick|gestures|traffic|photos   testy z tests/game, uruchamia je tools/check.sh.
 
 const ChronicleRules := preload("res://scripts/gameplay/chronicle_rules.gd")
 const TESTS := "res://tests/game/%s_test.gd"
@@ -60,8 +60,9 @@ func _ready() -> void:
 			args[parts[0]] = parts[1] if parts.size() > 1 else ""
 	# Test albo zrzut nie moze zabierac myszy komus, kto akurat pracuje na tym komputerze.
 	Player.test_control = args.has("test") or args.has("shot")
-	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "save", "politics", "leisure", "perf"]
+	World.use_test_field = args.has("test") and not args.test in ["life", "trouble", "quests", "theft", "law", "cart", "officer", "dispute", "event", "living", "crew", "trade", "season", "outskirts", "intro", "slapstick", "gestures", "traffic", "town", "shift", "tractor", "chores", "save", "politics", "leisure", "photos", "perf"]
 	SaveGame.enabled = not args.has("test") and not args.has("shot")
+	Photos.keeps_files = SaveGame.enabled
 	DayEvents.random_days = not args.has("test")
 	Busking.random_places = not args.has("test")
 	Goat.random_butts = not args.has("test")
@@ -315,7 +316,9 @@ func _show_states() -> void:
 		life.theft.grab = preload("res://scripts/theft/grab.gd").new(0.7)
 	if args.has("show-duel"):
 		life.rival.duel = preload("res://scripts/gameplay/duel.gd").new()
-	if args.has("show-night"):
+	if args.has("show-photo"):
+		_stage_photo(StringName(args["show-photo"]))
+	elif args.has("show-night"):
 		front_page.show_night(2, int(args["show-night"]))
 	if args.has("show-blackout"):
 		zul.blackout_left = 12.0
@@ -343,6 +346,29 @@ func _show_states() -> void:
 		life.station.lock_up(Net.local_id())
 	if args.has("show-over"):
 		zul.sober_seconds = 100000.0
+
+
+## Smieszna chwila na zawolanie, a potem gazetka, w ktorej jest z niej zdjecie.
+func _stage_photo(kind: StringName) -> void:
+	var life := world.life
+	var me := Net.local_id()
+	await get_tree().create_timer(1.0).timeout
+	match kind:
+		&"hurl":
+			life.slapstick.throw(me, Vector3(9, 6, 0))
+		&"blackout":
+			life.local_zul().blackout_left = 12.0
+		&"chase":
+			life.officer._walker.position = world.local_player().global_position + Vector3(8.5, 0, 0)
+			life.officer._chase_left = 9.0
+			life.officer._last_seen = world.local_player().global_position
+			life.officer._set_state(Officer.State.CHASE, me)
+		_:
+			life.slapstick._knock_down(me, Vector3(3, 0, -3), kind == &"kicked", false)
+			if kind == &"kicked":
+				life.broadcast({ "a": "kicked", "o": me, "d": Vector3(5, 0, 0) })
+	await get_tree().create_timer(2.2).timeout
+	front_page.show_night(life.day + 1, int(args.get("show-night", "1")))
 
 
 ## Rece zatrzymane w wybranej chwili ruchu, np. --hands=sip:0.7.

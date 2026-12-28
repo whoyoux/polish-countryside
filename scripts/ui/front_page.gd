@@ -14,6 +14,9 @@ const SKIP_AFTER := 0.6
 ## Po tylu sekundach od konca gry gazetka przewraca sie na kronike.
 const OVER_SECONDS := 5.0
 const PAGE := Vector2(944, 560)
+## Ze zdjeciem z wczoraj strona jest szersza.
+const PHOTO_PAGE := Vector2(1130, 560)
+const PHOTO_WIDTH := 420.0
 ## Naglowek i zdanie pod nim, zaleznie od liczby wypitych polowek flaszki.
 const NIGHTS: Array[Array] = [
 	["Noc\nna sucho!", "Budzisz się trzeźwy. Masz 5 minut na ratunek!"],
@@ -45,6 +48,10 @@ var _event_title: Label
 var _event_about: Label
 var _price: PriceLabel
 var _price_tag: Control
+## Prawa kolumna: zdjecie, podpis i cena flaszki.
+var _photo_side: VBoxContainer
+var _photo: TextureRect
+var _photo_text: Label
 var _film: Control
 var _wake: Label
 var _night_left := 0.0
@@ -88,15 +95,10 @@ func _exit_tree() -> void:
 
 func _build_page() -> void:
 	_page = UiKit.sheet(UiKit.tilted_paper(UiKit.WHITE, 0))
-	_page.custom_minimum_size = PAGE
 	_page.set_anchors_preset(Control.PRESET_CENTER)
-	_page.offset_left = -PAGE.x / 2.0
-	_page.offset_top = -PAGE.y / 2.0
-	_page.offset_right = PAGE.x / 2.0
-	_page.offset_bottom = PAGE.y / 2.0
+	_set_page_size(PAGE)
 	# Z wiadomoscia dnia kartka bywa wyzsza i ma rosnac w obie strony.
 	_page.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_page.pivot_offset = PAGE / 2.0
 	_page.rotation_degrees = -1.6
 	_page.visible = false
 	_content.add_child(_page)
@@ -118,7 +120,11 @@ func _build_page() -> void:
 		margin.add_theme_constant_override("margin_" + side[0], side[1])
 	box.add_child(margin)
 	var story := UiKit.vbox(26)
-	margin.add_child(story)
+	story.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var columns := UiKit.hbox(28)
+	margin.add_child(columns)
+	columns.add_child(story)
+	columns.add_child(_build_photo())
 	_night_row = UiKit.hbox(20)
 	story.add_child(_night_row)
 	_night_text = UiKit.vbox(14)
@@ -144,6 +150,41 @@ func _build_page() -> void:
 	price_row.add_child(_price)
 
 
+func _set_page_size(to: Vector2) -> void:
+	_page.custom_minimum_size = to
+	_page.offset_left = -to.x / 2.0
+	_page.offset_top = -to.y / 2.0
+	_page.offset_right = to.x / 2.0
+	_page.offset_bottom = to.y / 2.0
+	_page.pivot_offset = to / 2.0
+
+
+func _build_photo() -> Control:
+	_photo_side = UiKit.vbox(12)
+	_photo_side.custom_minimum_size.x = PHOTO_WIDTH
+	_photo_side.visible = false
+	var frame := UiKit.sheet(UiKit.tilted_paper(UiKit.BLACK, 3))
+	_photo_side.add_child(frame)
+	_photo = TextureRect.new()
+	_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_photo.custom_minimum_size = Vector2(PHOTO_WIDTH - 6.0, (PHOTO_WIDTH - 6.0) * 2.0 / 3.0)
+	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(_photo)
+	_photo_text = UiKit.wrap(UiKit.name_label("", 19, UiKit.BLACK, true), PHOTO_WIDTH)
+	_photo_side.add_child(_photo_text)
+	_photo_side.add_child(UiKit.spacer())
+	return _photo_side
+
+
+## Zdjecie z wczoraj, o ile wczoraj dzialo sie cos smiesznego.
+func _show_photo(photo: Dictionary) -> void:
+	_photo_side.visible = not photo.is_empty()
+	_photo.texture = photo.get("texture")
+	_photo_text.text = photo.get("text", "")
+	_set_page_size(PAGE if photo.is_empty() else PHOTO_PAGE)
+
+
 ## Wiadomosc dnia na zoltym polu: co sie dzieje i co to zmienia.
 func _build_event(story: Control) -> void:
 	_event = UiKit.sheet(UiKit.tilted_paper(UiKit.YELLOW, [26, 18]))
@@ -165,13 +206,15 @@ func _build_event(story: Control) -> void:
 func _arrange(with_event: bool) -> void:
 	_event.visible = with_event
 	_last.visible = not with_event
-	var headline_size := 96 if with_event else 170
+	var with_photo := _photo_side.visible
+	var headline_size := 96 if with_event else (118 if with_photo else 170)
 	_headline.add_theme_font_size_override("font_size", headline_size)
 	_headline.add_theme_font_override("font", UiKit.head_font(headline_size, true, 0.86))
 	_about.add_theme_font_size_override("font_size", 25 if with_event else 30)
-	for part: Array in [[_about, _night_text if with_event else _last], [_price_tag, _night_row if with_event else _last]]:
+	var price_place: Control = _photo_side if with_photo else (_night_row if with_event else _last)
+	for part: Array in [[_about, _night_text if with_event else _last], [_price_tag, price_place]]:
 		(part[0] as Control).reparent(part[1], false)
-	_price_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if with_event else Control.SIZE_FILL
+	_price_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if with_event or with_photo else Control.SIZE_FILL
 
 
 func _show_event() -> void:
@@ -211,10 +254,11 @@ func _build_film() -> void:
 
 func show_night(new_day: int, halves: int) -> void:
 	var story: Array = NIGHTS[clampi(halves, 0, 2)]
+	_show_photo(life.photos.best_of(new_day - 1))
 	_open_page(new_day, story[0], story[1])
 	_price.set_money(DayRules.flask_price(new_day))
 	_price_tag.visible = true
-	_night_left = NIGHT_SECONDS if life.events.today.id == &"" else EVENT_SECONDS
+	_night_left = NIGHT_SECONDS if life.events.today.id == &"" and not _photo_side.visible else EVENT_SECONDS
 	_show_event()
 	_shade.color.a = 1.0
 
@@ -249,6 +293,7 @@ func _process(delta: float) -> void:
 		_turn_morning_page()
 	var reading := not over and not night and _chronicle_left > 0.0
 	if over and not _over_shown:
+		_show_photo({})
 		_open_page(life.day, "Wytrzeźwiał\nna dobre!", "Koniec z tym życiem. Wieś w szoku.")
 		_arrange(false)
 		_price_tag.visible = false

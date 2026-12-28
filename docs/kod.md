@@ -65,6 +65,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/gameplay/gossip.gd` | Plotki o uczynkach z `ZulState.game_deeds`: świadek, roznoszenie i coraz bardziej przesadzone wersje |
 | `scripts/gameplay/fishing.gd` | Ryby w stawie: zarzucanie, branie, zacięcie, co się trafia i sprzedaż pani Halinie |
 | `scripts/gameplay/kickabout.gd` | Mecz graczy na boisku: gole, wynik na tablicy, bramkarze. Mecz Orła według zegara jest w `match_day.gd` |
+| `scripts/gameplay/photos.gd`, `photo_rules.gd` | Zdjęcia do porannej gazetki. Gospodarz wybiera śmieszną chwilę, a zdjęcie każdy komputer robi sam drugą kamerą i zapisuje w `user://photos`. Punkty, podpisy i miejsce kamery są w `photo_rules.gd`. Do prób służy `--show-photo=hurl` |
 | `scripts/village/yards.gd` | Podwórka: co stoi przy którym domu i jakie ma kolizje |
 | `scripts/gameplay/odd_jobs.gd` | Fuchy przy tablicy sołtysa: płot, łąka i gnój, wspólna robota, jakość z paska i podział zapłaty |
 | `scripts/gameplay/babble.gd` | Głosy mieszkańców (`Babble`). Każda kwestia z `life.subtitle` z imieniem postaci sama dostaje bełkot, który słyszą też inni. Nowa postać potrzebuje wpisu w `VOICES` |
@@ -100,6 +101,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 - **Rzecz, która ma przetrwać wyjście z gry:** w module `saved()` zwraca słownik, a `restore(data)` go wczytuje (domyślnie podaje go do `apply()`). Bez numerów graczy, bo po wczytaniu są inne. Nowe pole w `ZulState` wystarczy dopisać do `to_dict()` i `from_dict()`. Zmiana znaczenia starego pola wymaga podniesienia `SaveGame.VERSION`.
 - **Gracz poza wsią:** wycieczka leży w `ZulState.trip`, a `life.trip.is_away(peer)` mówi, że gracza nie ma we wsi. Kto szuka graczy po położeniu, na przykład żeby kogoś gonić, ma o to zapytać. Przez cały ten czas gracz jest też zajęty (`is_busy`).
 - **Kryjówka przed dzielnicowym:** `_cover()` w `village.gd` z rozmiarem. Kto kucnie w środku albo za nią, tego nie widać z daleka, o ile kryjówka jest wyższa niż oczy kucającego (0,95 m). Krzaki dopisuje się w `BUSHES`.
+- **Chwila do sfotografowania:** wpis w `KINDS` w `photo_rules.gd` (punkty, opóźnienie, podpisy), a u gospodarza `_expect("rodzaj", peer)` w `photos.gd`.
 - **Uczynek do kroniki:** u gospodarza `zul.note_deed("nazwa")`, a tytuł za niego to wpis w `TITLES` w `chronicle_rules.gd`.
 - **Ekran albo tabliczka w grze:** części z `scripts/ui/parts/` i `UiKit` (`sheet`, `badge`, `head`, `keycap`), bez własnych kolorów i czcionek. Nowy towar potrzebuje rysunku w `product_art.gd`.
 - **Ustawienie:** jeden wpis w `SettingsOptions.OPTIONS`. Panel ustawień narysuje je sam.
