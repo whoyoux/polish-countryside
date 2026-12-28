@@ -73,13 +73,7 @@ func _set_running(running: bool) -> void:
 		return
 	life.subtitle.emit("", "Na boisku LZS gra Orzeł. Po meczu trybuna będzie pełna puszek.")
 	_ball = B.group(self, "Ball", Vector3.ZERO)
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.16
-	mesh.height = 0.32
-	var ball := MeshInstance3D.new()
-	ball.mesh = mesh
-	ball.material_override = B.material(Color("f2efe6"))
-	_ball.add_child(ball)
+	B.model(_ball, "props/ball", Vector3.DOWN * Ball.RADIUS)
 	for i in PLAYERS:
 		var npc := Npc.create(&"footballer" if i % 2 == 0 else &"footballer_guest")
 		add_child(npc)

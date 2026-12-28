@@ -36,21 +36,20 @@ var _board_text: Label3D
 func _ready() -> void:
 	process_physics_priority = 13
 	var board := B.group(self, "Board", BOARD, 180.0)
-	for x: float in [-0.8, 0.8]:
-		B.box(board, Vector3(0.08, 2.0, 0.08), Vector3(x, 0, 0), Color("7a5a3a"), false)
-	B.box(board, Vector3(1.9, 1.05, 0.05), Vector3(0, 1.0, 0), Color("ece7da"), false)
-	B.sign_text(board, "WIELKI WYŚCIG WÓZKÓW", Vector3(0, 1.85, 0.04), 0.19, Color("b3282d"))
-	_board_text = B.sign_text(board, "", Vector3(0, 1.4, 0.04), 0.17, Color("2b2b2b"))
+	B.model(board, "props/village_board", Vector3.ZERO)
+	B.sign_text(board, "WIELKI WYŚCIG WÓZKÓW", Vector3(0, 1.8, 0.05), 0.18, Color("b3282d"))
+	_board_text = B.sign_text(board, "", Vector3(0, 1.38, 0.05), 0.17, Color("2b2b2b"))
+	B.wrap_text(_board_text, 1.5)
 	_board_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for x: float in [START.x + 1.5, FINISH_X]:
 		for i in 12:
 			for row in 2:
 				B.box(self, Vector3(0.5, 0.025, 0.5), Vector3(x + row * 0.5, 0, -2.75 + i * 0.5), Color("ece7da") if (i + row) % 2 else Color("26262a"), false)
-	for z: float in [-3.6, 3.6]:
-		B.box(self, Vector3(0.1, 3.4, 0.1), Vector3(FINISH_X + 0.3, 0, z), Color("7a5a3a"), false)
-	B.box(self, Vector3(0.06, 0.6, 7.2), Vector3(FINISH_X + 0.3, 2.9, 0), Color("ece7da"), false)
-	var banner := B.group(self, "Banner", Vector3(FINISH_X + 0.26, 0, 0), -90.0)
-	B.sign_text(banner, "META, CZYLI KONIEC", Vector3(0, 3.2, 0), 0.4, Color("b3282d"))
+	var gate := B.model(self, "props/finish_gate", Vector3(FINISH_X + 0.3, 0, 0), -90.0)
+	# Z obu stron, bo tylem do mety tez sie chodzi.
+	for turn: float in [0.0, 180.0]:
+		var side := B.group(gate, "Banner", Vector3.ZERO, turn)
+		B.sign_text(side, "META, CZYLI KONIEC", Vector3(0, 3.18, 0.04), 0.4, Color("b3282d"))
 
 
 func _process(_delta: float) -> void:

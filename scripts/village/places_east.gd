@@ -111,8 +111,9 @@ static func _build_pgr(village: Node3D, kit: GDScript) -> void:
 	for pair: Array in [[Vector2(west, north), Vector2(west, gate - 2.5)], [Vector2(west, gate + 2.5), Vector2(west, south)], [Vector2(east, north), Vector2(east, south)],
 		[Vector2(west, north), Vector2(east - 9.0, north)], [Vector2(east - 6.0, north), Vector2(east, north)], [Vector2(west, south), Vector2(east, south)]]:
 		_concrete_fence(village, farm, pair[0], pair[1])
-	B.box(farm, Vector3(7, 0.015, 3), Vector3(west - 3.0, 0, gate), Color("8a7250"), false)
-	B.box(farm, Vector3(3, 0.015, gate + 1.0), Vector3(west - 5.0, 0, (gate + 4.0) / 2.0), Color("8a7250"), false)
+	B.dirt_road(farm, Vector3(west - 5.0, 0, 3.0), gate - 1.5)
+	# Odnoga do bramy lezy ciut wyzej, zeby na zakrecie nic nie migalo.
+	B.dirt_road(farm, Vector3(west - 6.0, 0.008, gate), 6.5, 3.0, 90.0)
 	B.many_models(farm, "props/concrete_yard", [Transform3D(Basis.IDENTITY, Vector3(PGR.get_center().x, 0, gate))], false)
 	var plate := B.group(farm, "Plate", Vector3(west - 0.1, 0, gate - 4.0), -90.0)
 	B.model(plate, "props/pgr_sign", Vector3.ZERO)

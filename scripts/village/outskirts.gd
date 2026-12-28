@@ -24,6 +24,8 @@ const SEED := 1991
 const DEN := Vector3(-20, 0, 55)
 ## Tu nie rosna drzewa: srodek (x, z) i promien.
 const KEEP_CLEAR: Array[Vector3] = [Vector3(-20, 55, 6.5)]
+## Droga do PGR zaczyna sie jeszcze w starej czesci wsi.
+const PGR_ROAD := Rect2(60, 3, 8, 36)
 
 
 static func build(village: Node3D) -> void:
@@ -34,9 +36,9 @@ static func build(village: Node3D) -> void:
 	_build_trees(village)
 
 
-## Czy village.gd moze tu posadzic drzewo. Nowe konce wsi sadza wlasne.
+## Czy village.gd moze tu posadzic drzewo albo trawe. Nowe konce wsi sadza wlasne.
 static func is_clear(spot: Vector2) -> bool:
-	return absf(spot.x) < OLD_EDGE and KEEP_CLEAR.all(func(place: Vector3) -> bool: return spot.distance_to(Vector2(place.x, place.y)) > place.z)
+	return absf(spot.x) < OLD_EDGE and not PGR_ROAD.has_point(spot) and KEEP_CLEAR.all(func(place: Vector3) -> bool: return spot.distance_to(Vector2(place.x, place.y)) > place.z)
 
 
 static func marker(parent: Node3D, name: String, pos: Vector3, group: String) -> Marker3D:

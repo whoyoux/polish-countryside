@@ -45,11 +45,12 @@ var _eaten := {}
 
 func _ready() -> void:
 	var board := B.group(self, "Board", BOARD)
+	B.model(board, "props/village_board", Vector3.ZERO)
 	for x: float in [-0.75, 0.75]:
-		B.box(board, Vector3(0.1, 2.0, 0.1), Vector3(x, 0, 0), Color("7a5a3a"))
-	B.box(board, Vector3(1.7, 1.05, 0.06), Vector3(0, 0.95, 0), Color("f3e9c4"), false)
-	B.sign_text(board, "WYBORY NA SOŁTYSA", Vector3(0, 1.84, 0.05), 0.2, Color("b3282d"))
-	_text = B.sign_text(board, "", Vector3(0, 1.38, 0.05), 0.15, Color("2b2b2b"))
+		B.solid(board, Vector3(0.1, 2.0, 0.1), Vector3(x, 0, 0))
+	B.sign_text(board, "WYBORY NA SOŁTYSA", Vector3(0, 1.8, 0.05), 0.2, Color("b3282d"))
+	_text = B.sign_text(board, "", Vector3(0, 1.36, 0.05), 0.15, Color("2b2b2b"))
+	B.wrap_text(_text, 1.5)
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for i in SIGNS.size():
 		var stake := B.model(self, "props/stake_sign", SIGNS[i], 180.0 if SIGNS[i].z > 0.0 else 0.0)

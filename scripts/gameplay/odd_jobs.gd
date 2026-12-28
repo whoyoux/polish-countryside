@@ -354,11 +354,12 @@ func _hit(message: Dictionary) -> void:
 
 func _build_board() -> void:
 	var board := B.group(self, "Board", BOARD)
+	B.model(board, "props/village_board", Vector3.ZERO)
 	for x: float in [-0.75, 0.75]:
-		B.box(board, Vector3(0.1, 2.0, 0.1), Vector3(x, 0, 0), Color("7a5a3a"))
-	B.box(board, Vector3(1.7, 1.05, 0.06), Vector3(0, 0.95, 0), Color("ece7da"), false)
-	B.sign_text(board, "ROBOTY U SOŁTYSA", Vector3(0, 1.84, 0.05), 0.2, Color("2b4a80"))
-	_board = B.sign_text(board, "", Vector3(0, 1.38, 0.05), 0.15, Color("2b2b2b"))
+		B.solid(board, Vector3(0.1, 2.0, 0.1), Vector3(x, 0, 0))
+	B.sign_text(board, "ROBOTY U SOŁTYSA", Vector3(0, 1.8, 0.05), 0.2, Color("2b4a80"))
+	_board = B.sign_text(board, "", Vector3(0, 1.36, 0.05), 0.15, Color("2b2b2b"))
+	B.wrap_text(_board, 1.5)
 	_board.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 
@@ -386,17 +387,12 @@ func _build_fence() -> void:
 
 
 func _build_meadow() -> void:
-	var grass := load("res://assets/forest/Grass_1_A_Color1.gltf") as PackedScene
 	var field := B.group(self, "Meadow", Vector3.ZERO)
 	for i: int in JOBS[&"mow"]["steps"]:
 		var row: Array[Node3D] = []
 		for k in TUFTS:
-			var tuft := grass.instantiate() as Node3D
 			var angle := k * 2.4 + i
-			tuft.position = patch_place(i) + Vector3(cos(angle), 0, sin(angle)) * (0.25 + 0.12 * k)
-			tuft.rotation.y = angle * 3.0
-			field.add_child(tuft)
-			row.append(tuft)
+			row.append(B.model(field, "nature/grass_b", patch_place(i) + Vector3(cos(angle), 0, sin(angle)) * (0.25 + 0.12 * k), rad_to_deg(angle * 3.0)))
 		_tufts.append(row)
 
 
@@ -414,15 +410,7 @@ func _build_manure() -> void:
 		mesh.position = lump[0]
 		_pile.add_child(mesh)
 	var trailer := B.group(self, "Trailer", TRAILER)
-	B.box(trailer, Vector3(1.8, 0.1, 3.0), Vector3(0, 0.62, 0), Color("6d757a"), false)
-	for x: float in [-0.9, 0.9]:
-		B.box(trailer, Vector3(0.06, 0.45, 3.0), Vector3(x, 0.7, 0), Color("3f6b8a"), false)
-		for z: float in [-0.85, 0.85]:
-			var wheel := B.group(trailer, "Wheel", Vector3(x * 0.85, 0.34, z))
-			wheel.rotation_degrees.z = 90.0
-			B.cylinder(wheel, 0.34, 0.2, Vector3(0, -0.1, 0), Color("26262a"), false)
-	for z: float in [-1.5, 1.5]:
-		B.box(trailer, Vector3(1.8, 0.45, 0.06), Vector3(0, 0.7, z), Color("3f6b8a"), false)
+	B.model(trailer, "props/dung_trailer", Vector3.ZERO)
 	B.solid(trailer, Vector3(1.9, 1.15, 3.1), Vector3.ZERO)
 	_load = B.group(trailer, "Load", Vector3(0, 0.7, 0))
 	B.box(_load, Vector3(1.68, 1.0, 2.88), Vector3.ZERO, DUNG, false)
@@ -445,7 +433,7 @@ func _show() -> void:
 		var level: float = quality[&"mow"][i]
 		for k in TUFTS:
 			var cut := level >= 0.0 and (k * 3) % TUFTS < maxi(roundi(level * TUFTS), 1)
-			(_tufts[i][k] as Node3D).scale = Vector3(1.4, 0.35, 1.4) if cut else Vector3(1.8, 2.6, 1.8)
+			(_tufts[i][k] as Node3D).scale = Vector3(1.4, 0.26, 1.4) if cut else Vector3(1.5, 1.9, 1.5)
 	var steps: int = JOBS[&"manure"]["steps"]
 	var share := 1.0 - float(steps_done(&"manure")) / steps
 	_pile.visible = share > 0.0

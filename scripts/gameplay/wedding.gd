@@ -37,11 +37,9 @@ func _ready() -> void:
 	for node: Node3D in life.in_village("plate_spot"):
 		var model := B.group(self, "Plate", Vector3.ZERO)
 		B.cylinder(model, 0.18, 0.02, Vector3.ZERO, Color("f2efe6"), false)
-		if FOOD[_nodes.size() % FOOD.size()] == &"vodka_small":
-			B.cylinder(model, 0.05, 0.22, Vector3.UP * 0.02, Color("cfe3dc"), false)
-			B.cylinder(model, 0.03, 0.05, Vector3.UP * 0.24, Color("b3282d"), false)
-		else:
-			B.cylinder(model, 0.1, 0.07, Vector3.UP * 0.02, Color("b5653a") if FOOD[_nodes.size() % FOOD.size()] == &"sausage" else Color("d9a860"), false)
+		var food := FOOD[_nodes.size() % FOOD.size()]
+		# Peto kielbasy lezy na talerzu, a reszta stoi.
+		B.model(model, "props/%s" % food, Vector3(0, 0.055, 0.14) if food == &"sausage" else Vector3.UP * 0.02).rotation.x = -PI / 2.0 if food == &"sausage" else 0.0
 		model.global_position = node.global_position
 		model.visible = false
 		_nodes.append(node)

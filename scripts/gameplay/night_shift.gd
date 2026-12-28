@@ -73,14 +73,12 @@ func _ready() -> void:
 	# Po graczach, zeby niesiona rzecz nie zostawala w tyle.
 	process_priority = 5
 	var gate := B.group(self, "FuseBox", FUSES - Vector3.UP * 0.35)
-	B.box(gate, Vector3(0.5, 0.7, 0.14), Vector3.ZERO, Color("5f7a6a"), false)
-	B.sign_text(gate, "KORKI. NIE WYKRĘCAĆ", Vector3(0, 0.55, 0.08), 0.07, Color("ffd84a"))
-	var board := B.group(self, "DropOff", DROP_OFF + Vector3(2.4, 0, 0.6))
-	B.box(board, Vector3(0.1, 1.6, 0.1), Vector3.ZERO, Color("7a5a3a"), false)
-	B.box(board, Vector3(1.5, 0.6, 0.05), Vector3(0, 1.1, -0.08), Color("ece7da"), false)
-	var plate := B.group(board, "Plate", Vector3(0, 0, -0.11), 180.0)
-	B.sign_text(plate, "SKUP NOCNY", Vector3(0, 1.5, 0), 0.24, Color("b3282d"))
-	B.sign_text(plate, "NIE PYTAMY, NIE ŚWIECIMY", Vector3(0, 1.24, 0), 0.1, Color("26262a"))
+	# Tylem do sciany obory.
+	B.model(gate, "props/fuse_box", Vector3(0, 0, -0.125))
+	B.sign_text(gate, "KORKI. NIE WYKRĘCAĆ", Vector3(0, 0.6, 0.02), 0.075, Color("ffd84a"))
+	var board := B.model(self, "props/sign_post", DROP_OFF + Vector3(2.4, 0, 0.6), 180.0)
+	B.sign_text(board, "SKUP NOCNY", Vector3(0, 1.62, 0.03), 0.24, Color("b3282d"))
+	B.sign_text(board, "NIE PYTAMY, NIE ŚWIECIMY", Vector3(0, 1.41, 0.03), 0.1, Color("26262a"))
 	for at in LAMPS:
 		var pole := B.group(self, "Lamp", at)
 		B.box(pole, Vector3(0.14, 4.6, 0.14), Vector3.ZERO, Color("8d959a"), false)

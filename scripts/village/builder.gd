@@ -1,5 +1,5 @@
 extends RefCounted
-## Proste klocki, z których składa się wieś. Pozycja to zawsze środek podstawy.
+## Klocki, z których składa się wieś: modele, kolizje, napisy i proste bryły. Pozycja to zawsze środek podstawy.
 
 static var _materials := {}
 static var _box: BoxMesh
@@ -66,14 +66,6 @@ static func cylinder(parent: Node3D, radius: float, height: float, pos: Vector3,
 		collider(parent, shape, center)
 
 
-## Dach dwuspadowy z kalenicą wzdłuż osi X.
-static func roof(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> void:
-	var mesh := PrismMesh.new()
-	mesh.size = Vector3(size.z, size.y, size.x)
-	var node := _mesh(parent, mesh, pos + Vector3.UP * size.y * 0.5, color)
-	node.rotation_degrees.y = 90.0
-
-
 ## Napis namalowany na tablicy, tym samym krojem co reszta gry.
 static func sign_text(parent: Node3D, text: String, pos: Vector3, height: float, color: Color) -> Label3D:
 	if _sign_font == null:
@@ -90,6 +82,26 @@ static func sign_text(parent: Node3D, text: String, pos: Vector3, height: float,
 	label.position = pos
 	parent.add_child(label)
 	return label
+
+
+## Zawija napis, zeby nie wystawal poza tablice tej szerokosci (w metrach), takze po angielsku.
+static func wrap_text(label: Label3D, width: float) -> void:
+	label.width = width / label.pixel_size
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.line_spacing = -14.0
+
+
+## Droga z dwumetrowych kawalkow polnej drogi (nature/dirt_track), od `from` w strone +Z w ukladzie rodzica.
+static func dirt_road(parent: Node3D, from: Vector3, length: float, width := 3.0, turn_deg := 0.0) -> void:
+	var pieces := maxi(roundi(length / 2.0), 1)
+	var step := length / pieces
+	var line := Transform3D(Basis(Vector3.UP, deg_to_rad(turn_deg)), from)
+	var places: Array[Transform3D] = []
+	for i in pieces:
+		# Co ktorys kawalek jest obrocony, zeby kepki trawy sie nie powtarzaly.
+		var turned := Basis(Vector3.UP, PI * (i * i % 3 % 2)).scaled(Vector3(width / 3.0, 1.0, step / 2.0))
+		places.append(line * Transform3D(turned, Vector3(0, 0, (i + 0.5) * step)))
+	many_models(parent, "nature/dirt_track", places, false)
 
 
 ## Sama kolizja, gdy wyglad daje model. Pozycja jak w box(): srodek podstawy.

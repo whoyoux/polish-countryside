@@ -23,20 +23,8 @@ func _ready() -> void:
 	_stand = Node3D.new()
 	add_child(_stand)
 	_stand.global_transform = shop.global_transform * Transform3D(Basis.IDENTITY, Vector3(1.75, 0, 0))
-	B.box(_stand, Vector3(1.8, 0.05, 0.5), Vector3(0, 0.75, 0), Color("7a5a3a"), false)
-	for x: float in [-0.8, 0.8]:
-		B.box(_stand, Vector3(0.07, 0.75, 0.4), Vector3(x, 0, 0), Color("7a5a3a"), false)
-	B.sign_text(_stand, "TUNING WÓZKÓW", Vector3(0, 0.64, 0.26), 0.16, Color("ece7da"))
-	B.cylinder(_stand, 0.1, 0.18, Vector3(-0.55, 0.8, 0), Color("3d6b3a"), false)
-	B.box(_stand, Vector3(0.18, 0.16, 0.07), Vector3(0, 0.8, 0), Color("c9a24a"), false)
-	B.box(_stand, Vector3(0.03, 0.12, 0.03), Vector3(-0.06, 0.96, 0), Color("8d959a"), false)
-	B.box(_stand, Vector3(0.03, 0.12, 0.03), Vector3(0.06, 0.96, 0), Color("8d959a"), false)
-	B.box(_stand, Vector3(0.15, 0.03, 0.03), Vector3(0, 1.07, 0), Color("8d959a"), false)
-	for side: float in [-0.17, 0.17]:
-		for y: float in [0.82, 0.92, 1.02]:
-			B.box(_stand, Vector3(0.02, 0.02, 0.36), Vector3(0.55 + side, y, 0), Color("aeb6bb"), false)
-			B.box(_stand, Vector3(0.36, 0.02, 0.02), Vector3(0.55, y, side), Color("aeb6bb"), false)
-
+	B.model(_stand, "props/tuning_stand", Vector3.ZERO)
+	B.sign_text(_stand, "TUNING WÓZKÓW", Vector3(0, 0.57, 0.29), 0.17, Color("ece7da"))
 
 func point_of(gear: StringName) -> Vector3:
 	return _stand.global_transform * Vector3(GEAR[gear]["at"], HEIGHT, 0)

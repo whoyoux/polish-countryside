@@ -32,8 +32,7 @@ var _sign: Label3D
 
 func _ready() -> void:
 	var board := B.group(self, "BenchSign", BENCH + Vector3(-1.3, 0, 0))
-	B.box(board, Vector3(0.06, 1.7, 0.06), Vector3.ZERO, Color("7a5a3a"), false)
-	B.box(board, Vector3(1.1, 0.5, 0.05), Vector3(0, 1.3, 0), Color("ece7da"), false)
+	B.model(board, "props/sign_post", Vector3.ZERO)
 	_sign = B.sign_text(board, "", Vector3(0, 1.55, 0.04), 0.13, Color("b3282d"))
 	_sign.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 

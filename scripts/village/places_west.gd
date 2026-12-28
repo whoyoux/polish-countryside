@@ -59,7 +59,7 @@ static func _build_allotments(village: Node3D, kit: GDScript) -> void:
 	# Dziura w plocie z tylu, dla tych, ktorzy nie lubia bramy.
 	village._fence(garden, Vector2(west, north), Vector2(west + 4.0, north))
 	village._fence(garden, Vector2(west + 6.5, north), Vector2(east, north))
-	_track(garden, Vector3(middle, 0, -21.5), 19)
+	B.dirt_road(garden, Vector3(middle, 0, -40.5), 38.0)
 	for x: float in [-1.9, 1.9]:
 		B.solid(garden, Vector3(0.14, 3.0, 0.14), Vector3(middle + x, 0, south))
 	B.model(garden, "props/gate_garden", Vector3(middle, 0, south))
@@ -128,17 +128,9 @@ static func _draw(parent: Node3D, places: Dictionary) -> void:
 		B.many_models(parent, path, places[path])
 
 
-## Polna droga wzdluz osi Z z dwumetrowych kawalkow, co drugi obrocony.
-static func _track(parent: Node3D, center: Vector3, pieces: int) -> void:
-	var places: Array[Transform3D] = []
-	for i in pieces:
-		places.append(_at(center + Vector3(0, 0, (i - (pieces - 1) / 2.0) * 2.0), 180.0 * (i * i % 3 % 2)))
-	B.many_models(parent, "nature/dirt_track", places)
-
-
 static func _build_dump(village: Node3D, kit: GDScript) -> void:
 	var dump := B.group(village, "Dump", Vector3(DUMP.get_center().x, 0, DUMP.get_center().y))
-	_track(dump, Vector3(9, 0, -25), 14)
+	B.dirt_road(dump, Vector3(9, 0, -39), 28.0)
 	B.model(dump, "nature/dirt_yard", Vector3.ZERO)
 	B.model(dump, "props/dump_sign", Vector3(6.6, 0, -13), 180.0)
 	# Tablica wisi krzywo, wiec napis tez.

@@ -1,5 +1,5 @@
 extends Node3D
-## Wieś złożona z prostych brył. U każdego gracza powstaje identyczna, bo losowość ma stałe ziarno.
+## Wieś złożona z modeli i prostych kolizji. U każdego gracza powstaje identyczna, bo losowość ma stałe ziarno.
 ##
 ## Grupy, z których korzysta reszta gry:
 ##   player_spawn  miejsca startu graczy
@@ -211,8 +211,8 @@ func _build_ground() -> void:
 	var side := (HALF_SIZE + FOREST_DEPTH) * 2.0
 	B.box(ground, Vector3(side, 1, side), Vector3(0, -1, 0), GRASS)
 	B.box(ground, Vector3(side, 0.02, ROAD_WIDTH), Vector3.ZERO, ASPHALT, false)
-	B.box(ground, Vector3(4.5, 0.015, 41), Vector3(2, 0, -23.5), DIRT, false)
-	B.box(ground, Vector3(3, 0.015, 24), Vector3(2, 0, 15), DIRT, false)
+	B.dirt_road(ground, Vector3(2, 0, -44), 41.0, 4.5)
+	B.dirt_road(ground, Vector3(2, 0, 3), 24.0)
 
 
 func _build_house(index: int) -> void:

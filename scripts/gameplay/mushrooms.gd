@@ -240,9 +240,5 @@ static func make_model(kind: StringName, variant: int) -> Node3D:
 	root.visible = kind != &""
 	if kind == &"":
 		return root
-	for data: Array in [[Vector3.ZERO, 1.0], [Vector3(0.17, 0, 0.06), 0.7], [Vector3(-0.1, 0, 0.14), 0.55]]:
-		var size: float = data[1]
-		B.cylinder(root, 0.035 * size, 0.18 * size, data[0], Color("ece7da"), false)
-		B.cylinder(root, 0.12 * size, 0.035 * size, data[0] + Vector3.UP * 0.16 * size, CAPS[kind], false)
-		B.cylinder(root, 0.08 * size, 0.04 * size, data[0] + Vector3.UP * 0.19 * size, CAPS[kind], false)
+	B.tint(B.model(root, "props/mushrooms", Vector3.ZERO), "Caps", CAPS[kind])
 	return root
