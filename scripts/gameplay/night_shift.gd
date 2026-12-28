@@ -516,7 +516,7 @@ func apply(message: Dictionary) -> void:
 		"shift":
 			_set_state(message)
 		"shift_crash":
-			GameSound.play(GameSound.Kind.TUMBLE, self, message.p, 8.0, 0.7)
+			GameSound.play(GameSound.Kind.TUMBLE, self, message.p, 3.0, 0.7)
 			GameSound.play(GameSound.Kind.STAMP, self, message.p, 6.0, 0.6)
 		"shift_scrape":
 			GameSound.play(GameSound.Kind.ITEM_BUMP, self, message.p, 4.0, 0.6)
@@ -572,6 +572,6 @@ func _fly(from: Vector3, to: Vector3, seconds: float) -> void:
 		bottle.global_position = from.lerp(to, part) + Vector3.UP * high * 4.0 * part * (1.0 - part)
 		bottle.rotation.x = part * 14.0, 0.0, 1.0, maxf(seconds, 0.05))
 	tween.tween_callback(func() -> void:
-		GameSound.play(GameSound.Kind.GLASS_PICK, self, to, 12.0, 0.7)
+		GameSound.play(GameSound.Kind.GLASS_PICK, self, to, 6.0, 0.7)
 		GameSound.play(GameSound.Kind.CLINK, self, to, 6.0, 0.8)
 		bottle.queue_free())

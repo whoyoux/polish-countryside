@@ -33,7 +33,11 @@ const SHAPES := {
 	Kind.FOIL: [5, 0.6, 1.0, 60.0, -5.0],
 }
 
+## Dalej od kamery drobinek i tak nie widac, wiec nie powstaja.
+const SEEN_FROM := 60.0
+
 static var _meshes := {}
+static var _ramps := {}
 static var _fade: Curve
 static var _puff: Curve
 static var _smoke: Mesh
@@ -42,6 +46,9 @@ static var _smoke: Mesh
 ## Jeden wybuch w tym miejscu. Dziala tylko tam, gdzie jest obraz.
 static func burst(kind: Kind, parent: Node, at: Vector3, strength := 1.0) -> void:
 	if DisplayServer.get_name() == "headless" or not parent.is_inside_tree():
+		return
+	var camera := parent.get_viewport().get_camera_3d()
+	if camera != null and camera.global_position.distance_squared_to(at) > SEEN_FROM * SEEN_FROM:
 		return
 	var shape: Array = SHAPES[kind]
 	var dots := CPUParticles3D.new()
@@ -134,10 +141,12 @@ static func fly_to(model: Node3D, carrier: Node3D, offset: Vector3, seconds := 0
 
 
 static func _ramp(kind: Kind) -> Gradient:
-	var ramp := Gradient.new()
-	ramp.set_color(0, COLORS[kind][0])
-	ramp.set_color(1, COLORS[kind][1])
-	return ramp
+	if not _ramps.has(kind):
+		var ramp := Gradient.new()
+		ramp.set_color(0, COLORS[kind][0])
+		ramp.set_color(1, COLORS[kind][1])
+		_ramps[kind] = ramp
+	return _ramps[kind]
 
 
 ## Drobinki nie blakna, tylko maleja, jak wszystko w tej grze maja twarde brzegi.

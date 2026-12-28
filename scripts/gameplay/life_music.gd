@@ -22,6 +22,8 @@ const HOST_WAITS := 5.0
 const HOST_PITCH := 0.84
 const HOST_SYLLABLE := 0.13
 const PARTY_DB := -8.0
+## O tyle cichna radio, remiza i gitara podczas poscigu, a radio i remiza takze obok gitary. Dwie melodie naraz to halas.
+const ASIDE_DB := -14.0
 
 var _radio: AudioStreamPlayer3D
 var _party: AudioStreamPlayer3D
@@ -34,6 +36,7 @@ var _show: Array[Dictionary] = []
 var _show_of := []
 var _pause := 0.0
 var _chase := 0.0
+var _behind_db := 0.0
 var _was_out := false
 
 
@@ -53,7 +56,7 @@ func _ready() -> void:
 
 func _make_speaker(at: Vector3, unit_size: float, far: float) -> AudioStreamPlayer3D:
 	var speaker := AudioStreamPlayer3D.new()
-	speaker.bus = SettingsOptions.BUS_MUSIC
+	speaker.bus = SettingsOptions.BUS_TUNES
 	speaker.unit_size = unit_size
 	speaker.max_distance = far
 	add_child(speaker)
@@ -70,6 +73,7 @@ func _process(delta: float) -> void:
 	var zul := life.local_zul()
 	if player == null or zul == null:
 		return
+	_behind_db = ASIDE_DB if life.busking.is_heard(player.global_position) else aside_db()
 	_play_radio(player)
 	_play_party(player)
 	if zul.is_out() != _was_out:
@@ -82,7 +86,7 @@ func _process(delta: float) -> void:
 		return
 	if Music.track == "chase":
 		_rest()
-	var near_radio := player.global_position.distance_to(_radio.global_position) < RADIO_HEARD \
+	var near_radio := life.busking.is_heard(player.global_position) or player.global_position.distance_to(_radio.global_position) < RADIO_HEARD \
 		or _party.playing and player.global_position.distance_to(_party.global_position) < RADIO_HEARD * 2.0
 	if Music.track == "walk":
 		if near_radio or zul.is_down() or not Music.is_playing():
@@ -93,6 +97,11 @@ func _process(delta: float) -> void:
 	_pause -= delta
 	if _pause <= 0.0:
 		Music.play("walk", -5.0, false)
+
+
+## O ile ma scichnac muzyka ze wsi, gdy lokalnego gracza goni dzielnicowy.
+func aside_db() -> float:
+	return ASIDE_DB if _chase > 0.0 else 0.0
 
 
 func _rest() -> void:
@@ -144,7 +153,7 @@ func _tune(speaker: AudioStreamPlayer3D, file: String, now: float) -> void:
 
 ## Zza sciany slychac glownie bas.
 func _muffle(speaker: AudioStreamPlayer3D, inside: bool, inside_db: float, outside_db: float) -> void:
-	speaker.volume_db = move_toward(speaker.volume_db, inside_db if inside else outside_db, 1.0)
+	speaker.volume_db = move_toward(speaker.volume_db, (inside_db if inside else outside_db) + _behind_db, 1.0)
 	speaker.attenuation_filter_cutoff_hz = 20500.0 if inside else OUTSIDE_CUTOFF
 	speaker.attenuation_filter_db = 0.0 if inside else -30.0
 

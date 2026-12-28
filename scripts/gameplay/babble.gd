@@ -12,6 +12,8 @@ const MAX_SYLLABLES := 22
 const VOWELS := "aeiouy\u0105\u0119\u00f3"
 const LEVEL_DB := -11.0
 const FAR := 26.0
+## Meskie glosy maja mniej wysokich tonow, wiec przy tych samych decybelach wydaja sie cichsze.
+const VOICE_DB := { "man": 0.0, "woman": -2.0, "gruff": 1.0, "granny": -2.0 }
 ## Postac: [glos, wysokosc, sekundy na sylabe].
 const VOICES := {
 	&"magda": ["woman", 1.0, 0.125], &"officer": ["man", 0.9, 0.15], &"priest": ["man", 0.98, 0.19], &"rival": ["gruff", 1.22, 0.105],
@@ -99,7 +101,7 @@ func _speak(npc: Npc, count: int, mood: Mood) -> void:
 	player.bus = SettingsOptions.BUS_SFX
 	player.unit_size = 5.0
 	player.max_distance = FAR
-	player.volume_db = LEVEL_DB + (3.0 if mood == Mood.SHOUT else 0.0)
+	player.volume_db = LEVEL_DB + VOICE_DB[voice[0]] + (3.0 if mood == Mood.SHOUT else 0.0)
 	# Koncowka poprzedniej sylaby wybrzmiewa pod nastepna.
 	player.max_polyphony = 2
 	player.position = Vector3.UP * 1.5

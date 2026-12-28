@@ -61,6 +61,7 @@ func _ready() -> void:
 	_horn = AudioStreamPlayer3D.new()
 	_horn.stream = load("res://assets/sounds/ambient/horn_000.ogg")
 	_horn.unit_size = 12.0
+	_horn.volume_db = -6.0
 	_horn.max_distance = 120.0
 	_horn.bus = SettingsOptions.BUS_SFX
 	_model.add_child(_horn)
@@ -174,7 +175,7 @@ func _sound(delta: float, way: float) -> void:
 	if _engine == null:
 		return
 	var busy := speed / SPEED
-	_engine.volume_db = move_toward(_engine.volume_db, lerpf(-9.0, -1.0, busy), delta * 40.0)
+	_engine.volume_db = move_toward(_engine.volume_db, lerpf(-13.0, -5.0, busy), delta * 40.0)
 	_engine.pitch_scale = lerpf(0.85, 1.7, busy)
 	_horn_in -= delta
 	if _horn_in > 0.0 or speed < 4.0:

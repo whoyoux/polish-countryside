@@ -20,6 +20,9 @@ func _initialize() -> void:
 	for track: String in radio.SONGS.keys() + ["radio_ident", "radio_bed", "walk", "chase", "morning", "dry_morning", "game_over", "reward"]:
 		_check(ResourceLoader.exists("res://assets/music/%s.ogg" % track), "jest utwor %s" % track)
 	_test_radio(radio)
+	# Autoloady ruszaja dopiero w pierwszej klatce.
+	await process_frame
+	_test_ducking()
 	var babble: GDScript = load("res://scripts/gameplay/babble.gd")
 	for id: StringName in babble.VOICES:
 		for i in babble.SYLLABLES:
@@ -31,6 +34,41 @@ func _initialize() -> void:
 			size += FileAccess.open("res://assets/music/" + file, FileAccess.READ).get_length()
 	_check(size > 0 and size < MUSIC_LIMIT, "muzyka miesci sie w limicie (%d KB)" % (size / 1024.0))
 	quit(1 if _failed > 0 else 0)
+
+
+## Gdy kogos slychac, utwory i tlo cichna, a potem wracaja. Suwak glosnosci zostaje, gdzie byl.
+func _test_ducking() -> void:
+	var music: Node = root.get_node("Music")
+	var voice: Node = root.get_node("Voice")
+	var options: GDScript = load("res://scripts/core/settings_options.gd")
+	var slider := AudioServer.get_bus_volume_db(AudioServer.get_bus_index(options.BUS_MUSIC))
+	_check(not voice.anyone_heard(), "nikt nie mowi")
+	voice._playback_for(2)
+	voice._speaking[2] = true
+	_check(voice.anyone_heard(), "slychac drugiego gracza")
+	voice._speaking = { 1: true }
+	_check(not voice.anyone_heard(), "wlasny glos niczego nie scisza")
+	for i in 30:
+		music.update_ducking(1.0 / 60.0, true, false)
+	_check(is_equal_approx(_duck_of(options.BUS_TUNES), music.DUCK_DB), "pol sekundy rozmowy i muzyka jest cicho")
+	_check(is_equal_approx(_duck_of(options.BUS_AMBIENT), music.AMBIENT_DUCK_DB), "tlo tez")
+	for i in 30:
+		music.update_ducking(1.0 / 60.0, false, false)
+	_check(is_equal_approx(_duck_of(options.BUS_TUNES), music.DUCK_DB), "przerwa miedzy zdaniami nie podnosi muzyki")
+	for i in 120:
+		music.update_ducking(1.0 / 60.0, false, false)
+	_check(is_zero_approx(_duck_of(options.BUS_TUNES)) and is_zero_approx(_duck_of(options.BUS_AMBIENT)), "po rozmowie wszystko wraca")
+	for i in 30:
+		music.update_ducking(1.0 / 60.0, false, true)
+	_check(is_equal_approx(_duck_of(options.BUS_TUNES), music.DUCK_DB) and is_zero_approx(_duck_of(options.BUS_AMBIENT)), "dzingiel scisza tylko muzyke")
+	_check(is_equal_approx(slider, AudioServer.get_bus_volume_db(AudioServer.get_bus_index(options.BUS_MUSIC))), "suwak muzyki sie nie rusza")
+	for bus: String in options.DUCKED:
+		_check(AudioServer.get_bus_send(AudioServer.get_bus_index(bus)) == options.DUCKED[bus], "%s idzie przez suwak %s" % [bus, options.DUCKED[bus]])
+	voice._clear_speakers()
+
+
+func _duck_of(bus: String) -> float:
+	return (AudioServer.get_bus_effect(AudioServer.get_bus_index(bus), 0) as AudioEffectAmplify).volume_db
 
 
 ## Ramowka jest taka sama za kazdym razem, nie ma dziur i miesci sie w niej kazda piosenka.

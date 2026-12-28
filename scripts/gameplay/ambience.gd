@@ -59,7 +59,7 @@ func _background(file: String) -> AudioStreamPlayer:
 	stream.loop = true
 	player.stream = stream
 	player.volume_db = -60.0
-	player.bus = SettingsOptions.BUS_SFX
+	player.bus = SettingsOptions.BUS_AMBIENT
 	player.autoplay = true
 	add_child(player)
 	return player
@@ -69,7 +69,7 @@ func _voice(unit_size: float, max_distance: float) -> AudioStreamPlayer3D:
 	var player := AudioStreamPlayer3D.new()
 	player.unit_size = unit_size
 	player.max_distance = max_distance
-	player.bus = SettingsOptions.BUS_SFX
+	player.bus = SettingsOptions.BUS_AMBIENT
 	add_child(player)
 	return player
 
@@ -115,7 +115,7 @@ func _ring(hour: float, delta: float) -> void:
 		_peal -= 0 if hourly else 1
 		_strike_in = BELL_GAP if hourly else PEAL_GAP
 		_bell.pitch_scale = 1.0 if hourly or _peal % 2 == 0 else 1.19
-		_bell.volume_db = -5.0 if hourly else -7.0
+		_bell.volume_db = -8.0 if hourly else -10.0
 		_bell.play()
 
 
@@ -155,7 +155,8 @@ func _croak(hour: float, delta: float) -> void:
 	_frog_in -= delta
 	if _frog_in > 0.0:
 		return
-	_frog_in = randf_range(0.4, 2.5) * (0.6 if hour > CRICKETS_HOUR else 1.0)
+	# Wieczorem rechocza jedna przez druga, a w dzien tylko od czasu do czasu.
+	_frog_in = randf_range(0.4, 2.5) * (0.6 if hour > CRICKETS_HOUR else 2.5)
 	_frog.position = POND + Vector3(randf_range(-7.0, 7.0), 0.2, randf_range(-6.0, 6.0))
 	_frog.stream = load("res://assets/sounds/ambient/frog_%03d.ogg" % (randi() % 3))
 	_frog.volume_db = randf_range(-14.0, -8.0)

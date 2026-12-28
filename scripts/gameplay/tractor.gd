@@ -105,6 +105,7 @@ func _ready() -> void:
 		_horn.stream = load("res://assets/sounds/ambient/horn_000.ogg")
 		_horn.pitch_scale = 0.72
 		_horn.unit_size = 12.0
+		_horn.volume_db = -6.0
 		_horn.max_distance = 110.0
 		_horn.bus = SettingsOptions.BUS_SFX
 		_model.add_child(_horn)
@@ -566,7 +567,7 @@ func _sound(delta: float) -> void:
 	if _engine == null:
 		return
 	var busy := clampf(absf(speed) / TOP_SPEED, 0.0, 1.0)
-	_engine.volume_db = move_toward(_engine.volume_db, lerpf(-7.0, 0.0, busy) if running else -60.0, delta * 60.0)
+	_engine.volume_db = move_toward(_engine.volume_db, lerpf(-14.0, -7.0, busy) if running else -60.0, delta * 60.0)
 	_engine.pitch_scale = lerpf(0.55, 1.05, busy)
 	_smoke_in -= delta
 	if running and _smoke_in <= 0.0:
@@ -590,5 +591,5 @@ func _noise(kind: String) -> void:
 			GameSound.play(GameSound.Kind.BURP_BIG, self, at, 4.0, 0.55)
 			Effects.burst(Effects.Kind.DUST, self, _model.global_transform * Vector3(0, 1.2, 1.4), 2.0)
 		"bump":
-			GameSound.play(GameSound.Kind.TUMBLE, self, at, 6.0, 0.8)
+			GameSound.play(GameSound.Kind.TUMBLE, self, at, 2.0, 0.8)
 			GameSound.play(GameSound.Kind.ITEM_KNOCK, self, at, 6.0, 0.6)

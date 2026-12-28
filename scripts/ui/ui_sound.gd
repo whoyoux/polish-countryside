@@ -10,7 +10,7 @@ const FILES := {
 	Cue.ERROR: "error.ogg", Cue.JOIN: "join.ogg", Cue.LEAVE: "leave.ogg",
 }
 const LEVELS_DB := {
-	Cue.HOVER: -16.0, Cue.PRESS: -8.0, Cue.CONFIRM: -6.0, Cue.BACK: -8.0, Cue.TOGGLE: -12.0,
+	Cue.HOVER: -16.0, Cue.PRESS: -8.0, Cue.CONFIRM: -10.0, Cue.BACK: -8.0, Cue.TOGGLE: -12.0,
 	Cue.SLIDER: -16.0, Cue.OPEN: -10.0, Cue.CLOSE: -10.0, Cue.ERROR: -7.0, Cue.JOIN: -6.0, Cue.LEAVE: -8.0,
 }
 const PITCH_SPREAD := 0.06

@@ -52,9 +52,22 @@ func is_speaking(peer_id: int) -> bool:
 	return _speaking.get(peer_id, false)
 
 
-## Ktos mowi, wiec muzyka ma sciszyc.
-func anyone_speaking() -> bool:
-	return _speaking.values().has(true)
+## Slychac czyjs glos, wiec muzyka ma sciszyc. Wlasny glos i ktos po drugiej stronie wsi sie nie licza.
+func anyone_heard() -> bool:
+	if float(Settings.value("voice_volume")) <= 0.001:
+		return false
+	for id: int in _speaking:
+		if _speaking[id] and _speakers.has(id) and (loopback or id != Net.local_id()) and _in_earshot(_speakers[id].player):
+			return true
+	return false
+
+
+func _in_earshot(player: Object) -> bool:
+	if not is_instance_valid(player):
+		return false
+	var camera := get_viewport().get_camera_3d()
+	return not player is AudioStreamPlayer3D or camera == null \
+		or camera.global_position.distance_to((player as AudioStreamPlayer3D).global_position) < VOICE_MAX_DISTANCE
 
 
 func mode() -> Mode:

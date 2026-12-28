@@ -10,6 +10,9 @@ const SHOP_DOOR := Vector3(-18.25, 2.2, -7.4)
 const BURP_DELAY := 1.5
 ## Od tylu promili zdarza sie czkawka.
 const HICCUP_FROM := 1.4
+## Burek szczeka seriami, a miedzy nimi lapie oddech. Inaczej przy jego plocie nie da sie wytrzymac.
+const BARKS := Vector2i(2, 4)
+const BARK_PAUSE := Vector2(2.5, 5.5)
 
 ## Gracz -> to, co bylo widac w jego stanie klatke temu.
 var _before := {}
@@ -20,6 +23,7 @@ var _carts := {}
 var _chasing := Officer.State.PATROL
 var _rival_cans := 0
 var _dog_in := 3.0
+var _barks_left := BARKS.y
 var _beat := 0
 
 
@@ -231,6 +235,10 @@ func _watch_dog(delta: float) -> void:
 	_dog_in = randf_range(0.5, 1.1)
 	if life.player_within(life.dog.npc_body().global_position, 9.0) and life.dog.state != GuardDog.State.FOLLOW and life.dog.bark():
 		_at_dog(GameSound.Kind.BARK)
+		_barks_left -= 1
+		if _barks_left <= 0:
+			_barks_left = randi_range(BARKS.x, BARKS.y)
+			_dog_in = randf_range(BARK_PAUSE.x, BARK_PAUSE.y)
 	else:
 		_dog_in = 0.4
 

@@ -58,9 +58,9 @@ const LEVELS_DB := {
 	Kind.STEP_WOOD: -10.0, Kind.STEP_GRASS: -8.0, Kind.LAND: -8.0, Kind.ITEM_PICK: -8.0,
 	Kind.ITEM_KNOCK: -4.0, Kind.ITEM_BUMP: -6.0, Kind.HIT: -2.0,
 	Kind.CAN_PICK: -9.0, Kind.CAN_DROP: -10.0, Kind.CAN_CRUSH: -8.0, Kind.CAN_OPEN: -9.0, Kind.GLASS_PICK: -10.0, Kind.BAG: -8.0, Kind.GULP: -14.0, Kind.BURP_SMALL: -13.0, Kind.BURP_BIG: -9.0, Kind.EAT: -7.0,
-	Kind.HICCUP: -14.0, Kind.SNORE: -9.0, Kind.COINS: -9.0, Kind.REGISTER: -8.0, Kind.SHOP_BELL: -10.0, Kind.CHOP: -3.0, Kind.WHISTLE: -5.0, Kind.STAMP: -4.0, Kind.CELL_DOOR: -5.0, Kind.PAGE: -8.0,
-	Kind.DICE: -6.0, Kind.CARD: -8.0, Kind.WHOOSH: -10.0, Kind.TUMBLE: -4.0, Kind.SPLASH: -6.0, Kind.BARK: -5.0, Kind.CLUCK: -10.0, Kind.SQUAWK: -6.0, Kind.POP: -10.0, Kind.HEARTBEAT: -8.0,
-	Kind.MEOW: -9.0, Kind.BLEAT: -6.0, Kind.CLATTER: -4.0, Kind.FLUTTER: -10.0,
+	Kind.HICCUP: -14.0, Kind.SNORE: -9.0, Kind.COINS: -9.0, Kind.REGISTER: -8.0, Kind.SHOP_BELL: -10.0, Kind.CHOP: -3.0, Kind.WHISTLE: -13.0, Kind.STAMP: -4.0, Kind.CELL_DOOR: -5.0, Kind.PAGE: -8.0,
+	Kind.DICE: -6.0, Kind.CARD: -8.0, Kind.WHOOSH: -10.0, Kind.TUMBLE: -4.0, Kind.SPLASH: -6.0, Kind.BARK: -8.0, Kind.CLUCK: -10.0, Kind.SQUAWK: -6.0, Kind.POP: -10.0, Kind.HEARTBEAT: -8.0,
+	Kind.MEOW: -9.0, Kind.BLEAT: -9.0, Kind.CLATTER: -4.0, Kind.FLUTTER: -10.0,
 	Kind.HEY: -14.0, Kind.CLAP: -11.0, Kind.CLINK: -5.0,
 }
 const VARIANTS := 5
@@ -165,6 +165,6 @@ static func make_loop(file: String, unit_size: float, max_distance: float) -> Au
 	player.unit_size = unit_size
 	player.max_distance = max_distance
 	player.volume_db = -60.0
-	player.bus = SettingsOptions.BUS_SFX
+	player.bus = SettingsOptions.BUS_AMBIENT
 	player.autoplay = true
 	return player

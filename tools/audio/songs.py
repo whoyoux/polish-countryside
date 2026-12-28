@@ -583,8 +583,8 @@ def busking():
 SONGS = {
     "busking": (busking, -17.0),
     "menu": (disco_polo, -15.0), "radio_polka": (polka, -16.0), "radio_slow": (slow_dance, -16.0),
-    "radio_dance": (dance, -15.0), "radio_block": (block, -16.0), "radio_rock": (rock, -16.0), "radio_feast": (feast, -16.0),
-    "radio_ident": (radio_ident, -16.0), "radio_bed": (radio_bed, -24.0),
+    "radio_dance": (dance, -15.0), "radio_block": (block, -16.0), "radio_rock": (rock, -16.0), "radio_feast": (feast, -16.8),
+    "radio_ident": (radio_ident, -19.0), "radio_bed": (radio_bed, -24.0),
     "chase": (chase, -16.0), "walk": (walk, -21.0),
     "morning": (morning, -16.0), "dry_morning": (dry_morning, -17.0), "game_over": (game_over, -17.0), "reward": (reward, -16.0),
 }

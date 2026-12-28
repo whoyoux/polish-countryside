@@ -7,6 +7,7 @@ Muzyka i większość odgłosów są nasze: liczą je skrypty Pythona, bez nagra
 | `tools/audio/synth.py` | Instrumenty, perkusja i efekty |
 | `tools/audio/songs.py` | Utwory: melodie zapisane nutami, akordy i aranżacje |
 | `tools/audio/sounds.py` | Odgłosy: puszki, picie, kasa, zwierzęta, dzwon, pogoda |
+| `tools/audio/levels.sh` | Tabela głośności wszystkich plików (`levels.py`) |
 | `scripts/core/music.gd` | Odtwarza jeden utwór naraz i dżingle (`Music.play`, `Music.jingle`) |
 | `scripts/core/game_sound.gd` | Odtwarza dźwięk w miejscu zdarzenia (`GameSound.play`) |
 | `scripts/gameplay/life_music.gd` | Decyduje, co gra we wsi: radio, kolumna w remizie, spacer, pościg |
@@ -27,7 +28,7 @@ Skrypt sam zakłada środowisko w `tools/audio/.venv`. Gotowe pliki `.ogg` są w
 ## Nowy odgłos
 
 1. Funkcja w `sounds.py` i wpis w `SOUNDS` (ile wersji, jak głośno).
-2. Rodzaj w `GameSound.Kind`, `FILES` i `LEVELS_DB`.
+2. Rodzaj w `GameSound.Kind`, `FILES` i `LEVELS_DB`. Decybele dobierz tabelą z `tools/audio/levels.sh <nazwa>`.
 3. Wywołanie. Gdy dźwięk wynika ze stanu gracza albo z wiadomości, dopisz go w `life_sounds.gd`, a nie w kodzie zasad. Wtedy słyszą go wszyscy.
 
 ## Nowy utwór
@@ -41,5 +42,9 @@ Piosenka: utwór w `SONGS` w `songs.py` i wpis w `Radio.SONGS` (tempo, wykonawca
 ## Głośność
 
 - Utwory mają podobną średnią głośność (`SONGS`), a gra dodatkowo je ścisza (`Music.play(utwór, decybele)`).
-- Gdy ktoś mówi przez mikrofon albo gra dżingiel, muzyka sama cichnie.
-- Częste dźwięki są ciche, a rzadkie i ważne głośne.
+- Częste dźwięki są ciche, a rzadkie i ważne głośne. `tools/audio/levels.sh` mierzy pliki i dodaje decybele z `LEVELS_DB`. W kolumnie „w grze” kroki i drobiazgi mają około -35 do -25 LUFS, zwykłe odgłosy -25 do -18, a ważne sygnały najwyżej około -15.
+- Dźwięk bliżej niż `unit_size` gra do 3 dB głośniej, więc trzeba uważać na to, co gracz ma przy sobie albo pod sobą: silnik, gitarę, kozę.
+- Gdy słychać innego gracza, muzyka cichnie o 10 dB, a tło i silniki o 6 dB (`Music.update_ducking`). Dżingiel ścisza tylko muzykę.
+- Ściszają się całe szyny z `SettingsOptions.DUCKED`. Nowy głośnik z muzyką dostaje `BUS_TUNES`, a tło i pętle `BUS_AMBIENT`, inaczej zagłuszy rozmowę. Zwykłe odgłosy idą na `BUS_SFX`.
+- Dwie melodie naraz to hałas: przy radiu, remizie i gitarze nie włącza się utwór na spacer, a podczas pościgu muzyka ze wsi cichnie (`LifeMusic.aside_db`).
+- Dźwięk, który się powtarza, potrzebuje przerw albo losowego odstępu. Wysokość losuje już `GameSound`.

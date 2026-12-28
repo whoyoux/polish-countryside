@@ -21,6 +21,11 @@ const CONTROLS := 2
 const BUS_SFX := "SFX"
 const BUS_UI := "UI"
 const BUS_MUSIC := "Music"
+## Szyny, ktore cichna, gdy ktos mowi (Music): utwory i glosniki we wsi oraz tlo i silniki. Suwaki dalej dzialaja,
+## bo dzwiek z nich idzie do szyny z suwakiem.
+const BUS_TUNES := "Tunes"
+const BUS_AMBIENT := "Ambient"
+const DUCKED := { BUS_TUNES: BUS_MUSIC, BUS_AMBIENT: BUS_SFX }
 const BUSES := { BUS_SFX: "sfx_volume", BUS_UI: "ui_volume", BUS_MUSIC: "music_volume" }
 
 const OPTIONS: Array[Dictionary] = [
@@ -103,14 +108,34 @@ static func sun_shadows(settings: Node) -> bool:
 	return int(settings.value("shadows")) != SHADOWS_OFF
 
 
-## Szyny dzwieku SFX i UI (pod Master). Tworzone raz, przy starcie gry.
+## Szyny dzwieku pod Master i te, ktore cichna przy rozmowie. Tworzone raz, przy starcie gry.
 static func ensure_buses() -> void:
 	for bus_name: String in BUSES:
-		if AudioServer.get_bus_index(bus_name) < 0:
-			AudioServer.add_bus()
-			var index := AudioServer.bus_count - 1
-			AudioServer.set_bus_name(index, bus_name)
-			AudioServer.set_bus_send(index, "Master")
+		_ensure_bus(bus_name, "Master")
+	for bus_name: String in DUCKED:
+		if _ensure_bus(bus_name, DUCKED[bus_name]):
+			AudioServer.add_bus_effect(AudioServer.get_bus_index(bus_name), AudioEffectAmplify.new())
+	# Kilka glosnych rzeczy naraz (traktor, klakson, gwizdek) nie moze trzeszczec.
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var limiter := AudioEffectHardLimiter.new()
+		limiter.ceiling_db = -1.0
+		AudioServer.add_bus_effect(0, limiter)
+
+
+## Prawda, gdy szyny jeszcze nie bylo.
+static func _ensure_bus(bus_name: String, send: String) -> bool:
+	if AudioServer.get_bus_index(bus_name) >= 0:
+		return false
+	AudioServer.add_bus()
+	var index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, bus_name)
+	AudioServer.set_bus_send(index, send)
+	return true
+
+
+## Scisza cala szyne z DUCKED, niezaleznie od suwaka.
+static func duck(bus_name: String, level_db: float) -> void:
+	(AudioServer.get_bus_effect(AudioServer.get_bus_index(bus_name), 0) as AudioEffectAmplify).volume_db = level_db
 
 
 ## Stosuje opcje z tego pliku. Pusty klucz oznacza wszystkie.

@@ -16,10 +16,12 @@ const REACH := 2.8
 const ROLL_SECONDS := 10.0
 const TIP_CHANCE := 0.04
 const HEAR_DISTANCE := 11.0
+## Tak blisko gitary nie wlacza sie zadna inna muzyka, a radio schodzi na drugi plan.
+const MUSIC_DISTANCE := 20.0
 const COINS: Array[int] = [50, 100, 100, 200]
 const FRIEND_TIP := 100
 const OUT_OF_TUNE := 2.0
-const TUNE_DB := -4.0
+const TUNE_DB := -9.0
 const LINES: Array[String] = [
 	"Ładnie. Mój nieboszczyk też grał, tylko lepiej.",
 	"Masz, na struny. Albo na co tam zbierasz.",
@@ -46,6 +48,11 @@ func _ready() -> void:
 	if life.is_authority() and random_places and randf() < CHANCE:
 		lying = PLACES.pick_random()
 	_show()
+
+
+## Czy w tym miejscu slychac czyjas gitare.
+func is_heard(at: Vector3) -> bool:
+	return _tunes.values().any(func(tune: AudioStreamPlayer3D) -> bool: return tune.global_position.distance_to(at) < MUSIC_DISTANCE)
 
 
 func is_playing(peer: int) -> bool:
@@ -178,6 +185,7 @@ func _process(_delta: float) -> void:
 			_tunes[player.peer_id] = _make_tune()
 		var tune: AudioStreamPlayer3D = _tunes[player.peer_id]
 		tune.global_position = player.global_position + Vector3.UP
+		tune.volume_db = TUNE_DB + life.music.aside_db()
 		var zul := life.zul_of(player.peer_id)
 		var off := clampf((zul.promile - 1.0) / 3.0, 0.0, 1.0) if zul != null else 0.0
 		tune.pitch_scale = 1.0 + off * (0.07 * sin(GameClock.now() * 1.7) + 0.05 * sin(GameClock.now() * 4.3))
@@ -186,10 +194,12 @@ func _process(_delta: float) -> void:
 func _make_tune() -> AudioStreamPlayer3D:
 	var tune := AudioStreamPlayer3D.new()
 	tune.stream = Music.stream("busking", true)
-	tune.bus = SettingsOptions.BUS_MUSIC
+	tune.bus = SettingsOptions.BUS_TUNES
 	tune.unit_size = 6.0
 	tune.max_distance = 40.0
 	tune.volume_db = TUNE_DB
 	add_child(tune)
-	tune.play()
+	# Druga gitara wchodzi w tym samym miejscu melodii, zamiast grac swoje.
+	var others := _tunes.values()
+	tune.play(0.0 if others.is_empty() else (others[0] as AudioStreamPlayer3D).get_playback_position())
 	return tune
