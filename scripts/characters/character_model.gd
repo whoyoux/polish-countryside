@@ -11,10 +11,6 @@ const LOOPED: Array[StringName] = [&"Idle", &"Unarmed_Idle", &"Walking_A", &"Wal
 	&"Bark", &"Eat", &"Dig", &"Peck", &"Carried"]
 
 
-static func exists(id: String) -> bool:
-	return ResourceLoader.exists(FOLDER % id)
-
-
 ## Model z odtwarzaczem o nazwie "AnimationPlayer", tak jak w paczce KayKit. Patrzy w +Z.
 ## Zwierzę ma inny szkielet, więc swoje animacje przynosi w pliku modelu, pod tymi samymi nazwami.
 static func make(id: String) -> Node3D:

@@ -7,7 +7,6 @@ extends RefCounted
 const PEOPLE := {
 	&"magda": {
 		"name": "Pani Magda",
-		"look": {"top": Color("b3282d"), "legs": Color("3a3f55"), "hair": Color("8a3b1f"), "apron": Color("ece7da"), "bun": true},
 		"lines": {
 			"greet": [
 				"No, słucham, co podać? Tylko nie chuchaj na bułki.",
@@ -98,7 +97,6 @@ const PEOPLE := {
 	},
 	&"officer": {
 		"name": "Dzielnicowy Pałka",
-		"look": {"top": Color("2b3f66"), "legs": Color("20293f"), "hair": Color("3b2a1c"), "hat": Color("20293f")},
 		"lines": {
 			"greet": [
 				"Dokumenty są? Domyślałem się.",
@@ -176,7 +174,6 @@ const PEOPLE := {
 	},
 	&"priest": {
 		"name": "Ksiądz Marian",
-		"look": {"top": Color("1d1d20"), "legs": Color("1d1d20"), "hair": Color("8d8a84"), "robe": true},
 		"lines": {
 			"bell": [
 				"Kto tam szarpie za sznur?! Msza jest w niedzielę!",
@@ -230,7 +227,6 @@ const PEOPLE := {
 	},
 	&"rival": {
 		"name": "Mietek Szybki",
-		"look": {"top": Color("5f6b45"), "legs": Color("5a4a3a"), "hair": Color("6b6660"), "hat": Color("7d3b34"), "beard": true, "bag": true},
 		"lines": {
 			"greet": [
 				"Ta puszka przy ławce? Moja. Ja ją wczoraj widziałem.",
@@ -288,7 +284,6 @@ const PEOPLE := {
 	&"owner": {
 		"name": "Właściciel",
 		"roaming": true,
-		"look": {"top": Color("e8e4da"), "legs": Color("49607a"), "hair": Color("5a4634"), "mustache": true},
 		"lines": {
 			"greet": ["Czego tu?"],
 			"caught": [
@@ -322,7 +317,7 @@ const PEOPLE := {
 	&"son": {
 		"name": "Seba od Magdy",
 		"roaming": true,
-		"look": {"top": Color("2f4f8a"), "legs": Color("2f4f8a"), "hair": Color("4a3a2a"), "model": &"zul_dres"},
+		"model": &"zul_dres",
 		"lines": {
 			"greet": [
 				"Ej! Mama mówi, że jesteś w zeszycie!",
@@ -343,7 +338,7 @@ const PEOPLE := {
 	&"gardener": {
 		"name": "Pan Henio z działek",
 		"roaming": true,
-		"look": {"top": Color("6d7f4a"), "legs": Color("4a4238"), "hair": Color("c9c4bb"), "hat": Color("d9c27a"), "model": &"zul_sweter"},
+		"model": &"zul_sweter",
 		"lines": {
 			"greet": [
 				"Moje ogórki! Stój, bo zagrabię!",
@@ -363,7 +358,7 @@ const PEOPLE := {
 	&"watchman": {
 		"name": "Stróż Lucjan",
 		"roaming": true,
-		"look": {"top": Color("3f4a3a"), "legs": Color("2f332c"), "hair": Color("7a7468"), "hat": Color("2f332c"), "model": &"zul_waciak"},
+		"model": &"zul_waciak",
 		"lines": {
 			"greet": [
 				"Kto tam? Poświecę! O, żywy!",
@@ -383,7 +378,7 @@ const PEOPLE := {
 	&"guest": {
 		"name": "Wujek Rysiek",
 		"roaming": true,
-		"look": {"top": Color("2b2b33"), "legs": Color("2b2b33"), "hair": Color("5a4a3a"), "mustache": true, "model": &"zul_marynarka"},
+		"model": &"zul_marynarka",
 		"lines": {
 			"greet": [
 				"Gorzko! Gorzko! A nie, to ogórek.",
@@ -401,7 +396,6 @@ const PEOPLE := {
 	&"fan": {
 		"name": "Kibic Orła",
 		"roaming": true,
-		"look": {"top": Color("b3282d"), "legs": Color("3a3f55"), "hair": Color("4a3a2a"), "hat": Color("ece7da")},
 		"lines": {
 			"greet": [
 				"Sędzia kalosz! A ja mam drugi do pary!",
@@ -411,7 +405,6 @@ const PEOPLE := {
 	&"footballer": {
 		"name": "Napastnik Orła",
 		"roaming": true,
-		"look": {"top": Color("d0342c"), "legs": Color("ece7da"), "hair": Color("4a3a2a")},
 		"lines": {
 			"greet": [
 				"Podaj! Albo nie, zapalę.",
@@ -421,7 +414,6 @@ const PEOPLE := {
 	&"footballer_guest": {
 		"name": "Obrońca gości",
 		"roaming": true,
-		"look": {"top": Color("2f5a8a"), "legs": Color("26262a"), "hair": Color("8a6a4a")},
 		"lines": {
 			"greet": [
 				"My tu tylko na trzy punkty i kiełbasę.",
@@ -430,7 +422,6 @@ const PEOPLE := {
 	},
 	&"dog": {
 		"name": "Burek",
-		"look": {"top": Color("8a6238"), "dog": true},
 		"lines": {
 			"greet": [
 				"Hau!",
@@ -451,7 +442,6 @@ const PEOPLE := {
 	},
 	&"halina": {
 		"name": "Pani Halina",
-		"look": {"top": Color("7d5a94"), "legs": Color("4b4b52"), "hair": Color("c9c4bb"), "bun": true},
 		"lines": {
 			"angry": [
 				"Ja z tobą nie rozmawiam. Znaczy, już skończyłam. Złodziej!",
@@ -517,7 +507,6 @@ const PEOPLE := {
 	},
 	&"zdzisiek": {
 		"name": "Pan Zdzisiek",
-		"look": {"top": Color("4f6d8a"), "legs": Color("3b4a5c"), "hair": Color("7a5a3a"), "hat": Color("5b5b4a")},
 		"lines": {
 			"angry": [
 				"Od moich rzeczy z daleka. Siekierę przeliczyłem.",
@@ -585,7 +574,6 @@ const PEOPLE := {
 	},
 	&"soltys": {
 		"name": "Sołtys Bogdan",
-		"look": {"top": Color("8a8062"), "legs": Color("4a4238"), "hair": Color("4a3a2a"), "mustache": true},
 		"lines": {
 			"angry": [
 				"W sprawozdaniu jesteś w rubryce „straty”.",
@@ -646,7 +634,6 @@ const PEOPLE := {
 	},
 	&"jadzia": {
 		"name": "Babcia Jadzia",
-		"look": {"top": Color("a85f6e"), "legs": Color("55434a"), "hair": Color("5b7f6a"), "scarf": true},
 		"lines": {
 			"angry": [
 				"Staszek też kradł. Ale mnie serce, a nie rynnę.",
@@ -720,7 +707,6 @@ const PEOPLE := {
 	&"inspector": {
 		"name": "Inspektor Paragraf",
 		"roaming": true,
-		"look": {"top": Color("d9762b"), "legs": Color("4b4b52"), "hair": Color("8d8a84"), "mustache": true},
 		"lines": {
 			"greet": [
 				"Proszę nie przeszkadzać. Kontroluję, czy jest co kontrolować.",

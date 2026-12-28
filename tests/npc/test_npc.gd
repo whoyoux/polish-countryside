@@ -37,11 +37,10 @@ func _run() -> void:
 	quit(1 if _failures > 0 else 0)
 
 
-## Postać z plikiem modelu jest modelem, a reszta zostaje bryłami. Kolizja jest w obu razach taka sama.
+## Każda postać ma model i zawsze taką samą kolizję.
 func _check_body(npc: Npc) -> void:
 	var id := npc.npc_id
-	var has_model := ResourceLoader.exists("res://assets/models/characters/%s.glb" % Data.PEOPLE[id]["look"].get("model", id))
-	_check((npc._animation != null) == has_model, "%s uses the model if there is one" % id)
+	_check(npc._animation != null and not npc.find_children("*", "Skeleton3D", true, false).is_empty(), "%s has a model" % id)
 	var top := 0.0
 	for node: Node in npc.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D

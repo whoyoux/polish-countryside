@@ -31,7 +31,7 @@ Jeden z graczy jest gospodarzem, reszta łączy się z nim. Każdy komputer budu
 | `scripts/ui/transition.gd`, `scripts/world/intro.gd`, `scripts/ui/first_steps.gd` | Droga z lobby do wsi: kartki zasłaniające ekran, lot nad wsią i podpowiedzi na pierwszą minutę. Do testów i zrzutów są wyłączone, włącza je `--show-off` |
 | `scripts/ui/menu/` | Ekrany menu głównego, `menu.gd` tylko je przełącza |
 | `scripts/village/`, `scripts/npc/` | Mapa wsi i postacie. Miejsca na mapie (puszki, śmietniki, lada, start) znajduje się po grupach |
-| `scripts/characters/character_model.gd` | Składa model postaci ze wspólnymi animacjami. `npc.gd` bierze go po id postaci, a bez modelu rysuje bryły |
+| `scripts/characters/character_model.gd` | Składa model postaci ze wspólnymi animacjami. `npc.gd` bierze go po id postaci albo po polu `model` z `npc_data.gd` |
 | `scripts/gameplay/life.gd` | Puszki, sklep, picie i stan graczy w świecie gry i przez sieć |
 | `scripts/gameplay/day_cycle.gd`, `scrap.gd`, `rival.gd`, `station.gd`, `cart.gd`, `guard_dog.gd`, `vow.gd` | Części rozgrywki podłączone do `Life`: dzień z flaszką, złom, Mietek (też złodziej), komisariat z izbą wytrzeźwień, wózek, pies, umowa z księdzem. Nowa część to klasa dziedzicząca po `LifeModule` |
 | `scripts/gameplay/residents.gd` | Plan dnia mieszkańców, świadkowie kradzieży, donosy pani Haliny i opinia o graczu |

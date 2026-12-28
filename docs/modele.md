@@ -102,7 +102,7 @@ people.apron(m, "white", build="stout")
 - **Drobiazgi na ubraniu:** `people.stud()` kładzie guzik, kropkę albo łatę płasko na ciele, a `people.spot()` podaje samo miejsce i obrót.
 - **Kości:** przed klockami wywołaj `m.bone("head")` (sztywno) albo `m.chain("y", [...])` (zgina się). Dół spódnicy i fartucha przypnij do `"upperleg.*"`, wtedy idzie za obiema nogami.
 - **Skala:** postacie są w skali szkieletu KayKit (około 2,2 jednostki). Gra zmniejsza je przez `CharacterModel.SCALE`.
-- **W grze:** nazwij plik tak jak id postaci w `npc_data.gd`, na przykład `halina.glb`. `npc.gd` sam go wczyta zamiast brył, dobierze animację do prędkości i obróci postać do gracza w rozmowie. Bez zmian w kodzie.
+- **W grze:** nazwij plik tak jak id postaci w `npc_data.gd`, na przykład `halina.glb`. `npc.gd` sam go wczyta, dobierze animację do prędkości i obróci postać do gracza w rozmowie. Bez zmian w kodzie. Każda postać musi mieć model: własny albo cudzy, wskazany polem `model`, tak jak Seba bierze `zul_dres`.
 - **Animacje:** `npc.gd` używa `Idle`, `Walking_A`, `Running_A` i `Lie_Idle`. Ludzie biorą je ze wspólnej biblioteki. Zwierzę ma własne, pod tymi samymi nazwami (niżej).
 - **Gracze** to `zul_dres`, `zul_waciak`, `zul_sweter` i `zul_marynarka`, po kolei na miejsca w lobby (`Player.CHARACTERS`). Mają się różnić z daleka: każdy ma inne nakrycie głowy i inny główny kolor.
 - **Ręce graczy:** `CarryPose` trzyma je przed brzuchem (niesienie) albo na rączce wózka, a `SipPose` podnosi towar do ust. Obie pozy nakładają się na chodzenie, więc nie potrzebują osobnych animacji.
@@ -114,7 +114,7 @@ people.apron(m, "white", build="stout")
 | Twarz | `head` (oczy `look="open"`, `"sleepy"` albo `"happy"`, wielkość nosa, brwi), `smile`, `stubble`, `mustache`, `big_mustache`, `beard`, `glasses` (z `lenses` przeciwsłoneczne) |
 | Włosy | `hair` (pod czapkę z `hat=True`), `bun`, `low_bun`, `curlers`, `comb_over`, `mullet` |
 | Nakrycia głowy | `cap` (z kolorowym przodem `front`), `ushanka`, `fedora`, `flat_cap`, `peaked_cap` (od munduru), `beanie`, `biretta`, `headscarf` |
-| Ubrania | `body` (osobny kolor rękawów `sleeves` i rękawiczek `gloves`), `jacket` (rozpięta z `gap`), `tie`, `skirt`, `apron`, `dungarees`, `belt`, `cross_belt`, `rope_belt`, `padded` (waciak), `scarf`, `stripes` (lampasy) |
+| Ubrania | `body` (osobny kolor rękawów `sleeves` i rękawiczek `gloves`), `jacket` (rozpięta z `gap`), `tie`, `skirt`, `apron`, `dungarees`, `belt`, `cross_belt`, `rope_belt`, `padded` (waciak), `scarf`, `stripes` (lampasy), `football_kit` (spodenki, getry i numer) |
 | Buty | `body(footwear=...)`: `"shoes"`, `"boots"`, `"slippers"` albo `"sandals"`. Para kolorów w `shoes` daje dwa różne buty |
 
 ## Zwierzęta

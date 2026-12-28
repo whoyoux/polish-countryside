@@ -547,3 +547,27 @@ def apron(m, color, build="slim", out=0.0, trim=None):
     for side in (1, -1):
         m.ball((0.2, 0.14, 0.07), (side * 0.1, 0.64, shift - deep), color, sides=6, rings=4, turn=(0, 0, 18 * side))
         m.box((0.07, 0.2, 0.03), (side * 0.06, 0.5, shift - deep), color, bevel=0, turn=(0, 0, 12 * side))
+
+
+def football_kit(m, shorts, socks, trim, number, build="slim"):
+    """Strój piłkarza na body(legs="skin", sleeves=...): spodenki, getry, ściągacze i numer na plecach.
+
+    `number` to lista kresek (x, y, szerokość, wysokość, obrót) wokół środka pleców.
+    """
+    thick = LIMBS[build]
+    for side, name in ((1, "l"), (-1, "r")):
+        m.chain("y", [(0.23, f"lowerleg.{name}"), (0.36, f"upperleg.{name}")])
+        m.lathe([(0.15 + thick, 0.29), (0.172 + thick, 0.295), (0.165 + thick, 0.42), (0.15 + thick, 0.55)], (side * 0.171, 0, 0), shorts, sides=10)
+        m.lathe([(0.135 + thick, 0.08), (0.15 + thick, 0.1), (0.148 + thick, 0.2), (0.13 + thick, 0.205)], (side * 0.171, 0, 0), socks, sides=10)
+        m.lathe([(0.13 + thick, 0.185), (0.158 + thick, 0.187), (0.158 + thick, 0.215), (0.13 + thick, 0.217)], (side * 0.171, 0, 0), trim, sides=10)
+        m.bone(f"lowerarm.{name}")
+        m.cylinder(0.148 + thick, 0.05, (side * 0.62, 1.107, 0), trim, sides=10, bevel=0, turn=(0, 0, -90 * side))
+    m.chain("y", HEM + SPINE[1:])
+    m.loft([torso(build, y, out) for y, out in ((0.34, 0.0), (0.345, 0.018), (0.46, 0.022), (0.48, 0.0))], (0, 0, 0), shorts, sides=14, square=SQUARE)
+    m.bone("chest")
+    m.loft([torso(build, y, out) for y, out in ((1.17, 0.0), (1.18, 0.03), (1.23, 0.035), (1.26, 0.01))], (0, 0, 0), trim, sides=12, square=SQUARE)
+    m.chain("y", SPINE)
+    (x, y, z), turn = spot(on_torso(build, 0.012), 0.88, 180)
+    for at_x, at_y, wide, tall, lean in number:
+        with m.at((x, y, z), turn):
+            m.box((wide, tall, 0.025), (at_x, at_y - tall / 2, 0), trim, bevel=0, turn=(0, 0, lean))
